@@ -323,7 +323,7 @@ window.fillRevealCard = dish => {
     d.append(row);
   } else d.textContent = dish.desc;
 };
-window.onRevealDone = () => { revealDone = true; render(); };
+window.onRevealDone = () => { revealDone = true; Gestures.disarm(); $('revealBtn').hidden = false; $('revealBtn').disabled = false; render(); };
 
 function openReveal(type) {
   const dish = dishForEngine(type);
@@ -333,14 +333,17 @@ function openReveal(type) {
   $('sheetMode').textContent = 'طريقة الكشف: ' + (MODE_NAMES[dish.mode] || '');
   const sh = $('revealSheet'); sh.hidden = false; document.body.style.overflow = 'hidden';
   activeMode = dish.mode;            /* engine global */
-  requestAnimationFrame(() => { setupStage(); $('revealBtn').focus({preventScroll: true}); });
+  $('revealBtn').hidden = true;      /* no reveal button: you uncover it with your hands */
+  requestAnimationFrame(() => { setupStage(); Gestures.arm(dish.mode); $('sheetClose').focus({preventScroll: true}); });
 }
 function closeReveal() {
-  clearTimers(); isBusy = false;     /* engine globals */
+  Gestures.disarm(); clearTimers(); isBusy = false;     /* engine globals */
   $('revealSheet').hidden = true; document.body.style.overflow = '';
   render();
 }
-$('revealBtn').onclick = () => { try { ensureAudio(); } catch (e) {} if (revealDone) closeReveal(); else handlePrimaryAction(); };
+$('revealBtn').onclick = () => { if (revealDone) closeReveal(); };
+$('autoHelp').onclick = () => { try { ensureAudio(); } catch (e) {} Gestures.auto(); };
+$('stage').addEventListener('pointerdown', () => { try { ensureAudio(); } catch (e) {} }, true);
 $('sheetClose').onclick = closeReveal;
 $('soundToggleBtn').onclick = () => toggleSound();
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('revealSheet').hidden) closeReveal(); });
