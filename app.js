@@ -35,6 +35,8 @@ const ROWS = [
  ['kawareh','كوارع','lunch','gauge','🍖 🧄 🍋 🫘','🍲','heavy'],
  ['qidra','قدرة خليلي','lunch','cloth','🍚 🥩 🧄 🫘','🍲','heavy'],
  ['kabsa','كبسة','lunch','spice','🍚 🍗 🌶️ 🧅','🍛','heavy'],
+ ['mandi','مندي','lunch','spice','🍗 🍚 🔥 🧅','🍗','heavy'],
+ ['zarb','زرب','lunch','fog','🍖 🥔 🧅 🔥','🍖','heavy'],
  ['falafel','فلافل','dinner','mortar','🧆 🌿 🧅 🫓','🧆','medium','main'],
  ['hummus','حمص','dinner','mortar','🫘 🍋 🫒 🧄','🥣','light','side'],
  ['ful','فول غزاوي','dinner','mortar','🫘 🍋 🌶️ 🫒','🥣','medium','main'],
@@ -78,6 +80,83 @@ const ROWS = [
  ['sahlab','سحلب','sweet','coffee','🥛 🥥 🥜 🍯','☕','light'],
  ['creme-caramel','كريم كراميل','sweet','flip','🥛 🥚 🍯 🍮','🍮','light']
 ];
+const INGR_TXT = `مقلوبة: رز، دجاج، باذنجان، زهرة، بطاطا، بصل، بهارات مقلوبة، لوز وصنوبر، زيت قلي
+مقلوبة زهرة: رز، دجاج، زهرة، بصل، بهارات مقلوبة، لوز وصنوبر، زيت قلي
+منسف: لحمة خروف، جميد، رز، خبز شراك، سمنة بلدية، لوز وصنوبر
+مسخّن: دجاج، بصل، سماق، زيت زيتون، خبز طابون، صنوبر
+ملوخية: ملوخية، دجاج، ثوم، كزبرة، ليمون، فلفل حار، رز
+بامية: بامية، لحمة، رب بندورة، ثوم، كزبرة، ليمون، رز
+فاصوليا بالزيت: فاصوليا خضرا، بندورة، بصل، ثوم، زيت زيتون
+بازيلاء بالرز: بازيلاء، جزر، لحمة مفرومة، بصل، رب بندورة، رز
+سماقية: سماق، سلق، لحمة، حمص حب، طحينة، ثوم، شبت، فلفل حار، زيت زيتون
+صيادية سمك: سمك، رز، بصل، بهارات صيادية، صنوبر، ليمون
+سمك مقلي بالدقة: سمك، طحين، بندورة، فلفل حار، ثوم، شبت، ليمون، زيت قلي
+زبدية جمبري: جمبري، بندورة، فلفل حار، ثوم، شبت، زيت زيتون
+باذنجان محشي: باذنجان صغير، رز، لحمة مفرومة، بندورة، ثوم، بهارات
+كوسا محشي: كوسا، رز، لحمة مفرومة، رب بندورة، ثوم، نعنع ناشف
+ورق عنب: ورق عنب، رز، لحمة مفرومة، بندورة، ليمون، زيت زيتون
+محشي ملفوف: ملفوف، رز، لحمة مفرومة، ثوم، ليمون
+كبة: برغل ناعم، لحمة مفرومة، بصل، صنوبر، زيت قلي
+مفتول: مفتول، دجاج، بصل، حمص حب، قرع، كراوية
+فريكة بالدجاج: فريكة، دجاج، بصل، سمنة، لوز وصنوبر
+رز بالدجاج: رز، دجاج، بصل، لوز وصنوبر، بهارات
+رز ولحمة: رز، لحمة، بصل، لوز وصنوبر، سمنة
+شيش برك: طحين، لحمة مفرومة، بصل، لبن، نشا، ثوم، كزبرة
+دجاج بالفرن: دجاج، بطاطا، بصل، ليمون، ثوم
+صينية بطاطا باللحمة: بطاطا، لحمة مفرومة، بصل، بندورة، رب بندورة
+صينية باذنجان: باذنجان، لحمة مفرومة، بندورة، بصل، فلفل أخضر
+مجدّرة: عدس، رز، بصل، زيت زيتون، لبن
+شوربة عدس: عدس مجروش، بصل، جزر، كمون، ليمون، خبز
+شوربة خضار: جزر، بطاطا، كوسا، بازيلاء، بصل، شعرية
+كوارع: كوارع، حمص حب، ثوم، ليمون، رز
+قدرة خليلي: رز، لحمة، حمص حب، ثوم، سمنة، بهارات قدرة
+كبسة: رز، دجاج، بصل، بندورة، بهارات كبسة، زبيب، لوز
+مندي: دجاج أو لحمة، رز بسمتي، بهارات مندي، بصل، سمنة، لوز وصنوبر، فحم
+زرب: لحمة، دجاج، بطاطا، بصل، جزر، بهارات زرب، حطب أو فحم
+فلافل: فلافل، خبز، طحينة، بندورة، خيار، مخلل، بقدونس
+حمص: حمص حب، طحينة، ليمون، ثوم، زيت زيتون
+فول غزاوي: فول، ليمون، ثوم، فلفل حار، زيت زيتون، بندورة
+فتة حمص: حمص حب، خبز، لبن، طحينة، ثوم، صنوبر، سمنة
+فتة غزاوية: خبز، رز، لحمة، ثوم، ليمون، فلفل حار، صنوبر
+شاورما: دجاج، خبز صاج، ثوم، مخلل، بطاطا، بهارات شاورما
+قلاية بندورة: بندورة، فلفل حار، ثوم، زيت زيتون، خبز
+شكشوكة: بيض، بندورة، بصل، فلفل، ثوم، زيت زيتون، خبز
+عجّة: بيض، بقدونس، بصل، طحين، زيت
+سلق بالطحينة: سلق، طحينة، بصل، ليمون، ثوم، زيت زيتون
+كبدة غزاوية: كبدة، فلفل حار، ثوم، بندورة، ليمون، كمون
+حراق إصبعه: عدس، طحين، دبس رمان، بصل، ثوم، كزبرة، ليمون
+مناقيش زعتر: طحين، خميرة، زعتر، زيت زيتون
+مناقيش جبنة: طحين، خميرة، جبنة عكاوي، حبة البركة
+مسبّحة: حمص حب، طحينة، ليمون، ثوم، زيت زيتون
+بيض بالسماق: بيض، سماق، بصل، زيت زيتون
+خبز بالزعتر والزيت: خبز، زعتر، زيت زيتون
+بطاطا مقلية: بطاطا، زيت قلي، كاتشب
+سندويش لبنة: لبنة، خبز، خيار، نعنع، زيت زيتون
+فطاير سبانخ: طحين، خميرة، سبانخ، بصل، سماق، ليمون، زيت زيتون
+صفيحة: طحين، خميرة، لحمة مفرومة، بصل، بندورة، دبس رمان، صنوبر
+مخلل ومشاوي: مخلل، زيتون، فلفل، بندورة، لحمة للشوي، فحم
+شيش طاووق: صدور دجاج، لبن، ثوم، ليمون، رب بندورة، أسياخ
+كنافة نابلسية: عجينة كنافة، جبنة نابلسية، سمنة، قطر، فستق حلبي
+قطايف: عجينة قطايف، جوز، جبنة، قطر، قرفة
+معمول: سميد، سمنة، تمر، جوز، ماء ورد، سكر بودرة
+بقلاوة: عجينة فيلو، فستق حلبي، جوز، سمنة، قطر
+بسبوسة: سميد، لبن، سكر، زبدة، جوز هند، لوز، قطر
+هريسة: سميد، لبن، سكر، سمنة، لوز، قطر
+أرز بالحليب: رز، حليب، سكر، نشا، ماء ورد، فستق حلبي
+مهلبية: حليب، نشا، سكر، ماء زهر، فستق حلبي
+عوّامة: طحين، خميرة، نشا، زيت قلي، قطر، سمسم
+مشبّك: طحين، نشا، خميرة، زيت قلي، قطر
+غريبة: طحين، سمنة، سكر بودرة، فستق حلبي
+سليحة: قمح، سكر، جوز، لوز، زبيب، يانسون، قرفة
+حلاوة طحينية: حلاوة طحينية، خبز
+قرع حلو: قرع، سكر، جوز، قرفة
+هيطلية: حليب، نشا، سكر، ماء زهر، قطر، فستق حلبي
+كعك بالتمر: طحين، سميد، سمنة، تمر، سمسم، يانسون، خميرة
+تمر وقهوة: تمر، قهوة عربية، هيل
+سحلب: حليب، سحلب، سكر، قرفة، جوز هند، فستق حلبي
+كريم كراميل: حليب، بيض، سكر، فانيلا`;
+
+const INGR = Object.fromEntries(INGR_TXT.split('\n').map(l => { const [n, r] = l.split(': '); return [n, r.split('، ')]; }));
 const CATALOG = ROWS.map(r => ({slug:r[0], name:r[1], type:r[2], mode:r[3], ing:r[4].split(' '), emoji:r[5], appetite:r[6], role:r[7] || null}));
 const BY_NAME = Object.fromEntries(CATALOG.map(c => [c.name, c]));
 
@@ -117,6 +196,37 @@ function autoMode(name, type) {
   const pool = TYPES[type].pool; return pool[hash(n) % pool.length];
 }
 
+
+/* ---------- cooking vessels ---------- */
+const VESSEL_N = {oven: 'الفرن', gas: 'الغاز', pot: 'الطنجرة', barrel: 'برميل الزرب', taboon: 'الطابون', grill: 'المنقل', fridge: 'الثلاجة', rakweh: 'الركوة'};
+const VESSEL_OF = {};
+Object.entries({
+  pot: 'مقلوبة|مقلوبة زهرة|منسف|ملوخية|بامية|فاصوليا بالزيت|بازيلاء بالرز|سماقية|صيادية سمك|باذنجان محشي|كوسا محشي|ورق عنب|محشي ملفوف|مفتول|فريكة بالدجاج|رز بالدجاج|رز ولحمة|شيش برك|مجدّرة|شوربة عدس|شوربة خضار|كوارع|كبسة|حمص|فول غزاوي|فتة حمص|فتة غزاوية|سلق بالطحينة|حراق إصبعه|مسبّحة|سليحة|قرع حلو',
+  oven: 'دجاج بالفرن|صينية بطاطا باللحمة|صينية باذنجان|قدرة خليلي|زبدية جمبري|كنافة نابلسية|معمول|بقلاوة|بسبوسة|هريسة|غريبة|كعك بالتمر',
+  taboon: 'مسخّن|مناقيش زعتر|مناقيش جبنة|خبز بالزعتر والزيت|فطاير سبانخ|صفيحة',
+  gas: 'سمك مقلي بالدقة|كبة|فلافل|قلاية بندورة|شكشوكة|عجّة|كبدة غزاوية|بيض بالسماق|بطاطا مقلية|قطايف|عوّامة|مشبّك',
+  grill: 'شاورما|مخلل ومشاوي|شيش طاووق',
+  fridge: 'سندويش لبنة|أرز بالحليب|مهلبية|هيطلية|كريم كراميل|حلاوة طحينية',
+  rakweh: 'تمر وقهوة|سحلب',
+  barrel: 'مندي|زرب'
+}).forEach(([v, s]) => s.split('|').forEach(n => { VESSEL_OF[n] = v; }));
+const KW_VESSEL = [
+  [/مندي|زرب|برميل|مدفون/, 'barrel'],
+  [/مسخن|منقوش|مناقيش|طابون|فطاير|فطائر|صفيح|خبز/, 'taboon'],
+  [/مشاوي|شيش|كباب|كفت|ريش|منقل|شوا|شاورما/, 'grill'],
+  [/قهوة|قهوه|سحلب|شاي|كاكاو/, 'rakweh'],
+  [/مهلبي|بالحليب|بحليب|جيلي|كاسترد|كراميل|لبنة|بارد|سلطة|سلطه|حلاوة|حلاوه|آيس|ايس/, 'fridge'],
+  [/صينية|صينيه|فرن|محمر|كنافة|كنافه|بسبوس|هريسة|بقلاو|معمول|غريبة|كعك|كيك|قدرة|زبدية|بيتزا/, 'oven'],
+  [/شكشوك|قلاية|قلايه|بيض|عجة|عجه|مقلي|مقلية|فلافل|كبدة|كبده|بطاطا|قطايف|عوامة|مشبك|كبة|كبه/, 'gas']
+];
+function vesselOf(f) {
+  if (f.vessel) return f.vessel;
+  if (VESSEL_OF[f.name]) return VESSEL_OF[f.name];
+  const n = clean(f.name);
+  for (const [re, v] of KW_VESSEL) if (re.test(n)) return v;
+  return f.type === 'sweet' ? 'oven' : f.type === 'dinner' ? 'gas' : 'pot';
+}
+
 /* ---------- state ---------- */
 const K = 'aklatna-v1';
 let S = null;
@@ -143,7 +253,8 @@ function migrate() {
     const e = plan[k];
     if (e && typeof e.food === 'string') plan[k] = {lunch: {food: e.food, changes: e.changes || []}};
   }
-  S.plan = plan; S.v = 5;
+  S.plan = plan; S.v = 8;
+  if (!S.tries) S.tries = {date: '', lunch: [], dinner: [], sweet: []};
 }
 migrate();
 const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); return true; } catch (e) { return false; } };
@@ -151,11 +262,13 @@ save();
 
 /* ---------- dish helpers ---------- */
 const cat = f => BY_NAME[f.name] || null;
-const imgOf = f => f.img || (cat(f) ? `img/${cat(f).slug}.webp` : '');
+const NOIMG = new Set(['mandi', 'zarb']);
+const imgOf = f => f.img || (cat(f) && !NOIMG.has(cat(f).slug) ? `img/${cat(f).slug}.webp` : '');
 const modeOf = f => f.mode || (cat(f) ? cat(f).mode : autoMode(f.name, f.type));
 const roleOf = f => f.role || (cat(f) && cat(f).role) || 'main';
 const emojiOf = f => (cat(f) ? cat(f).emoji : TYPES[f.type].emoji);
 const ingOf = f => (cat(f) ? cat(f).ing : TYPES[f.type].ing);
+const ingrOf = f => (f.ingr && f.ingr.length ? f.ingr : INGR[f.name] || []);
 const appOf = f => (cat(f) ? cat(f).appetite : TYPES[f.type].app);
 const findFood = name => S.foods.find(f => f.name === name) || BY_NAME[name] && {name, type: BY_NAME[name].type} || {name, type: 'lunch'};
 
@@ -180,11 +293,12 @@ function pickFrom(list, avoid, recentN) {
   return rnd(fresh.length ? fresh : pool);
 }
 function pickMeal(type, exclude) {
+  const ex = Array.isArray(exclude) ? exclude : exclude ? [exclude] : [];
   const all = S.foods.filter(f => f.type === type);
   pickFrom.type = type;
-  if (type !== 'dinner') { const f = pickFrom(all, exclude ? [exclude] : [], 5); return f ? {food: f.name, changes: []} : null; }
+  if (type !== 'dinner') { const f = pickFrom(all, ex, 5); return f ? {food: f.name, changes: []} : null; }
   const mains = all.filter(f => roleOf(f) === 'main');
-  const main = pickFrom(mains.length ? mains : all, exclude ? [exclude] : [], 4);
+  const main = pickFrom(mains.length ? mains : all, ex, 4);
   if (!main) return null;
   let sides = all.filter(f => roleOf(f) === 'side' && f.name !== main.name);
   if (!sides.length) sides = all.filter(f => f.name !== main.name && f !== main);
@@ -218,13 +332,14 @@ function render() {
 
   const box = $('meals'); box.replaceChildren();
   TYPE_KEYS.forEach(type => {
-    const e = (S.plan[gk] || {})[type], used = S.pressed[type] === tk, has = S.foods.some(f => f.type === type);
+    const e = (S.plan[gk] || {})[type], has = S.foods.some(f => f.type === type), left = 3 - triesOf(type).length;
     const card = el('article', 'meal'); card.dataset.t = type;
     const pic = el('div', 'mpic');
     if (e) pic.append(visual(findFood(e.food))); else pic.innerHTML = PLATE;
     const body = el('div', 'mbody');
     const kick = el('div', 'kick'); kick.append(el('i'), document.createTextNode(TYPES[type].n + ' بكرا'));
     body.append(kick);
+    const link = (t, fn) => { const b = el('button', 'lnk', t); b.type = 'button'; b.onclick = fn; return b; };
     if (e) {
       body.append(el('h3', 'mname', e.food));
       if (e.sides && e.sides.length) {
@@ -233,18 +348,21 @@ function render() {
         body.append(sd);
       }
       const row = el('div', 'mrow');
-      const again = el('button', 'lnk', 'شوف الكشف'); again.type = 'button'; again.onclick = () => openReveal(type);
-      row.append(again);
-      if (used && has) { const ch = el('button', 'lnk', 'تغيير بسبب قهري'); ch.type = 'button'; ch.onclick = () => askChange(type); row.append(ch); }
+      if (e.cooked === false) {
+        const go = el('button', 'go', '🔥 اطبخيها على ' + VESSEL_N[vesselOf(findFood(e.food))]); go.type = 'button'; go.onclick = () => cook(type);
+        body.append(go);
+        row.append(link('غيّري الأكلة', () => openChoose(type)));
+      } else {
+        row.append(link('شوف الكشف', () => openReveal(type)), link('🛒 المكونات', () => openShop()), link('📤 ابعتيها', () => sendMeals()), link('غيّري', () => openChoose(type)));
+      }
       body.append(row);
-      if (e.changes && e.changes.length) body.append(el('div', 'mnote', 'تغيّرت ' + e.changes.length + ' مرة: ' + e.changes.map(c => c.reason).join('، ')));
     } else {
-      body.append(el('h3', 'mname wait', has ? 'لسا ما انكشف' : 'ما في أكلات ' + TYPES[type].n + ' بالقائمة'));
-      const go = el('button', 'go', 'اكشف ' + TYPES[type].n + ' بكرا'); go.type = 'button';
-      go.disabled = used || !has;
-      go.onclick = () => reveal(type);
-      body.append(go);
-      body.append(el('div', 'mnote', !has ? 'ضيفوا أكلات من تحت أول.' : used ? 'استخدمت محاولة اليوم.' : 'معك محاولة وحدة اليوم.'));
+      body.append(el('h3', 'mname wait', has ? 'شو بدك تطبخي؟' : 'ما في أكلات ' + TYPES[type].n + ' بالقائمة'));
+      const two = el('div', 'two');
+      const r = el('button', 'go', '🎲 عشوائي'); r.type = 'button'; r.disabled = !has; r.onclick = () => openChoose(type, 'rand');
+      const h = el('button', 'go alt', '✋ بإيدي'); h.type = 'button'; h.disabled = !has; h.onclick = () => openChoose(type, 'hand');
+      two.append(r, h); body.append(two);
+      body.append(el('div', 'mnote', !has ? 'ضيفوا أكلات من تحت أول.' : left > 0 ? 'العشوائي: باقي ' + left + ' من ٣ محاولات اليوم.' : 'خلصت محاولات العشوائي اليوم.'));
     }
     card.append(pic, body); box.append(card);
   });
@@ -271,6 +389,7 @@ function render() {
     });
     lg.append(li);
   });
+  renderShop();
   renderFoods();
 }
 
@@ -323,9 +442,15 @@ window.fillRevealCard = dish => {
     d.append(row);
   } else d.textContent = dish.desc;
 };
-window.onRevealDone = () => { revealDone = true; Gestures.disarm(); $('revealBtn').hidden = false; $('revealBtn').disabled = false; render(); };
+window.onRevealDone = () => {
+  revealDone = true; Gestures.disarm(); $('revealBtn').hidden = false; $('revealBtn').disabled = false; $('shopFromReveal').hidden = false; $('sendFromReveal').hidden = false;
+  const e = (S.plan[keyOf(addDays(today(), 1))] || {})[revealType]; if (e && e.cooked === false) { e.cooked = true; save(); }
+  render();
+};
 
+let revealType = null;
 function openReveal(type) {
+  revealType = type;
   const dish = dishForEngine(type);
   window.__revealDish = dish;
   revealDone = false;
@@ -334,6 +459,7 @@ function openReveal(type) {
   const sh = $('revealSheet'); sh.hidden = false; document.body.style.overflow = 'hidden';
   activeMode = dish.mode;            /* engine global */
   $('revealBtn').hidden = true;      /* no reveal button: you uncover it with your hands */
+  $('shopFromReveal').hidden = true; $('sendFromReveal').hidden = true;
   requestAnimationFrame(() => { setupStage(); Gestures.arm(dish.mode); $('sheetClose').focus({preventScroll: true}); });
 }
 function closeReveal() {
@@ -348,49 +474,150 @@ $('sheetClose').onclick = closeReveal;
 $('soundToggleBtn').onclick = () => toggleSound();
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('revealSheet').hidden) closeReveal(); });
 
-function reveal(type) {
+/* ---------- step 1: choose (random 3 tries, or by hand) ---------- */
+function triesOf(type) {
   const tk = keyOf(today());
-  if (S.pressed[type] === tk) return;
-  const m = pickMeal(type);
+  if (!S.tries || S.tries.date !== tk) S.tries = {date: tk, lunch: [], dinner: [], sweet: []};
+  return S.tries[type];
+}
+let cType = 'lunch', cTab = 'rand', cMain = null, cSides = new Set(), rSel = -1, spinning = false;
+function openChoose(type, tab) {
+  cType = type; cTab = tab || (3 - triesOf(type).length > 0 ? 'rand' : 'hand'); cMain = null; cSides = new Set(); rSel = -1;
+  $('cSearch').value = ''; $('cErr').textContent = '';
+  $('chooseSheet').dataset.t = type; $('chooseSheet').hidden = false; document.body.style.overflow = 'hidden';
+  renderChoose();
+}
+function closeChoose() { $('chooseSheet').hidden = true; document.body.style.overflow = ''; render(); }
+$('cClose').onclick = closeChoose;
+$('tabRand').onclick = () => { cTab = 'rand'; renderChoose(); };
+$('tabHand').onclick = () => { cTab = 'hand'; renderChoose(); };
+$('cSearch').oninput = () => renderHand();
+function bigDish(box, m) {
+  box.replaceChildren();
+  const f = findFood(m.food), p = el('div', 'rpic'); p.append(visual(f));
+  const sd = el('div', 'sides');
+  (m.sides || []).forEach(n => { const s = el('span', 'side'); s.append(visual(findFood(n)), document.createTextNode(n)); sd.append(s); });
+  box.append(p, el('b', 'rname', m.food), sd);
+}
+function renderChoose() {
+  $('cTitle').textContent = 'اختاري ' + TYPES[cType].n + ' بكرا';
+  $('tabRand').setAttribute('aria-selected', cTab === 'rand'); $('tabHand').setAttribute('aria-selected', cTab === 'hand');
+  $('paneRand').hidden = cTab !== 'rand'; $('paneHand').hidden = cTab !== 'hand';
+  if (!S.foods.some(f => f.type === cType)) {
+    $('paneRand').hidden = $('paneHand').hidden = true; $('cEmpty').hidden = false; return;
+  }
+  $('cEmpty').hidden = true;
+  if (cTab === 'rand') renderRand(); else renderHand();
+}
+function renderRand() {
+  const list = triesOf(cType), left = 3 - list.length, card = $('rCard');
+  if (rSel < 0 || rSel >= list.length) rSel = list.length - 1;
+  if (!list.length) { card.replaceChildren(); const p = el('div', 'rpic'); p.innerHTML = PLATE; card.append(p, el('b', 'rname wait', 'خلّي الحظ يختار')); }
+  else if (!spinning) bigDish(card, list[rSel]);
+  $('rSpin').textContent = list.length ? '🎲 جرّبي غيرها · باقي ' + left : '🎲 اختاري عشوائي · ' + left + ' محاولات';
+  $('rSpin').disabled = left <= 0 || spinning;
+  $('rCook').hidden = !list.length; $('rCook').disabled = spinning;
+  $('rNote').textContent = left > 0 ? 'معك ٣ محاولات عشوائي باليوم، بدون أسباب.' : 'خلصت المحاولات. اختاري وحدة من اللي طلعوا، أو اختاري بإيدك.';
+  const past = $('rPastGrid'); past.replaceChildren(); $('rPast').hidden = list.length < 2;
+  list.forEach((m, i) => {
+    const b = el('button', 'ctile'); b.type = 'button'; b.setAttribute('aria-pressed', i === rSel);
+    const t = el('div', 'tp'); t.append(visual(findFood(m.food))); b.append(t, el('b', null, m.food));
+    if (m.sides && m.sides.length) b.append(el('small', null, '+ ' + m.sides.join(' و')));
+    b.onclick = () => { if (spinning) return; rSel = i; renderRand(); }; past.append(b);
+  });
+}
+$('rSpin').onclick = async () => {
+  const list = triesOf(cType);
+  if (list.length >= 3 || spinning) return;
+  try { ensureAudio(); } catch (e) {}
+  const m = pickMeal(cType, list.map(x => x.food));
   if (!m) return;
+  spinning = true; renderRand();
+  const pool = S.foods.filter(f => f.type === cType), card = $('rCard');
+  let d = 55;
+  while (d < 300) {
+    const f = pool[Math.floor(Math.random() * pool.length)];
+    card.replaceChildren(); const p = el('div', 'rpic'); p.append(visual(f)); card.append(p, el('b', 'rname', f.name));
+    try { playPopTone(700 + Math.random() * 300, 'square', .03, .05); } catch (e) {}
+    await new Promise(r => setTimeout(r, d)); d *= 1.16;
+  }
+  m.how = 'random'; list.push(m); save(); spinning = false; rSel = list.length - 1;
+  renderRand();
+  card.animate([{transform: 'scale(.85)'}, {transform: 'scale(1.06)', offset: .6}, {transform: 'scale(1)'}], {duration: 450, easing: 'ease-out'});
+  try { [784, 988, 1175].forEach((f, i) => setTimeout(() => playPopTone(f, 'triangle', .25, .14), i * 80)); navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+};
+$('rCook').onclick = () => { const list = triesOf(cType); if (list[rSel]) startCook(cType, list[rSel]); };
+
+function renderHand() {
+  const q = clean($('cSearch').value);
+  const all = S.foods.filter(f => f.type === cType && (!q || clean(f.name).includes(q)));
+  const tile = (f, on, fn) => { const b = el('button', 'ctile'); b.type = 'button'; b.setAttribute('aria-pressed', on); const t = el('div', 'tp'); t.append(visual(f)); b.append(t, el('b', null, f.name)); b.onclick = fn; return b; };
+  $('cMainLbl').textContent = cType === 'dinner' ? 'الطبق الرئيسي' : 'اختاري الأكلة';
+  const g = $('cMain'); g.replaceChildren();
+  const mains = cType === 'dinner' ? all.slice().sort((x, y) => (roleOf(x) === 'side') - (roleOf(y) === 'side')) : all;
+  if (!mains.length) g.append(el('div', 'empty', 'ما لقيت أكلة بهالاسم.'));
+  mains.forEach(f => g.append(tile(f, cMain === f.name, () => { cMain = f.name; cSides.delete(f.name); $('cErr').textContent = ''; renderHand(); })));
+  const sw = $('cSidesWrap'); sw.hidden = !(cType === 'dinner' && cMain);
+  if (!sw.hidden) {
+    const s = $('cSides'); s.replaceChildren();
+    S.foods.filter(f => f.type === 'dinner' && f.name !== cMain).sort((x, y) => (roleOf(y) === 'side') - (roleOf(x) === 'side')).forEach(f =>
+      s.append(tile(f, cSides.has(f.name), () => {
+        if (cSides.has(f.name)) cSides.delete(f.name);
+        else if (cSides.size >= 2) { $('cErr').textContent = 'بتقدري تختاري لحد شغلتين جنب الرئيسي.'; return; }
+        else cSides.add(f.name);
+        $('cErr').textContent = ''; renderHand();
+      })));
+  }
+  $('hCook').disabled = !cMain;
+  $('hCook').textContent = cMain ? '🔥 يلا نطبخ ' + cMain + (cSides.size ? ' + ' + [...cSides].join(' و') : '') : '🔥 اختاري أكلة أول';
+}
+$('hCook').onclick = () => { if (cMain) startCook(cType, {food: cMain, sides: [...cSides], how: 'hand'}); };
+$('cCat').onclick = () => { closeChoose(); openCat(); };
+
+/* ---------- step 2: cook, step 3: reveal ---------- */
+function startCook(type, m) {
   const gk = keyOf(addDays(today(), 1));
   S.plan[gk] = S.plan[gk] || {};
-  S.plan[gk][type] = m;
-  S.pressed[type] = tk;          /* the try is spent the moment you tap, so closing the sheet can't reroll */
-  save(); render(); openReveal(type);
+  S.plan[gk][type] = {food: m.food, sides: type === 'dinner' ? (m.sides || []) : [], changes: [], cooked: false, how: m.how || 'hand'};
+  save();
+  $('chooseSheet').hidden = true;
+  cook(type);
+}
+function cook(type) {
+  const e = (S.plan[keyOf(addDays(today(), 1))] || {})[type]; if (!e) return;
+  const v = vesselOf(findFood(e.food));
+  document.body.style.overflow = 'hidden';
+  Kitchen.open(v, {title: 'نطبخ ' + TYPES[type].n + ' بكرا', sub: 'الخطوة ٢ من ٣ · ' + VESSEL_N[v],
+    onDone: () => openReveal(type), onClose: () => { document.body.style.overflow = ''; render(); }});
 }
 
-/* ---------- force-majeure change ---------- */
-let changeType = null;
-function askChange(type) {
-  changeType = type;
-  $('whyTitle').textContent = 'تغيير ' + TYPES[type].n + ' بكرا';
-  $('reasonSel').value = ''; $('reasonTxt').value = ''; $('reasonTxt').hidden = true; $('whyErr').textContent = '';
-  $('whyDlg').showModal();
+/* ---------- send to husband (phase 1: share) ---------- */
+function mealsText() {
+  const gk = keyOf(addDays(today(), 1)), p = S.plan[gk] || {};
+  const lines = TYPE_KEYS.filter(k => p[k] && p[k].cooked !== false).map(k => TYPES[k].n + ': ' + p[k].food + (p[k].sides && p[k].sides.length ? ' + ' + p[k].sides.join(' و') : ''));
+  return '🍽️ طبختلك أكلات بكرا (' + longDay(addDays(today(), 1)) + ')\n\n' + lines.join('\n') + '\n\nصحتين وعافية ❤️\nمن تطبيق أكلتنا';
 }
-$('reasonSel').onchange = e => { $('reasonTxt').hidden = e.target.value !== 'other'; $('whyErr').textContent = ''; };
-$('reasonTxt').oninput = () => { $('whyErr').textContent = ''; };
-$('whyCancel').onclick = () => $('whyDlg').close();
-$('whyOk').onclick = () => {
-  const sel = $('reasonSel').value;
-  if (!sel) { $('whyErr').textContent = 'اختار السبب أول.'; return; }
-  const reason = sel === 'other' ? $('reasonTxt').value.trim() : sel;
-  if (!reason) { $('whyErr').textContent = 'اكتب السبب.'; return; }
-  const gk = keyOf(addDays(today(), 1)), cur = (S.plan[gk] || {})[changeType];
-  if (!cur) { $('whyDlg').close(); return; }
-  const m = pickMeal(changeType, cur.food);
-  const same = m && m.food === cur.food && (m.sides || []).join('|') === (cur.sides || []).join('|');
-  if (!m || same || (changeType !== 'dinner' && m.food === cur.food)) { $('whyErr').textContent = 'ما في أكلة ثانية من هالنوع. ضيفوا أكلات أكثر.'; return; }
-  m.changes = (cur.changes || []).concat({from: cur.food, reason, on: keyOf(today())});
-  S.plan[gk][changeType] = m; save();
-  $('whyDlg').close(); render(); openReveal(changeType);
+async function sendMeals() {
+  const text = mealsText();
+  if (navigator.share) { try { await navigator.share({text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  $('sendMsg').value = text; $('sendWa').href = 'https://wa.me/?text=' + encodeURIComponent(text); $('sendDlg').showModal();
+}
+$('sendCopy').onclick = async () => {
+  const ta = $('sendMsg');
+  try { await navigator.clipboard.writeText(ta.value); $('sendCopy').textContent = 'انسخت ✓'; } catch (e) { ta.focus(); ta.select(); $('sendCopy').textContent = 'حدد النص وانسخه'; }
+  setTimeout(() => { $('sendCopy').textContent = 'انسخ'; }, 2000);
 };
+$('sendClose').onclick = () => $('sendDlg').close();
+$('sendFromReveal').onclick = () => sendMeals();
 
 /* ---------- add / edit dish ---------- */
 let editing = null, tmpImg = '';
 const modeSel = $('fMode');
 modeSel.append(new Option('تلقائي (حسب الأكلة)', ''));
 Object.entries(MODE_NAMES).forEach(([k, n]) => modeSel.append(new Option(n, k)));
+const vesSel = $('fVessel');
+vesSel.append(new Option('تلقائي', ''));
+Object.entries(VESSEL_N).forEach(([k, n]) => vesSel.append(new Option(n, k)));
 function setPhoto(src) {
   tmpImg = src || ''; const b = $('photoBox'); b.replaceChildren();
   if (tmpImg) { const i = el('img'); i.src = tmpImg; i.alt = ''; b.append(i); } else b.textContent = '📷 اختار صورة من الألبوم';
@@ -400,6 +627,7 @@ function updateAutoLabel() {
   const name = $('fName').value.trim(), type = $('fType').value;
   const c = BY_NAME[name], m = c ? c.mode : autoMode(name || 'x', type);
   modeSel.options[0].text = 'تلقائي: ' + MODE_NAMES[m];
+  vesSel.options[0].text = 'تلقائي: ' + VESSEL_N[vesselOf({name: name || 'x', type})];
 }
 function openFood(f) {
   editing = f || null;
@@ -408,6 +636,8 @@ function openFood(f) {
   $('fType').value = f ? f.type : 'lunch';
   $('fRole').value = f ? roleOf(f) : 'main';
   modeSel.value = f && f.mode ? f.mode : '';
+  vesSel.value = f && f.vessel ? f.vessel : '';
+  $('fIngr').value = f ? ingrOf(f).join('، ') : '';
   setPhoto(f ? f.img : ''); if (f && !f.img && imgOf(f)) { const b = $('photoBox'); b.replaceChildren(visual(f)); }
   $('delBtn').hidden = !f; $('fErr').textContent = '';
   syncRole(); updateAutoLabel(); $('foodDlg').showModal();
@@ -438,7 +668,10 @@ $('saveBtn').onclick = () => {
   target.name = name; target.type = $('fType').value;
   if (target.type === 'dinner') target.role = $('fRole').value; else delete target.role;
   if (modeSel.value) target.mode = modeSel.value; else delete target.mode;
+  if (vesSel.value) target.vessel = vesSel.value; else delete target.vessel;
   if (tmpImg) target.img = tmpImg; else delete target.img;
+  const ing = $('fIngr').value.split(/[،,\n]+/).map(s => s.trim()).filter(Boolean);
+  if (ing.length && ing.join('|') !== (INGR[name] || []).join('|')) target.ingr = ing; else delete target.ingr;
   if (!editing) S.foods.push(target);
   if (oldName && oldName !== name) Object.values(S.plan).forEach(p => TYPE_KEYS.forEach(k => { const e = p[k]; if (!e) return; if (e.food === oldName) e.food = name; if (e.sides) e.sides = e.sides.map(s => s === oldName ? name : s); }));
   if (!save()) { S = JSON.parse(before); $('fErr').textContent = 'الذاكرة ممتلئة. جرّب صورة أصغر.'; return; }
@@ -452,6 +685,96 @@ $('delBtn').onclick = () => {
   S.foods = S.foods.filter(x => x !== editing); save(); $('foodDlg').close(); render();
 };
 
+
+/* ---------- ingredients request + shopping list ---------- */
+let picked = new Set(), extras = [];
+function tomorrowMeals() {
+  const gk = keyOf(addDays(today(), 1)), p = S.plan[gk] || {};
+  return TYPE_KEYS.filter(k => p[k]).map(k => ({type: k, food: p[k].food, sides: p[k].sides || []}));
+}
+function chip(t) {
+  const b = el('button', 'ichip', t); b.type = 'button'; b.dataset.t = t; b.setAttribute('aria-pressed', picked.has(t));
+  b.onclick = () => { if (picked.has(t)) picked.delete(t); else picked.add(t); $('shopErr').textContent = '';
+    document.querySelectorAll('#shopPick .ichip').forEach(c => { if (c.dataset.t === t) c.setAttribute('aria-pressed', picked.has(t)); }); };
+  return b;
+}
+function openShop() {
+  picked = new Set(); extras = [];
+  const box = $('shopPick'); box.replaceChildren();
+  const meals = tomorrowMeals();
+  if (!meals.length) box.append(el('p', 'mnote', 'اكشفوا أكلة بكرا أول، وبعدين اطلبوا مكوناتها.'));
+  meals.forEach(m => {
+    [m.food].concat(m.sides).forEach((name, i) => {
+      const g = el('div', 'sgrp');
+      g.append(el('h4', null, (i === 0 ? TYPES[m.type].n + ' · ' : 'ومعه · ') + name));
+      const row = el('div', 'ichips'); const list = ingrOf(findFood(name));
+      if (!list.length) row.append(el('span', 'mnote', 'ما في مكونات محفوظة لهالأكلة. ضيفها من تعديل الأكلة، أو اكتبها تحت.'));
+      list.forEach(t => row.append(chip(t)));
+      g.append(row); box.append(g);
+    });
+  });
+  const ex = el('div', 'ichips'); ex.id = 'shopExtras'; box.append(ex);
+  $('shopExtra').value = ''; $('shopNote').value = ''; $('shopErr').textContent = ''; $('shopFallback').hidden = true; $('shopSend').hidden = false;
+  $('shopDlg').showModal();
+}
+$('shopAdd').onclick = () => {
+  const v = $('shopExtra').value.trim(); if (!v) { $('shopExtra').focus(); return; }
+  if (!extras.includes(v)) { extras.push(v); picked.add(v); $('shopExtras').append(chip(v)); }
+  $('shopExtra').value = ''; $('shopErr').textContent = ''; $('shopExtra').focus();
+};
+$('shopExtra').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('shopAdd').click(); } };
+$('shopCancel').onclick = () => $('shopDlg').close();
+function shopText(items, note) {
+  const meals = tomorrowMeals(), day = longDay(addDays(today(), 1));
+  let t = '🛒 طلبية أكلات بكرا (' + day + ')\n';
+  meals.forEach(m => { t += '\n' + TYPES[m.type].n + ': ' + m.food + (m.sides.length ? ' + ' + m.sides.join(' و') : ''); });
+  t += '\n\nالمطلوب:\n' + items.map(x => '• ' + x).join('\n');
+  if (note) t += '\n\n📝 ' + note;
+  return t + '\n\nمن تطبيق أكلتنا';
+}
+async function shareText(text) {
+  if (navigator.share) { try { await navigator.share({text}); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
+  $('shopMsg').value = text; $('shopWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+  $('shopFallback').hidden = false; $('shopSend').hidden = true; return false;
+}
+$('shopSend').onclick = async () => {
+  const items = [...picked];
+  if (!items.length) { $('shopErr').textContent = 'علّم شي واحد على الأقل من اللي ناقص.'; return; }
+  const note = $('shopNote').value.trim();
+  const old = (S.shop && S.shop.items) || [];
+  const merged = old.filter(o => !o.done && !items.includes(o.t)).concat(items.map(t => ({t, done: false})));
+  S.shop = {items: merged, note, for: keyOf(addDays(today(), 1))}; save(); render();
+  const ok = await shareText(shopText(items, note));
+  if (ok) $('shopDlg').close();
+};
+$('shopCopy').onclick = async () => {
+  const ta = $('shopMsg');
+  try { await navigator.clipboard.writeText(ta.value); $('shopCopy').textContent = 'انسخت ✓'; }
+  catch (e) { ta.focus(); ta.select(); $('shopCopy').textContent = 'حدد النص وانسخه'; }
+  setTimeout(() => { $('shopCopy').textContent = 'انسخ'; }, 2000);
+};
+$('shopFromReveal').onclick = () => { closeReveal(); openShop(); };
+function renderShop() {
+  const sec = $('shopSec'), items = (S.shop && S.shop.items) || [];
+  sec.hidden = !items.length; if (!items.length) return;
+  const done = items.filter(i => i.done).length;
+  $('shopCount').textContent = done + ' من ' + items.length;
+  const ul = $('shopList'); ul.replaceChildren();
+  items.forEach((it, i) => {
+    const li = el('li'), lb = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = it.done; cb.id = 'sh' + i;
+    cb.onchange = () => { it.done = cb.checked; save(); renderShop(); };
+    lb.append(cb, el('span', it.done ? 'got' : '', it.t)); li.append(lb); ul.append(li);
+  });
+  if (S.shop.note) ul.append(el('li', 'mnote', '📝 ' + S.shop.note));
+}
+$('shopClear').onclick = () => { if (!S.shop) return; S.shop.items = S.shop.items.filter(i => !i.done); if (!S.shop.items.length) S.shop = null; save(); render(); };
+$('shopResend').onclick = async () => {
+  if (!S.shop) return;
+  const text = shopText(S.shop.items.filter(i => !i.done).map(i => i.t), S.shop.note);
+  if (navigator.share) { try { await navigator.share({text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  openShop(); shareText(text);
+};
+
 /* ---------- regional catalog ---------- */
 function openCat() {
   const L = $('catList'); L.replaceChildren();
@@ -461,8 +784,8 @@ function openCat() {
       const has = S.foods.some(f => f.name === c.name);
       const row = el('label', 'crow' + (has ? ' has' : ''));
       const cb = el('input'); cb.type = 'checkbox'; cb.checked = has; cb.disabled = has; cb.dataset.n = c.name; cb.onchange = updCat;
-      const im = el('img'); im.src = `img/${c.slug}.webp`; im.alt = ''; im.loading = 'lazy';
-      row.append(cb, im, el('span', null, c.name), el('small', null, (c.role === 'side' ? 'جانبي · ' : '') + MODE_NAMES[c.mode]));
+      const im = visual({name: c.name, type: c.type});
+      row.append(cb, im, el('span', null, c.name), el('small', null, (c.role === 'side' ? 'جانبي · ' : '') + VESSEL_N[vesselOf({name: c.name, type: c.type})] + ' · ' + MODE_NAMES[c.mode]));
       L.append(row);
     });
   });

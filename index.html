@@ -125,6 +125,22 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 .res-sides span{display:inline-flex;align-items:center;gap:4px;background:#FDF6E3;border:1px solid #F3E2C7;border-radius:999px;padding:1px 9px 1px 3px;font-size:12px;font-weight:800;color:#78350f}
 .res-sides img{width:24px;height:24px;object-fit:contain}
 .dv-img{object-fit:contain;display:block}
+.shop{margin:0;padding:0;list-style:none;background:var(--card);border:1.5px solid var(--line);border-radius:18px}
+.shop li{padding:8px 14px;border-bottom:1px solid var(--line)}.shop li:last-child{border:0}
+.shop label{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}
+.shop input{width:20px;height:20px;accent-color:var(--lunch);flex:0 0 auto}
+.shop .got{text-decoration:line-through;color:var(--soft)}
+.sgrp{margin-top:10px}.sgrp h4{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--soft)}
+.ichips{display:flex;flex-wrap:wrap;gap:6px}
+.ichip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;color:var(--ink)}
+.ichip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.ichip[aria-pressed="true"]::before{content:"✓ "}
+#shopPick{max-height:44vh;overflow:auto}
+.addrow{display:flex;gap:8px}.addrow input{flex:1}
+.addrow button{border:0;border-radius:12px;background:var(--ink);color:var(--card);font-weight:800;padding:0 16px}
+#sendMsg,#shopFallback textarea{font:inherit;width:100%;min-height:150px;border-radius:12px;border:1.5px solid var(--line);padding:10px;background:#fff;color:var(--ink);margin-top:10px}
+.wa{display:inline-block;margin-top:8px;font-weight:800;color:#1f7a4d}
+.shopbtn{display:block;width:100%;margin-top:10px;border:1.5px solid #d97706;background:#fff;color:#9a4a0c;border-radius:16px;padding:11px;font-weight:900;font-size:15px}
 #revealSheet [hidden]{display:none!important}
 #gestureLayer{position:absolute;inset:0;z-index:35;touch-action:none;cursor:pointer}
 .gchip{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:16px;background:#fff;border:2px solid #f59e0b;box-shadow:0 6px 14px rgba(120,53,15,.22);display:grid;place-items:center;font-size:30px;touch-action:none;cursor:grab;user-select:none}
@@ -148,7 +164,68 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 .g-swipe{animation:gSwipe 1.1s ease-in-out infinite}.g-circle{top:40%;animation:gCircle 1.6s linear infinite}.g-out{top:42%;animation:gOut 1.3s ease-out infinite}
 .g-drag{top:46%;animation:gDrag 1.5s ease-in-out infinite}.g-scratch{top:44%;animation:gScratch 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.ghand{animation:none!important}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.go{transition:none}}
+.two{display:flex;gap:8px;margin-top:4px}.two .go{flex:1;margin:0;padding:10px 8px}
+.go.alt{background:#fff;color:var(--c);border:2px solid var(--c);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 35%,#fff)}
+.crow .emo{font-size:28px;width:38px;text-align:center}
+/* full-screen sheets: choose + kitchen */
+.fsheet{position:fixed;inset:0;z-index:48;background:radial-gradient(circle at 50% 20%,#FDF8EE,#F1E4CC);overflow:auto;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 0 calc(18px + env(safe-area-inset-bottom,0px))}
+.fsheet[hidden],.fsheet [hidden]{display:none!important}
+.fsheet .wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:0 max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+.fsheet .shtop{display:flex;align-items:center;gap:10px}
+.fsheet .shtop .ttl{flex:1;min-width:0}
+.fsheet .shtop b{display:block;font-size:20px;font-weight:900}
+.fsheet .shtop small{display:block;font-size:12.5px;font-weight:700;color:var(--soft)}
+.fsheet .round{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px;font-weight:900;display:grid;place-items:center;flex:0 0 auto}
+#chooseSheet{--c:var(--lunch)}#chooseSheet[data-t="dinner"]{--c:var(--dinner)}#chooseSheet[data-t="sweet"]{--c:var(--sweet)}
+.ctabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:5px}
+.ctab{border:0;border-radius:12px;padding:10px;font-weight:900;font-size:15px;background:transparent;color:var(--soft)}
+.ctab[aria-selected="true"]{background:var(--c);color:#fff}
+.rcard{background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.rpic{width:190px;height:190px;display:grid;place-items:center}
+.rpic img{width:100%;height:100%;object-fit:contain}
+.rpic .emo{font-size:96px}
+.rpic svg{width:150px;height:150px}
+.rname{font-family:var(--dish);font-size:34px;line-height:1.2}
+.rname.wait{font-family:var(--ui);font-size:17px;color:var(--soft)}
+.rbtns{display:flex;flex-direction:column;gap:10px}
+.go.big{font-size:18px;padding:14px;margin:0}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ctile{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:6px 4px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit}
+.ctile .tp{width:100%;aspect-ratio:1;display:grid;place-items:center}
+.ctile .tp img{width:100%;height:100%;object-fit:contain}.ctile .tp .emo{font-size:38px}
+.ctile b{font-size:12.5px;line-height:1.3;font-weight:800}.ctile small{font-size:11px;color:var(--soft);font-weight:700}
+.ctile[aria-pressed="true"]{border:2.5px solid var(--c);background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.fsheet h4{margin:4px 0 0;font-size:15px;font-weight:900}
+.fsheet input[type=search]{font:inherit;width:100%;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.cfoot{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(transparent,#F1E4CC 30%)}
+/* kitchen */
+.kstage{position:relative;height:400px;border-radius:28px;background:radial-gradient(circle at 50% 38%,#FFFDF7,#EFDFC3);border:2px solid #E6D3B3;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.kbox,.kfx{position:absolute;left:50%;top:62px;width:320px;height:300px;margin-left:-160px;transform-origin:50% 0}
+.kfx{pointer-events:none;z-index:12}
+.kp{position:absolute}
+.kfull{position:absolute;left:0;top:0;width:320px;height:300px;overflow:visible}
+.klayer{position:absolute;inset:0;z-index:20;touch-action:none;cursor:pointer}
+.khint{position:absolute;top:12px;left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100% - 24px);z-index:21;pointer-events:none;background:#FFF8EA;border:1.5px solid #EAD7B5;border-radius:999px;padding:5px 14px;font-weight:800;font-size:14px;color:#7a3e10;text-align:center}
+.khint:empty{display:none}
+.kbanner{position:absolute;left:0;right:0;top:40%;text-align:center;z-index:22;font-family:var(--dish);font-size:46px;color:#fff;-webkit-text-stroke:2px #4A3426;text-shadow:0 4px 0 #4A3426;pointer-events:none}
+.kbanner[hidden]{display:none}
+#kHand{z-index:15}
+.kflames{z-index:1;width:0;height:0}
+.kflame{position:absolute;width:14px;height:24px;margin:-24px 0 0 -7px;transform-origin:50% 100%;transform:scale(var(--f,0));transition:transform .3s}
+.kflame i{display:block;width:100%;height:100%;border-radius:50% 50% 45% 45%/65% 65% 35% 35%;animation:kfl .16s ease-in-out infinite alternate;transform-origin:50% 100%}
+.kflame.blue i{background:linear-gradient(to top,#1e4fd6,#5b93ff 45%,#bfe0ff 80%,rgba(255,255,255,.3))}
+.kflame.orange i{background:linear-gradient(to top,#d9480f,#ff8a2a 45%,#ffd27a)}
+@keyframes kfl{to{transform:scaleY(.8) scaleX(1.12)}}
+.kpuff{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--c) 0,var(--c) 35%,transparent 70%);pointer-events:none}
+.kspark{position:absolute;border-radius:50%;pointer-events:none}
+.kcoal{transition:fill .25s}
+.kskw{transform-origin:50% 50%}
+@keyframes gDown{0%{transform:translateY(-30px);opacity:0}20%,80%{opacity:1}100%{transform:translateY(90px);opacity:0}}
+@keyframes gLeft{0%{transform:translateX(40px);opacity:0}20%,80%{opacity:1}100%{transform:translateX(-90px);opacity:0}}
+@keyframes gRight{0%{transform:translateX(-40px);opacity:0}20%,80%{opacity:1}100%{transform:translateX(90px);opacity:0}}
+.g-down{animation:gDown 1.4s ease-in-out infinite}.g-left{animation:gLeft 1.4s ease-in-out infinite}.g-right{animation:gRight 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.go{transition:none}.kflame i{animation:none}}
 </style>
 </head>
 <body>
@@ -161,6 +238,12 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
   <div class="today" id="todayRow" hidden></div>
 
   <section class="meals" id="meals" aria-label="أكلات بكرا"></section>
+
+  <section id="shopSec" hidden>
+    <h2 class="sec" style="margin-bottom:10px">🛒 المشتريات <small id="shopCount"></small></h2>
+    <ul class="shop" id="shopList"></ul>
+    <div class="mrow" style="margin-top:8px"><button class="lnk" id="shopResend" type="button" style="color:var(--dinner)">ابعت اللي ناقص مرة ثانية</button><button class="lnk" id="shopClear" type="button" style="color:var(--soft)">امسح اللي انشرى</button></div>
+  </section>
 
   <section id="days">
     <h2 class="sec">الأيام الجاية</h2>
@@ -627,9 +710,60 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
         <span id="btnIcon" class="text-xl">✨</span><span id="btnLabel">اكشف</span>
       </button>
       <button id="autoHelp" class="autohelp" type="button" hidden>علقت؟ اكشف تلقائياً</button>
+      <button id="sendFromReveal" class="shopbtn" type="button" hidden style="border-color:var(--lunch);color:var(--lunch)">📤 ابعتيها لزوجك</button>
+      <button id="shopFromReveal" class="shopbtn" type="button" hidden>🛒 اطلب المكونات</button>
     </div>
   </div>
 </div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gEn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF5EA"/><stop offset="1" stop-color="#E3D4BC"/></linearGradient>
+<linearGradient id="gPn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9DCC6"/><stop offset="1" stop-color="#D6C4A6"/></linearGradient>
+<radialGradient id="gHeat" cx=".5" cy=".55" r=".65"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#FF8A2A"/><stop offset="1" stop-color="#9A2E0E"/></radialGradient>
+<linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A7B0B8"/><stop offset=".3" stop-color="#EEF2F5"/><stop offset=".62" stop-color="#C4CBD1"/><stop offset="1" stop-color="#8F99A1"/></linearGradient>
+<linearGradient id="gIron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E5D55"/><stop offset="1" stop-color="#3D322D"/></linearGradient>
+<linearGradient id="gRust" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E3A28"/><stop offset=".35" stop-color="#9A6544"/><stop offset=".7" stop-color="#7A4A32"/><stop offset="1" stop-color="#4E2F20"/></linearGradient>
+<linearGradient id="gClay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0A874"/><stop offset="1" stop-color="#A96A3C"/></linearGradient>
+<linearGradient id="gCool" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#E6DED0"/></linearGradient>
+<linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9C6B22"/><stop offset=".35" stop-color="#F2D38A"/><stop offset=".62" stop-color="#D3A447"/><stop offset="1" stop-color="#8A5A1C"/></linearGradient>
+<linearGradient id="gFoil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset=".35" stop-color="#B9C0C7"/><stop offset=".6" stop-color="#EEF1F4"/><stop offset="1" stop-color="#9AA3AB"/></linearGradient>
+</defs></svg>
+<div id="chooseSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="wrap">
+    <div class="shtop"><button class="round" id="cClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="cTitle"></b><small>الخطوة ١ من ٣ · الاختيار</small></div><span class="round" aria-hidden="true">🍽️</span></div>
+    <div class="ctabs" role="tablist"><button class="ctab" id="tabRand" type="button" role="tab">🎲 عشوائي</button><button class="ctab" id="tabHand" type="button" role="tab">✋ بإيدي</button></div>
+    <div id="cEmpty" hidden class="rcard"><b class="rname wait">ما في أكلات من هالنوع بقائمتكم</b><button class="go big" id="cCat" type="button">+ ضيفي من أكلات المنطقة</button></div>
+    <section id="paneRand" style="display:flex;flex-direction:column;gap:12px">
+      <div class="rcard" id="rCard"></div>
+      <p class="mnote" id="rNote" style="margin:0;text-align:center"></p>
+      <div class="rbtns"><button class="go big" id="rCook" type="button">🔥 هاي هي، يلا نطبخ</button><button class="go big alt" id="rSpin" type="button"></button></div>
+      <div id="rPast" hidden><h4>اللي طلعوا اليوم</h4><div class="cgrid" id="rPastGrid" style="margin-top:8px"></div></div>
+    </section>
+    <section id="paneHand" hidden style="display:flex;flex-direction:column;gap:10px">
+      <input type="search" id="cSearch" placeholder="دوّري على أكلة" autocomplete="off">
+      <h4 id="cMainLbl"></h4><div class="cgrid" id="cMain"></div>
+      <div id="cSidesWrap" hidden><h4>ومعه (اختياري، لحد شغلتين)</h4><div class="cgrid" id="cSides" style="margin-top:8px"></div></div>
+      <div class="err" id="cErr"></div>
+      <div class="cfoot"><button class="go big" id="hCook" type="button" style="width:100%">🔥 يلا نطبخ</button></div>
+    </section>
+  </div>
+</div>
+
+<div id="kitchenSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="kTitle">
+  <div class="wrap">
+    <div class="shtop"><button class="round" id="kClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="kTitle"></b><small id="kSub"></small></div><span class="round" aria-hidden="true">🔥</span></div>
+    <div class="kstage" id="kStage"><p class="khint" id="kHint"></p><div class="kbox" id="kBox"></div><div class="kfx" id="kFx"></div><div class="klayer" id="kLayer"></div><div class="kbanner" id="kBanner" hidden></div></div>
+    <div class="gprog" id="kProg" style="margin:0"><i></i></div>
+    <button id="kAuto" class="autohelp" type="button" hidden>علقتي؟ كمّلي تلقائياً</button>
+  </div>
+</div>
+
+<dialog id="sendDlg">
+  <h3>📤 ابعتي الأكلات لزوجك</h3>
+  <textarea id="sendMsg" readonly aria-label="نص الرسالة" style="min-height:150px"></textarea>
+  <div class="mrow"><button type="button" class="lnk" id="sendCopy">انسخ</button><a class="wa" id="sendWa" href="#" target="_blank" rel="noopener">افتح بالواتساب</a></div>
+  <div class="acts"><button type="button" class="ghost" id="sendClose">إغلاق</button></div>
+</dialog>
 
 <dialog id="foodDlg">
   <h3 id="foodTitle">أكلة جديدة</h3>
@@ -639,6 +773,10 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
   <select id="fType"><option value="lunch">غدا</option><option value="dinner">عشا</option><option value="sweet">حلو</option></select>
   <div id="roleWrap"><label for="fRole">بالعشا هي</label>
   <select id="fRole"><option value="main">طبق رئيسي</option><option value="side">شي خفيف جنب الرئيسي</option></select></div>
+  <label for="fIngr">المكونات</label>
+  <textarea id="fIngr" rows="2" placeholder="مثلاً: رز، دجاج، بصل"></textarea>
+  <label for="fVessel">أداة الطبخ</label>
+  <select id="fVessel"></select>
   <label for="fMode">طريقة الكشف</label>
   <select id="fMode"></select>
   <label>الصورة</label>
@@ -659,25 +797,25 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
   <div class="acts"><button type="button" id="catAdd">إضافة</button><button type="button" class="ghost" id="catAll">تحديد الكل</button><button type="button" class="ghost" id="catClose">إغلاق</button></div>
 </dialog>
 
-<dialog id="whyDlg">
-  <h3 id="whyTitle">تغيير بسبب قهري</h3>
-  <label for="reasonSel" style="margin-top:4px">شو السبب القهري؟</label>
-  <select id="reasonSel">
-    <option value="">اختار السبب…</option>
-    <option>ضيوف غير متوقعين</option>
-    <option>مرض أو تعب شديد</option>
-    <option>المكونات غير متوفرة</option>
-    <option>انقطاع غاز أو كهربا</option>
-    <option>ظرف طارئ أو سفر</option>
-    <option value="other">سبب ثاني</option>
-  </select>
-  <textarea id="reasonTxt" rows="2" placeholder="اكتب السبب" hidden style="margin-top:8px"></textarea>
-  <div class="err" id="whyErr"></div>
-  <div class="acts"><button type="button" id="whyOk">غيّر واكشف من جديد</button><button type="button" class="ghost" id="whyCancel">إلغاء</button></div>
+<dialog id="shopDlg">
+  <h3>🛒 اطلب المكونات</h3>
+  <p style="margin:0;color:var(--soft);font-size:13.5px;font-weight:600">علّم اللي ناقص بالبيت من مكونات أكلات بكرا، وبتطلع رسالة جاهزة للواتساب.</p>
+  <div id="shopPick"></div>
+  <label for="shopExtra">شي ثاني؟</label>
+  <div class="addrow"><input type="text" id="shopExtra" autocomplete="off" placeholder="مثلاً: خبز طازة"><button type="button" id="shopAdd">زيد</button></div>
+  <label for="shopNote">ملاحظة</label>
+  <textarea id="shopNote" rows="2" placeholder="مثلاً: البندورة تكون حمرا ومستوية"></textarea>
+  <div class="err" id="shopErr"></div>
+  <div id="shopFallback" hidden>
+    <textarea id="shopMsg" readonly aria-label="نص الطلب"></textarea>
+    <div class="mrow"><button type="button" class="lnk" id="shopCopy">انسخ</button><a class="wa" id="shopWa" href="#" target="_blank" rel="noopener">افتح بالواتساب</a></div>
+  </div>
+  <div class="acts"><button type="button" id="shopSend">أرسل الطلب</button><button type="button" class="ghost" id="shopCancel">إغلاق</button></div>
 </dialog>
 
 <script src="engine.js"></script>
 <script src="gestures.js"></script>
+<script src="kitchen.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
