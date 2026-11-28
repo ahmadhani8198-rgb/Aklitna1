@@ -219,12 +219,13 @@ function notifyHelp(r) {
   if (r.status === 401 || /jwt/i.test(m)) return 'دالة notify رافضة الدخول (' + m.trim() + '). بـ Supabase: Edge Functions ← notify ← Details ← طفّي "Verify JWT" واحفظ.';
   if (r.status === 404) return 'دالة notify مش موجودة. لازم تنعمل باسم notify بالضبط (' + m.trim() + ').';
   if (r.status >= 500 || /boot|vapid/i.test(m)) return 'دالة notify فيها مشكلة إعداد (' + m.trim() + '). شيك الـ Secrets: VAPID_PUBLIC_KEY و VAPID_PRIVATE_KEY و VAPID_SUBJECT.';
-  if (!r.status) return 'ما في نت، أو المتصفح منع الطلب (' + m.trim() + ').';
+  if (!r.status) return navigator.onLine ? 'السيرفر رفض الطلب قبل ما يوصل الدالة (' + m.trim() + '). بـ Supabase: Edge Functions ← notify ← طفّي Verify JWT واحفظ. إذا مطفية: تأكد إن اسم الدالة notify بالضبط وإنها Deployed.' : 'ما في نت هلأ.';
   return 'خطأ بالإشعار: ' + m.trim();
 }
 const ago = t => { if (!t) return 'أبداً'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'قبل ' + s + ' ثانية' : s < 3600 ? 'قبل ' + Math.round(s / 60) + ' دقيقة' : 'قبل ' + Math.round(s / 3600) + ' ساعة'; };
 async function runCheck(res) {
   res.replaceChildren(el('p', 'mnote', 'عم نفحص…'));
+  if (!Cloud.check) { res.replaceChildren(line(false, 'الجوال لسا عليه ملفات من نسخة قديمة. سكّر التطبيق من قائمة التطبيقات المفتوحة وافتحه مرتين.')); return; }
   let c; try { c = await Cloud.check(); } catch (e) { res.replaceChildren(line(false, 'الفحص ما زبط: ' + e.message)); return; }
   const L = [];
   L.push(line(c.session, c.session ? 'الدخول للسيرفر تمام' : 'ما قدرنا ندخل للسيرفر: ' + (c.sessionErr || '') + (/anonymous|signup/i.test(c.sessionErr || '') ? ' ← فعّل Allow anonymous sign-ins' : '')));

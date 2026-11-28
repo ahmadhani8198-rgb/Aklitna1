@@ -54,6 +54,7 @@ async function req(method, path, body, prefer, again) {
   const s = await token();
   const h = {apikey: CFG().key, Authorization: 'Bearer ' + s.at, 'Content-Type': 'application/json'};
   if (prefer) h.Prefer = prefer;
+  if (path.startsWith('/functions/v1/notify')) path = '/functions/v1/' + (CFG().notifyFn || 'notify');   /* the push function's name on Supabase */
   const r = await fetch(CFG().url + path, {method, headers: h, body: body == null ? undefined : JSON.stringify(body)});
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
   if (r.status === 401 && !again) {               /* expired or revoked token: refresh (or rejoin) once and retry */
