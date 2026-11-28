@@ -76,7 +76,6 @@ function prog(p) { $('kProg').firstElementChild.style.width = Math.round(clamp(p
 function touched() {
   const h = $('kHand'); if (h) h.remove();
   try { ensureAudio(); } catch (e) {}
-  if (K) { clearTimeout(K.idle); K.idle = setTimeout(() => { if (K && !K.done) $('kAuto').hidden = false; }, 12000); }
 }
 function clearH() { const L = $('kLayer'); L.onpointerdown = L.onpointermove = L.onpointerup = L.onpointercancel = null; }
 function cap(L, e) { try { L.setPointerCapture(e.pointerId); } catch (_) {} }
@@ -124,6 +123,7 @@ function finish() {
   K.done = true; clearH(); hint(''); prog(1); $('kAuto').hidden = true;
   K.stops.forEach(f => { try { f(); } catch (e) {} }); K.stops = [];
   const b = $('kBanner'); b.textContent = VESSELS[K.v].done; b.hidden = false;
+  if (window.praise) { const s = document.createElement('small'); s.textContent = window.praise(); b.append(s); }
   b.animate([{transform: 'scale(.4)', opacity: 0}, {transform: 'scale(1.12)', opacity: 1, offset: .6}, {transform: 'scale(1)', opacity: 1}], {duration: 520, easing: 'ease-out'});
   [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => tone(f, 'triangle', .3, .13), i * 85));
   vib([25, 40, 25]); sparks(160, 150, 18, ['#F3D27A', '#E8B64C', '#fff'], 140);
@@ -477,17 +477,17 @@ window.Kitchen = {
   open(v, o) {
     if (K) hide();
     if (!SCENES[v]) v = 'pot';
-    K = {v, done: false, stops: [], idle: 0, onDone: o.onDone, onClose: o.onClose};
+    K = {v, done: false, stops: [], idle: 0, onDone: o.onDone, onClose: o.onClose, onSkip: o.onSkip};
     $('kTitle').textContent = o.title || ''; $('kSub').textContent = o.sub || VESSELS[v].n;
-    $('kAuto').hidden = true; $('kBanner').hidden = true; prog(0);
+    $('kAuto').hidden = false; $('kBanner').hidden = true; prog(0);
     $('kitchenSheet').hidden = false;
     requestAnimationFrame(() => { fit(); SCENES[v](); });
-    K.idle = setTimeout(() => { if (K && !K.done) $('kAuto').hidden = false; }, 14000);
   },
   close() { if (!K) return; const cb = K.onClose; hide(); if (cb) cb(); },
-  auto() { if (K && !K.done) finish(); }
+  auto() { if (K && !K.done) finish(); },
+  skip() { if (!K || K.done) return; const cb = K.onSkip || K.onDone; K.done = true; hide(); if (cb) cb(); }
 };
 $('kClose').onclick = () => Kitchen.close();
-$('kAuto').onclick = () => Kitchen.auto();
+$('kAuto').onclick = () => Kitchen.skip();
 window.addEventListener('resize', () => { if (K) fit(); });
 })();

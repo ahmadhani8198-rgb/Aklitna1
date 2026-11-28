@@ -197,6 +197,13 @@ function autoMode(name, type) {
 }
 
 
+/* ---------- words for the queen of the kitchen ---------- */
+const PRAISE = ['يسلم إيديكِ يا ست الكل ❤️', 'أطيب شيف بالدنيا 👩‍🍳', 'المطبخ بنوّر فيكِ ✨', 'إيدك فيها بركة 🌿', 'ملكة المطبخ وصلت 👑',
+  'ريحة طبيخك بتجمّع الحبايب 😍', 'شاطرة وحلوة وطبيخك ولا أطيب 💛', 'حتى المطاعم بتغار منك 😎', 'نَفَسك بالأكل ما في منه 👌', 'إنتِ أحلى إشي بهالبيت 🌸',
+  'إيدك تتلف بحرير 🤍', 'اللي بياكل من إيدك بيتمنى يرجع 😋'];
+const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
+window.praise = praise;
+
 /* ---------- cooking vessels ---------- */
 const VESSEL_N = {oven: 'الفرن', gas: 'الغاز', pot: 'الطنجرة', barrel: 'برميل الزرب', taboon: 'الطابون', grill: 'المنقل', fridge: 'الثلاجة', rakweh: 'الركوة'};
 const VESSEL_OF = {};
@@ -320,7 +327,7 @@ const PLATE = '<svg viewBox="0 0 100 100" width="78" height="78" aria-hidden="tr
 
 function render() {
   const t = today(), tk = keyOf(t), tom = addDays(t, 1), gk = keyOf(tom);
-  $('sub').textContent = 'أكلات بكرا · ' + longDay(tom);
+  setHead();
 
   const tp = S.plan[tk];
   const tr = $('todayRow'); tr.replaceChildren();
@@ -340,9 +347,12 @@ function render() {
     const kick = el('div', 'kick'); kick.append(el('i'), document.createTextNode(TYPES[type].n + ' بكرا'));
     body.append(kick);
     const link = (t, fn) => { const b = el('button', 'lnk', t); b.type = 'button'; b.onclick = fn; return b; };
+    const secret = e && e.cooked === false && e.how === 'random';
+    if (secret) { pic.replaceChildren(); pic.innerHTML = PLATE; }
+    const mine = el('button', 'lnk', '🍽️ أكلتنا'); mine.type = 'button'; mine.onclick = () => openPick(type);
     if (e) {
-      body.append(el('h3', 'mname', e.food));
-      if (e.sides && e.sides.length) {
+      body.append(el('h3', 'mname' + (secret ? ' wait' : ''), secret ? 'مفاجأة 🎁 اطبخيها لتعرفي شو هي' : e.food));
+      if (!secret && e.sides && e.sides.length) {
         const sd = el('div', 'sides');
         e.sides.forEach(n => { const s = el('span', 'side'); s.append(visual(findFood(n)), document.createTextNode(n)); sd.append(s); });
         body.append(sd);
@@ -351,18 +361,15 @@ function render() {
       if (e.cooked === false) {
         const go = el('button', 'go', '🔥 اطبخيها على ' + VESSEL_N[vesselOf(findFood(e.food))]); go.type = 'button'; go.onclick = () => cook(type);
         body.append(go);
-        row.append(link('غيّري الأكلة', () => openChoose(type)));
       } else {
-        row.append(link('شوف الكشف', () => openReveal(type)), link('🛒 المكونات', () => openShop()), link('📤 ابعتيها', () => sendMeals()), link('غيّري', () => openChoose(type)));
+        row.append(link('🛒 المكونات', () => openShop()), link('📤 ابعتيها', () => sendMeals()));
       }
-      body.append(row);
+      row.append(mine); body.append(row);
     } else {
-      body.append(el('h3', 'mname wait', has ? 'شو بدك تطبخي؟' : 'ما في أكلات ' + TYPES[type].n + ' بالقائمة'));
-      const two = el('div', 'two');
-      const r = el('button', 'go', '🎲 عشوائي'); r.type = 'button'; r.disabled = !has; r.onclick = () => openChoose(type, 'rand');
-      const h = el('button', 'go alt', '✋ بإيدي'); h.type = 'button'; h.disabled = !has; h.onclick = () => openChoose(type, 'hand');
-      two.append(r, h); body.append(two);
-      body.append(el('div', 'mnote', !has ? 'ضيفوا أكلات من تحت أول.' : left > 0 ? 'العشوائي: باقي ' + left + ' من ٣ محاولات اليوم.' : 'خلصت محاولات العشوائي اليوم.'));
+      body.append(el('h3', 'mname wait', has ? 'شو بدك تطبخي يا ست الكل؟' : 'ما في أكلات ' + TYPES[type].n + ' بالقائمة'));
+      const go = el('button', 'go', '🍽️ أكلتنا'); go.type = 'button'; go.disabled = !has; go.onclick = () => openPick(type);
+      body.append(go);
+      body.append(el('div', 'mnote', !has ? 'ضيفوا أكلات من صفحة أكلاتنا أول.' : left > 0 ? 'العشوائي: باقي ' + left + ' من ٣ محاولات اليوم.' : 'خلصت محاولات العشوائي اليوم.'));
     }
     card.append(pic, body); box.append(card);
   });
@@ -373,7 +380,7 @@ function render() {
     const c = el('div', 'day' + (i === 1 ? ' tom' : ''));
     c.append(el('b', null, i === 0 ? 'اليوم' : i === 1 ? 'بكرا' : d.toLocaleDateString('ar', {weekday: 'short'})), el('span', null, d.getDate()));
     const th = el('div', 'th');
-    TYPE_KEYS.forEach(k => { if (p[k]) th.append(visual(findFood(p[k].food))); });
+    TYPE_KEYS.forEach(k => { if (p[k] && !(p[k].cooked === false && p[k].how === 'random')) th.append(visual(findFood(p[k].food))); });
     c.append(th); wk.append(c);
   }
   const lg = $('log'); lg.replaceChildren();
@@ -383,7 +390,7 @@ function render() {
     const p = S.plan[k], li = el('li');
     li.append(el('b', null, longDay(fromKey(k))));
     TYPE_KEYS.forEach(x => {
-      if (!p[x]) return;
+      if (!p[x] || (p[x].cooked === false && p[x].how === 'random')) return;
       li.append(el('span', 'rs', TYPES[x].n + ': ' + p[x].food + (p[x].sides && p[x].sides.length ? ' + ' + p[x].sides.join(' و') : '') +
         (p[x].changes && p[x].changes.length ? ' (تغيّرت: ' + p[x].changes.map(c => c.from + ' بسبب ' + c.reason).join('، ') + ')' : '')));
     });
@@ -445,11 +452,17 @@ window.fillRevealCard = dish => {
 window.onRevealDone = () => {
   revealDone = true; Gestures.disarm(); $('revealBtn').hidden = false; $('revealBtn').disabled = false; $('shopFromReveal').hidden = false; $('sendFromReveal').hidden = false;
   const e = (S.plan[keyOf(addDays(today(), 1))] || {})[revealType]; if (e && e.cooked === false) { e.cooked = true; save(); }
+  $('autoHelp').hidden = true; $('stageHint').textContent = praise();
   render();
 };
+function quickFinish() {
+  try { ensureAudio(); } catch (e) {}
+  Gestures.disarm(); clearTimers(); isBusy = false;
+  showFinalCard(praise(), ['💛', '✨', '👑']);
+}
 
 let revealType = null;
-function openReveal(type) {
+function openReveal(type, quick) {
   revealType = type;
   const dish = dishForEngine(type);
   window.__revealDish = dish;
@@ -460,7 +473,11 @@ function openReveal(type) {
   activeMode = dish.mode;            /* engine global */
   $('revealBtn').hidden = true;      /* no reveal button: you uncover it with your hands */
   $('shopFromReveal').hidden = true; $('sendFromReveal').hidden = true;
-  requestAnimationFrame(() => { setupStage(); Gestures.arm(dish.mode); $('sheetClose').focus({preventScroll: true}); });
+  requestAnimationFrame(() => {
+    setupStage();
+    if (quick) quickFinish(); else { Gestures.arm(dish.mode); $('autoHelp').hidden = false; }
+    $('sheetClose').focus({preventScroll: true});
+  });
 }
 function closeReveal() {
   Gestures.disarm(); clearTimers(); isBusy = false;     /* engine globals */
@@ -468,7 +485,7 @@ function closeReveal() {
   render();
 }
 $('revealBtn').onclick = () => { if (revealDone) closeReveal(); };
-$('autoHelp').onclick = () => { try { ensureAudio(); } catch (e) {} Gestures.auto(); };
+$('autoHelp').onclick = () => quickFinish();
 $('stage').addEventListener('pointerdown', () => { try { ensureAudio(); } catch (e) {} }, true);
 $('sheetClose').onclick = closeReveal;
 $('soundToggleBtn').onclick = () => toggleSound();
@@ -481,57 +498,66 @@ function triesOf(type) {
   return S.tries[type];
 }
 let cType = 'lunch', cTab = 'rand', cMain = null, cSides = new Set(), rSel = -1, spinning = false;
+let pType = 'lunch';
+function openPick(type) {
+  pType = type;
+  const list = triesOf(type), left = 3 - list.length;
+  $('pickTitle').textContent = TYPES[type].n + ' بكرا';
+  $('pickPraise').textContent = praise();
+  $('pRandSub').textContent = left > 0 ? 'باقي ' + left + ' من ٣ محاولات' : 'خلصت المحاولات، اختاري من اللي طلعوا';
+  $('pRand').disabled = left <= 0 && !list.length;
+  $('pickDlg').showModal();
+}
+$('pRand').onclick = () => { $('pickDlg').close(); openChoose(pType, 'rand'); };
+$('pHand').onclick = () => { $('pickDlg').close(); openChoose(pType, 'hand'); };
+$('pClose').onclick = () => $('pickDlg').close();
+
 function openChoose(type, tab) {
-  cType = type; cTab = tab || (3 - triesOf(type).length > 0 ? 'rand' : 'hand'); cMain = null; cSides = new Set(); rSel = -1;
+  cType = type; cTab = tab || 'hand'; cMain = null; cSides = new Set(); rSel = -1;
   $('cSearch').value = ''; $('cErr').textContent = '';
   $('chooseSheet').dataset.t = type; $('chooseSheet').hidden = false; document.body.style.overflow = 'hidden';
   renderChoose();
+  if (cTab === 'rand' && triesOf(type).length < 3 && S.foods.some(f => f.type === type)) doSpin();
 }
-function closeChoose() { $('chooseSheet').hidden = true; document.body.style.overflow = ''; render(); }
+function closeChoose() { if (spinning) return; $('chooseSheet').hidden = true; document.body.style.overflow = ''; render(); }
 $('cClose').onclick = closeChoose;
-$('tabRand').onclick = () => { cTab = 'rand'; renderChoose(); };
-$('tabHand').onclick = () => { cTab = 'hand'; renderChoose(); };
-$('cSearch').oninput = () => renderHand();
 function bigDish(box, m) {
   box.replaceChildren();
   const f = findFood(m.food), p = el('div', 'rpic'); p.append(visual(f));
-  const sd = el('div', 'sides');
-  (m.sides || []).forEach(n => { const s = el('span', 'side'); s.append(visual(findFood(n)), document.createTextNode(n)); sd.append(s); });
-  box.append(p, el('b', 'rname', m.food), sd);
+  box.append(p, el('b', 'rname', m.food));
+}
+function coveredCard(text, sub) {
+  const card = $('rCard'); card.replaceChildren();
+  const p = el('div', 'rpic'); p.innerHTML = PLATE; card.append(p, el('b', 'rname wait', text));
+  if (sub) card.append(el('small', 'praise', sub));
 }
 function renderChoose() {
-  $('cTitle').textContent = 'اختاري ' + TYPES[cType].n + ' بكرا';
-  $('tabRand').setAttribute('aria-selected', cTab === 'rand'); $('tabHand').setAttribute('aria-selected', cTab === 'hand');
+  $('cTitle').textContent = cTab === 'rand' ? 'الحظ بيختار ' + TYPES[cType].n + ' بكرا' : 'اختاري ' + TYPES[cType].n + ' بكرا يا ست الكل';
   $('paneRand').hidden = cTab !== 'rand'; $('paneHand').hidden = cTab !== 'hand';
-  if (!S.foods.some(f => f.type === cType)) {
-    $('paneRand').hidden = $('paneHand').hidden = true; $('cEmpty').hidden = false; return;
-  }
+  if (!S.foods.some(f => f.type === cType)) { $('paneRand').hidden = $('paneHand').hidden = true; $('cEmpty').hidden = false; return; }
   $('cEmpty').hidden = true;
   if (cTab === 'rand') renderRand(); else renderHand();
 }
 function renderRand() {
-  const list = triesOf(cType), left = 3 - list.length, card = $('rCard');
-  if (rSel < 0 || rSel >= list.length) rSel = list.length - 1;
-  if (!list.length) { card.replaceChildren(); const p = el('div', 'rpic'); p.innerHTML = PLATE; card.append(p, el('b', 'rname wait', 'خلّي الحظ يختار')); }
-  else if (!spinning) bigDish(card, list[rSel]);
-  $('rSpin').textContent = list.length ? '🎲 جرّبي غيرها · باقي ' + left : '🎲 اختاري عشوائي · ' + left + ' محاولات';
-  $('rSpin').disabled = left <= 0 || spinning;
-  $('rCook').hidden = !list.length; $('rCook').disabled = spinning;
-  $('rNote').textContent = left > 0 ? 'معك ٣ محاولات عشوائي باليوم، بدون أسباب.' : 'خلصت المحاولات. اختاري وحدة من اللي طلعوا، أو اختاري بإيدك.';
-  const past = $('rPastGrid'); past.replaceChildren(); $('rPast').hidden = list.length < 2;
-  list.forEach((m, i) => {
-    const b = el('button', 'ctile'); b.type = 'button'; b.setAttribute('aria-pressed', i === rSel);
+  const list = triesOf(cType), left = 3 - list.length;
+  if (!spinning && left > 0) coveredCard('خلّي الحظ يختار');
+  if (!spinning && left <= 0) coveredCard('خلصت محاولات اليوم', 'اختاري وحدة من اللي طلعوا 👇');
+  $('rNote').textContent = spinning ? 'محاولة ' + list.length + ' من ٣…' : left > 0 ? 'باقي ' + left + ' من ٣ محاولات' : '';
+  const past = $('rPastGrid'); past.replaceChildren(); $('rPast').hidden = spinning || left > 0;
+  list.forEach(m => {
+    const b = el('button', 'ctile'); b.type = 'button';
     const t = el('div', 'tp'); t.append(visual(findFood(m.food))); b.append(t, el('b', null, m.food));
     if (m.sides && m.sides.length) b.append(el('small', null, '+ ' + m.sides.join(' و')));
-    b.onclick = () => { if (spinning) return; rSel = i; renderRand(); }; past.append(b);
+    b.onclick = () => startCook(cType, Object.assign({}, m, {how: 'hand'})); past.append(b);
   });
 }
-$('rSpin').onclick = async () => {
+async function doSpin() {
   const list = triesOf(cType);
   if (list.length >= 3 || spinning) return;
   try { ensureAudio(); } catch (e) {}
   const m = pickMeal(cType, list.map(x => x.food));
   if (!m) return;
+  m.how = 'random'; list.push(m); save();
   spinning = true; renderRand();
   const pool = S.foods.filter(f => f.type === cType), card = $('rCard');
   let d = 55;
@@ -541,13 +567,13 @@ $('rSpin').onclick = async () => {
     try { playPopTone(700 + Math.random() * 300, 'square', .03, .05); } catch (e) {}
     await new Promise(r => setTimeout(r, d)); d *= 1.16;
   }
-  m.how = 'random'; list.push(m); save(); spinning = false; rSel = list.length - 1;
-  renderRand();
+  coveredCard('الحظ اختار… يلا عالمطبخ 🔥', 'الطعمة الحلوة من إيدك 😉');
   card.animate([{transform: 'scale(.85)'}, {transform: 'scale(1.06)', offset: .6}, {transform: 'scale(1)'}], {duration: 450, easing: 'ease-out'});
   try { [784, 988, 1175].forEach((f, i) => setTimeout(() => playPopTone(f, 'triangle', .25, .14), i * 80)); navigator.vibrate && navigator.vibrate(30); } catch (e) {}
-};
-$('rCook').onclick = () => { const list = triesOf(cType); if (list[rSel]) startCook(cType, list[rSel]); };
-
+  await new Promise(r => setTimeout(r, 1100));
+  spinning = false;
+  startCook(cType, m);
+}
 function renderHand() {
   const q = clean($('cSearch').value);
   const all = S.foods.filter(f => f.type === cType && (!q || clean(f.name).includes(q)));
@@ -572,7 +598,7 @@ function renderHand() {
   $('hCook').textContent = cMain ? '🔥 يلا نطبخ ' + cMain + (cSides.size ? ' + ' + [...cSides].join(' و') : '') : '🔥 اختاري أكلة أول';
 }
 $('hCook').onclick = () => { if (cMain) startCook(cType, {food: cMain, sides: [...cSides], how: 'hand'}); };
-$('cCat').onclick = () => { closeChoose(); openCat(); };
+$('cCat').onclick = () => { closeChoose(); showView('foods'); openCat(); };
 
 /* ---------- step 2: cook, step 3: reveal ---------- */
 function startCook(type, m) {
@@ -588,7 +614,7 @@ function cook(type) {
   const v = vesselOf(findFood(e.food));
   document.body.style.overflow = 'hidden';
   Kitchen.open(v, {title: 'نطبخ ' + TYPES[type].n + ' بكرا', sub: 'الخطوة ٢ من ٣ · ' + VESSEL_N[v],
-    onDone: () => openReveal(type), onClose: () => { document.body.style.overflow = ''; render(); }});
+    onDone: () => openReveal(type), onSkip: () => openReveal(type, true), onClose: () => { document.body.style.overflow = ''; render(); }});
 }
 
 /* ---------- send to husband (phase 1: share) ---------- */
@@ -756,7 +782,9 @@ $('shopCopy').onclick = async () => {
 $('shopFromReveal').onclick = () => { closeReveal(); openShop(); };
 function renderShop() {
   const sec = $('shopSec'), items = (S.shop && S.shop.items) || [];
-  sec.hidden = !items.length; if (!items.length) return;
+  $('shopEmpty').hidden = !!items.length; $('shopBody').hidden = !items.length;
+  const nb = $('navShopN'), left = items.filter(i => !i.done).length; nb.textContent = left; nb.hidden = !left;
+  if (!items.length) return;
   const done = items.filter(i => i.done).length;
   $('shopCount').textContent = done + ' من ' + items.length;
   const ul = $('shopList'); ul.replaceChildren();
@@ -801,6 +829,27 @@ $('catAdd').onclick = () => {
   save(); $('catDlg').close(); render();
 };
 
+/* ---------- separate screens ---------- */
+const VIEWS = {home: 'أكلتنا', shop: 'المشتريات', days: 'الأيام', foods: 'أكلاتنا'};
+let view = 'home';
+function setHead() {
+  $('vTitle').textContent = VIEWS[view];
+  $('sub').textContent = view === 'home' ? 'أكلات بكرا · ' + longDay(addDays(today(), 1)) : view === 'foods' ? 'كل الأكلات اللي بتحبوها' : view === 'days' ? 'شو طبختي وشو جاي' : 'اللي لازم ينشرى';
+  $('addBtn').hidden = view !== 'foods';
+}
+function showView(v) {
+  if (!VIEWS[v]) v = 'home';
+  view = v;
+  document.querySelectorAll('[data-view]').forEach(s => { s.hidden = s.dataset.view !== v; });
+  document.querySelectorAll('nav.bar button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
+  setHead(); window.scrollTo(0, 0);
+  if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+}
+document.querySelectorAll('nav.bar button').forEach(b => { b.onclick = () => showView(b.dataset.v); });
+window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+$('shopNew').onclick = () => openShop();
+$('praise').textContent = PRAISE[(new Date().getDate()) % PRAISE.length];
+showView(location.hash.slice(1) || 'home');
 render();
 setInterval(() => { if ($('revealSheet').hidden && !document.querySelector('dialog[open]')) render(); }, 60000);
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

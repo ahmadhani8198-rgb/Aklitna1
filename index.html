@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F4EDE0">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>أكلتنا</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,8 +86,20 @@ h2.sec small{font-size:13px;color:var(--soft);font-weight:600}
 .empty{grid-column:1/-1;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:18px;padding:22px 12px;font-weight:600}
 nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:4px;background:var(--card);border-top:1.5px solid var(--line);
   padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
-nav.bar a{flex:1;max-width:140px;text-align:center;text-decoration:none;color:var(--soft);font-size:13px;font-weight:800}
-nav.bar a span{display:block;font-size:21px;line-height:1.25}
+nav.bar button{flex:1;max-width:120px;text-align:center;border:0;background:none;color:var(--soft);font-size:12.5px;font-weight:800;padding:2px 0;border-radius:12px}
+nav.bar button span{position:relative;display:block;font-size:21px;line-height:1.25}
+nav.bar button[aria-current="page"]{color:var(--ink);background:#F1E6D3}
+.nbadge{position:absolute;top:-4px;left:50%;margin-left:6px;min-width:18px;height:18px;border-radius:9px;background:#A8322F;color:#fff;font-size:11px;font-weight:900;line-height:18px;padding:0 4px;font-family:var(--ui)}
+[data-view][hidden],.nbadge[hidden]{display:none!important}
+.praise{margin:0;color:#9a4a0c;font-weight:800;font-size:14px;text-align:center}
+.praise.big{background:#FFF8EA;border:1.5px solid #EAD7B5;border-radius:999px;padding:6px 14px;align-self:center}
+small.praise{display:block}
+dialog.pick{text-align:center}
+.pbig{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;border:0;border-radius:20px;padding:16px;margin-top:10px;font:900 19px var(--ui);color:#fff;background:var(--lunch);box-shadow:0 5px 0 #3f5424}
+.pbig small{font-size:13px;font-weight:700;opacity:.9}
+.pbig.hand{background:var(--sweet);box-shadow:0 5px 0 #7d3653}
+.pbig:disabled{opacity:.45;box-shadow:none}
+.kbanner small{display:block;width:fit-content;margin:10px auto 0;font-family:var(--ui);font-size:16px;font-weight:800;color:#7a3e10;-webkit-text-stroke:0;text-shadow:none;background:#FFF8EA;border:1.5px solid #EAD7B5;border-radius:999px;padding:4px 14px}
 dialog{border:0;border-radius:24px;padding:20px;width:min(92vw,440px);background:var(--card);color:var(--ink);font-family:var(--ui)}
 dialog::backdrop{background:rgba(40,25,15,.55)}
 dialog h3{margin:0 0 8px;font-size:19px;font-weight:800}
@@ -150,6 +162,7 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 .gring{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:3px solid rgba(120,53,15,.4);pointer-events:none}
 .gprog{height:9px;border-radius:99px;background:#EADBC2;overflow:hidden;margin:0 16px 10px}
 .gprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d97706,#ea580c);border-radius:inherit;transition:width .12s}
+.autohelp.quick{border:1.5px solid #E6D3B3;background:#FFF8EA;border-radius:999px;padding:8px 18px;color:#7a3e10;text-decoration:none;font-size:14px;font-weight:800}
 .autohelp{display:block;margin:8px auto 0;border:0;background:none;color:var(--soft);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:4px}
 .ghand{position:absolute;left:50%;top:60%;margin-left:-20px;font-size:40px;line-height:1;z-index:36;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
 @keyframes gTap{0%,100%{transform:scale(1)}50%{transform:scale(.78) translateY(8px)}}
@@ -231,28 +244,33 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 <body>
 <main>
   <header class="top" id="top">
-    <div><h1>أكلتنا</h1><p id="sub"></p></div>
-    <button class="plus" id="addBtn" type="button" aria-label="إضافة أكلة">+</button>
+    <div><h1 id="vTitle">أكلتنا</h1><p id="sub"></p></div>
+    <button class="plus" id="addBtn" type="button" aria-label="إضافة أكلة" hidden>+</button>
   </header>
 
+  <div data-view="home" style="display:flex;flex-direction:column;gap:14px">
+  <p class="praise big" id="praise"></p>
   <div class="today" id="todayRow" hidden></div>
-
   <section class="meals" id="meals" aria-label="أكلات بكرا"></section>
+  </div>
 
-  <section id="shopSec" hidden>
-    <h2 class="sec" style="margin-bottom:10px">🛒 المشتريات <small id="shopCount"></small></h2>
-    <ul class="shop" id="shopList"></ul>
-    <div class="mrow" style="margin-top:8px"><button class="lnk" id="shopResend" type="button" style="color:var(--dinner)">ابعت اللي ناقص مرة ثانية</button><button class="lnk" id="shopClear" type="button" style="color:var(--soft)">امسح اللي انشرى</button></div>
+  <section id="shopSec" data-view="shop" hidden style="display:flex;flex-direction:column;gap:12px">
+    <button class="add-cat" id="shopNew" type="button">🛒 اطلبي مكونات أكلات بكرا</button>
+    <div id="shopEmpty" class="empty">ما في مشتريات هلأ. بعد ما تطبخي، علّمي اللي ناقص وابعتيه.</div>
+    <div id="shopBody">
+      <h2 class="sec" style="margin-bottom:10px">القائمة <small id="shopCount"></small></h2>
+      <ul class="shop" id="shopList"></ul>
+      <div class="mrow" style="margin-top:8px"><button class="lnk" id="shopResend" type="button" style="color:var(--dinner)">ابعتي اللي ناقص مرة ثانية</button><button class="lnk" id="shopClear" type="button" style="color:var(--soft)">امسحي اللي انشرى</button></div>
+    </div>
   </section>
 
-  <section id="days">
-    <h2 class="sec">الأيام الجاية</h2>
-    <div class="week" id="week" style="margin-top:14px"></div>
+  <section id="days" data-view="days" hidden>
+    <div class="week" id="week"></div>
     <ul class="log" id="log"></ul>
   </section>
 
-  <section id="foods" style="display:flex;flex-direction:column;gap:12px">
-    <h2 class="sec" style="margin:0">أكلاتنا <small id="count"></small></h2>
+  <section id="foods" data-view="foods" hidden style="display:flex;flex-direction:column;gap:12px">
+    <p class="mnote" style="margin:0"><span id="count"></span></p>
     <button class="add-cat" id="catBtn" type="button">+ أضف من أكلات المنطقة</button>
     <div class="chips" id="chips"></div>
     <div class="grid" id="grid"></div>
@@ -260,9 +278,10 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 </main>
 
 <nav class="bar">
-  <a href="#top"><span>🍽️</span>بكرا</a>
-  <a href="#foods"><span>🍲</span>أكلاتنا</a>
-  <a href="#days"><span>📅</span>الأيام</a>
+  <button type="button" data-v="home"><span>🍽️</span>بكرا</button>
+  <button type="button" data-v="shop"><span>🛒<b id="navShopN" class="nbadge" hidden></b></span>المشتريات</button>
+  <button type="button" data-v="days"><span>📅</span>الأيام</button>
+  <button type="button" data-v="foods"><span>🍲</span>أكلاتنا</button>
 </nav>
 
 <!-- reveal sheet: hosts the 21-method stage -->
@@ -709,7 +728,7 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
       <button id="revealBtn" type="button" class="reveal-action-btn w-full py-3 rounded-2xl text-white font-black text-base flex items-center justify-center gap-2">
         <span id="btnIcon" class="text-xl">✨</span><span id="btnLabel">اكشف</span>
       </button>
-      <button id="autoHelp" class="autohelp" type="button" hidden>علقت؟ اكشف تلقائياً</button>
+      <button id="autoHelp" class="autohelp quick" type="button" hidden>⚡ مفرفطة؟ اكشفي على طول</button>
       <button id="sendFromReveal" class="shopbtn" type="button" hidden style="border-color:var(--lunch);color:var(--lunch)">📤 ابعتيها لزوجك</button>
       <button id="shopFromReveal" class="shopbtn" type="button" hidden>🛒 اطلب المكونات</button>
     </div>
@@ -731,12 +750,12 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 <div id="chooseSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle">
   <div class="wrap">
     <div class="shtop"><button class="round" id="cClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="cTitle"></b><small>الخطوة ١ من ٣ · الاختيار</small></div><span class="round" aria-hidden="true">🍽️</span></div>
-    <div class="ctabs" role="tablist"><button class="ctab" id="tabRand" type="button" role="tab">🎲 عشوائي</button><button class="ctab" id="tabHand" type="button" role="tab">✋ بإيدي</button></div>
+    <div class="ctabs" role="tablist" hidden><button class="ctab" id="tabRand" type="button" role="tab">🎲 عشوائي</button><button class="ctab" id="tabHand" type="button" role="tab">✋ بإيدي</button></div>
     <div id="cEmpty" hidden class="rcard"><b class="rname wait">ما في أكلات من هالنوع بقائمتكم</b><button class="go big" id="cCat" type="button">+ ضيفي من أكلات المنطقة</button></div>
     <section id="paneRand" style="display:flex;flex-direction:column;gap:12px">
       <div class="rcard" id="rCard"></div>
       <p class="mnote" id="rNote" style="margin:0;text-align:center"></p>
-      <div class="rbtns"><button class="go big" id="rCook" type="button">🔥 هاي هي، يلا نطبخ</button><button class="go big alt" id="rSpin" type="button"></button></div>
+      
       <div id="rPast" hidden><h4>اللي طلعوا اليوم</h4><div class="cgrid" id="rPastGrid" style="margin-top:8px"></div></div>
     </section>
     <section id="paneHand" hidden style="display:flex;flex-direction:column;gap:10px">
@@ -754,7 +773,7 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
     <div class="shtop"><button class="round" id="kClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="kTitle"></b><small id="kSub"></small></div><span class="round" aria-hidden="true">🔥</span></div>
     <div class="kstage" id="kStage"><p class="khint" id="kHint"></p><div class="kbox" id="kBox"></div><div class="kfx" id="kFx"></div><div class="klayer" id="kLayer"></div><div class="kbanner" id="kBanner" hidden></div></div>
     <div class="gprog" id="kProg" style="margin:0"><i></i></div>
-    <button id="kAuto" class="autohelp" type="button" hidden>علقتي؟ كمّلي تلقائياً</button>
+    <button id="kAuto" class="autohelp quick" type="button">⚡ مفرفطة؟ اكشفي على طول</button>
   </div>
 </div>
 
@@ -763,6 +782,14 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
   <textarea id="sendMsg" readonly aria-label="نص الرسالة" style="min-height:150px"></textarea>
   <div class="mrow"><button type="button" class="lnk" id="sendCopy">انسخ</button><a class="wa" id="sendWa" href="#" target="_blank" rel="noopener">افتح بالواتساب</a></div>
   <div class="acts"><button type="button" class="ghost" id="sendClose">إغلاق</button></div>
+</dialog>
+
+<dialog id="pickDlg" class="pick">
+  <h3 id="pickTitle"></h3>
+  <p class="praise" id="pickPraise"></p>
+  <button class="pbig" id="pRand" type="button">🎲 عشوائي<small id="pRandSub"></small></button>
+  <button class="pbig hand" id="pHand" type="button">✋ بإيدك يا ست الكل<small>اختاري اللي على خاطرك</small></button>
+  <div class="acts"><button type="button" class="ghost" id="pClose">إلغاء</button></div>
 </dialog>
 
 <dialog id="foodDlg">
