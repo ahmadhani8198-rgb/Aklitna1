@@ -203,9 +203,12 @@ async function renderHouse() {
   r2.append(btn('🩺 افحص', 'go', () => runCheck(res)), btn('🔔 إشعار تجربة للجوال التاني', 'lnk', async () => {
     res.replaceChildren(el('p', 'mnote', 'عم نبعت…'));
     const r = await Cloud.testPush();
+    if (r.ok && !r.sent && r.failed && r.failed.length) { res.replaceChildren(line(false, 'الدالة شغّالة بس جوجل رفض الإشعار (' + r.failed.join('، ') + '). ' + (r.failed.some(x => x === '403' || x === '401') ? 'مفتاح VAPID_PUBLIC_KEY بالـ Secrets مش نفس اللي بالتطبيق، أو مش زوج مع المفتاح الخاص.' : 'على الجوال التاني: ⚙️ ← فعّل الإشعارات من جديد.'))); return; }
     res.replaceChildren(line(r.ok && r.sent > 0, r.ok ? (r.sent > 0 ? 'انبعت لـ ' + r.sent + ' جوال. إذا ما وصل خلال دقيقة: شيك إعدادات إشعارات Chrome عالجوال التاني.' : 'الدالة شغّالة بس الجوال التاني مش مسجّل للإشعارات. افتح أكلتنا عنده ← ⚙️ ← فعّل الإشعارات.') : notifyHelp(r)));
   }));
   dg.append(r2);
+  const ver = card(); ver.append(el('h3', null, '📦 النسخة'), el('p', 'mnote', 'هالجوال شغّال على: ' + APP_VER));
+  ver.append(btn('🔄 حدّث التطبيق لآخر نسخة', 'lnk', hardUpdate));
   const out = card('danger'); let sure = false;
   const lv = btn('افصل هالجوال عن البيت', 'lnk', async () => {
     if (!sure) { sure = true; lv.textContent = 'أكيد؟ اضغط مرة ثانية'; setTimeout(() => { sure = false; lv.textContent = 'افصل هالجوال عن البيت'; }, 3000); return; }
@@ -254,6 +257,15 @@ async function askPush(force) {
   try { await Cloud.enablePush(); if (force) toast('الإشعارات مفعّلة 🔔'); }
   catch (e) { if (force) toast(e.message === 'denied' ? 'ما انسمحت الإشعارات' : 'ما قدرنا نفعّل الإشعارات هون'); }
   if (A.view() === 'house') renderHouse();
+}
+
+const APP_VER = 'v19';
+/* drop every cached file and reload from GitHub; the house link and local data stay */
+async function hardUpdate() {
+  toast('عم نحدّث… ⏳');
+  try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
+  try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+  location.replace(location.pathname + '?u=' + Date.now() + '#house');
 }
 
 /* ---------- husband: home cards ---------- */
