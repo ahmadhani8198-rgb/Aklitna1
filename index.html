@@ -238,6 +238,54 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 @keyframes gLeft{0%{transform:translateX(40px);opacity:0}20%,80%{opacity:1}100%{transform:translateX(-90px);opacity:0}}
 @keyframes gRight{0%{transform:translateX(-40px);opacity:0}20%,80%{opacity:1}100%{transform:translateX(90px);opacity:0}}
 .g-down{animation:gDown 1.4s ease-in-out infinite}.g-left{animation:gLeft 1.4s ease-in-out infinite}.g-right{animation:gRight 1.4s ease-in-out infinite}
+.hbtns{display:flex;align-items:center;gap:8px}
+.chip-sync{font-size:12px;font-weight:800;color:var(--lunch);background:#EEF3E6;border:1.5px solid #CFDDBB;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip-sync.wait{color:#9a4a0c;background:#FFF4E2;border-color:#EAD7B5}
+.chip-sync[hidden]{display:none}
+.gear{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--card);font-size:20px;flex:0 0 auto}
+.meal.gift .mpic{background:#FFF6E6;border-color:#E9C88E}
+.hcard{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.hcard h3{margin:0;font-size:16px;font-weight:900}
+.hcard.ok{border-color:#CFDDBB;background:#F6FAF0}.hcard.warn{border-color:#EAD7B5;background:#FFF8EA}.hcard.danger{align-items:center}
+.hbig{margin:0;font-size:20px;font-weight:900}
+.hcode{font:900 40px/1 ui-monospace,monospace;letter-spacing:.18em;text-align:center;background:#fff;border:2px dashed var(--soft);border-radius:16px;padding:14px;direction:ltr;user-select:all}
+.joinrow{display:flex;gap:8px}.joinrow input{flex:1;min-width:0;font:800 22px ui-monospace,monospace;letter-spacing:.2em;text-align:center;direction:ltr;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.joinrow .go{margin:0;--c:var(--lunch)}
+.hcard .go{--c:var(--lunch)}
+.or{margin:4px 0 0;text-align:center;color:var(--soft);font-weight:800;font-size:13px}
+#houseBody{display:flex;flex-direction:column;gap:12px}
+.mail{display:flex;align-items:center;gap:12px;background:#FFF4F6;border:1.5px solid #F0C9D5;border-radius:20px;padding:12px 14px}
+.mstk{font-size:38px;line-height:1}
+.mtxt{flex:1;min-width:0}.mtxt b{display:block;font-size:13px;color:var(--sweet)}.mtxt p{margin:2px 0;font-weight:800;font-size:16px}.mtxt small{color:var(--soft);font-weight:700}
+#inbox{display:flex;flex-direction:column;gap:10px}#inbox:empty{display:none}
+.receipt{background:#FFFEFA;border:1.5px solid #E6DCC8;border-radius:6px 6px 0 0;padding:18px 18px 26px;font-family:ui-monospace,"Cairo",monospace;position:relative;box-shadow:0 6px 16px rgba(74,52,38,.12);
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 12px repeat-x;
+  mask:linear-gradient(#000,#000) top/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 12px repeat-x}
+.rhead{text-align:center;font:900 22px var(--ui)}.rsub{text-align:center;color:var(--soft);font-size:12.5px;font-weight:700;border-bottom:2px dashed #D9CBB2;padding-bottom:10px;margin-bottom:6px}
+.rlist{list-style:none;margin:0;padding:0}.rlist li{border-bottom:1px dashed #E3D6BF;padding:10px 2px}
+.rlist label{display:flex;align-items:center;gap:12px;font:800 17px var(--ui);cursor:pointer}
+.rlist input{width:28px;height:28px;accent-color:var(--lunch);flex:0 0 auto}
+.rlist .got{text-decoration:line-through;color:var(--soft)}
+.rnote{margin-top:10px;font:700 14px var(--ui);color:#7a3e10}
+.rtotal{margin-top:12px;border-top:2px dashed #D9CBB2;padding-top:10px;text-align:center;font:900 16px var(--ui)}
+.rxstage{position:relative;height:250px;border-radius:26px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.rxface{font-size:110px;line-height:1}
+.rxcap{margin-top:10px;font:900 20px var(--ui);text-align:center}
+#rxFx{position:absolute;inset:0;pointer-events:none}
+.conf,.sigh,.steam{position:absolute;top:0;font-size:22px}.sigh{left:42%;top:40%;font-size:34px}.steam{top:18%;font-size:28px}
+.rxdish{display:flex;align-items:center;gap:12px}.rxdish .pic{width:72px;height:72px;display:grid;place-items:center}.rxdish img{width:100%;height:100%;object-fit:contain}.rxdish .emo{font-size:46px}
+.rxdish b{font-family:var(--dish);font-size:28px}
+.rate3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate3 button{border:2px solid var(--line);background:#fff;border-radius:20px;padding:14px 4px;font:900 15px var(--ui);display:flex;flex-direction:column;align-items:center;gap:4px}
+.rate3 button span{font-size:42px;line-height:1}
+.stickers{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.stk{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:26px}
+.stk[aria-pressed="true"]{border-color:var(--sweet);background:#FFF0F4;transform:scale(1.08)}
+#reactSheet .go,#roleSheet .go{--c:var(--sweet)}
+.rolecard{display:flex;align-items:center;gap:14px;width:100%;border:2px solid var(--line);background:var(--card);border-radius:24px;padding:16px;text-align:right;font:inherit;color:var(--ink)}
+.rolecard span{font-size:52px;line-height:1}.rolecard b{display:block;font-size:20px;font-weight:900}.rolecard small{color:var(--soft);font-weight:700;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--card);font-weight:800;font-size:14.5px;padding:10px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
+.toast[hidden],#shopWife[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.go{transition:none}.kflame i{animation:none}}
 </style>
 </head>
@@ -245,16 +293,19 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 <main>
   <header class="top" id="top">
     <div><h1 id="vTitle">أكلتنا</h1><p id="sub"></p></div>
-    <button class="plus" id="addBtn" type="button" aria-label="إضافة أكلة" hidden>+</button>
+    <div class="hbtns"><span class="chip-sync" id="syncChip" hidden></span><button class="plus" id="addBtn" type="button" aria-label="إضافة أكلة" hidden>+</button><button class="gear" id="houseBtn" type="button" aria-label="البيت والربط">⚙️</button></div>
   </header>
 
   <div data-view="home" style="display:flex;flex-direction:column;gap:14px">
   <p class="praise big" id="praise"></p>
+  <div id="inbox"></div>
   <div class="today" id="todayRow" hidden></div>
   <section class="meals" id="meals" aria-label="أكلات بكرا"></section>
   </div>
 
   <section id="shopSec" data-view="shop" hidden style="display:flex;flex-direction:column;gap:12px">
+    <div id="receiptBox"></div>
+    <div id="shopWife" style="display:flex;flex-direction:column;gap:12px">
     <button class="add-cat" id="shopNew" type="button">🛒 اطلبي مكونات أكلات بكرا</button>
     <div id="shopEmpty" class="empty">ما في مشتريات هلأ. بعد ما تطبخي، علّمي اللي ناقص وابعتيه.</div>
     <div id="shopBody">
@@ -262,7 +313,10 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
       <ul class="shop" id="shopList"></ul>
       <div class="mrow" style="margin-top:8px"><button class="lnk" id="shopResend" type="button" style="color:var(--dinner)">ابعتي اللي ناقص مرة ثانية</button><button class="lnk" id="shopClear" type="button" style="color:var(--soft)">امسحي اللي انشرى</button></div>
     </div>
+    </div>
   </section>
+
+  <section id="house" data-view="house" hidden><div id="houseBody"></div></section>
 
   <section id="days" data-view="days" hidden>
     <div class="week" id="week"></div>
@@ -729,7 +783,7 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
         <span id="btnIcon" class="text-xl">✨</span><span id="btnLabel">اكشف</span>
       </button>
       <button id="autoHelp" class="autohelp quick" type="button" hidden>⚡ مفرفطة؟ اكشفي على طول</button>
-      <button id="sendFromReveal" class="shopbtn" type="button" hidden style="border-color:var(--lunch);color:var(--lunch)">📤 ابعتيها لزوجك</button>
+      <button id="sendFromReveal" class="shopbtn" type="button" hidden style="border-color:var(--lunch);color:var(--lunch)">📤 ابعتيها لسي السيد</button>
       <button id="shopFromReveal" class="shopbtn" type="button" hidden>🛒 اطلب المكونات</button>
     </div>
   </div>
@@ -778,11 +832,38 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 </div>
 
 <dialog id="sendDlg">
-  <h3>📤 ابعتي الأكلات لزوجك</h3>
+  <h3>📤 ابعتي الأكلات لسي السيد</h3>
   <textarea id="sendMsg" readonly aria-label="نص الرسالة" style="min-height:150px"></textarea>
   <div class="mrow"><button type="button" class="lnk" id="sendCopy">انسخ</button><a class="wa" id="sendWa" href="#" target="_blank" rel="noopener">افتح بالواتساب</a></div>
   <div class="acts"><button type="button" class="ghost" id="sendClose">إغلاق</button></div>
 </dialog>
+
+<div id="roleSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="roleT">
+  <div class="wrap" style="min-height:100%;justify-content:center">
+    <div style="text-align:center"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:24px"><h2 id="roleT" style="margin:10px 0 4px;font-family:var(--dish);font-size:36px">أهلا بأكلتنا</h2><p class="mnote" style="margin:0">مين بيستعمل هالجوال؟</p></div>
+    <button class="rolecard" id="roleWife" type="button"><span>👩‍🍳</span><div><b>ست الكل</b><small>بتختار وبتطبخ وبتبعت الأكل والطلبات</small></div></button>
+    <button class="rolecard" id="roleHusband" type="button"><span>🧔</span><div><b>سي السيد</b><small>بيوصله الأكل، بيكشفه، بيعبّر، وبيجيب المشتريات</small></div></button>
+  </div>
+</div>
+
+<div id="reactSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="rxName">
+  <div class="wrap">
+    <div class="shtop"><button class="round" id="rxClose" type="button" aria-label="إغلاق">✕</button><div class="ttl rxdish"><div class="pic" id="rxDish"></div><b id="rxName"></b></div></div>
+    <div id="rxRate" hidden class="hcard"><h3 id="rxQ" style="text-align:center;font-size:18px"></h3>
+      <div class="rate3"><button id="rx3" type="button"><span>😍</span>زاكية</button><button id="rx2" type="button"><span>😐</span>عادية</button><button id="rx1" type="button"><span>😤</span>مش زاكية</button></div></div>
+    <div id="rxStage" class="rxstage" hidden><div class="rxface" id="rxFace"></div><div class="rxcap" id="rxCap"></div><div id="rxFx"></div></div>
+    <div id="rxExpress" hidden class="hcard">
+      <h3 style="text-align:center">💌 عبّر لست الكل</h3>
+      <div class="stickers" id="rxStickers"></div>
+      <div class="ichips" id="rxPhrases" style="justify-content:center"></div>
+      <textarea id="rxText" rows="2" maxlength="140" placeholder="أو اكتب كلمة من قلبك" style="font:inherit;width:100%;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)"></textarea>
+      <div class="err" id="rxErr"></div>
+      <button class="go big" id="rxSend" type="button" style="width:100%">💌 ابعت لست الكل</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
 
 <dialog id="pickDlg" class="pick">
   <h3 id="pickTitle"></h3>
@@ -840,9 +921,12 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
   <div class="acts"><button type="button" id="shopSend">أرسل الطلب</button><button type="button" class="ghost" id="shopCancel">إغلاق</button></div>
 </dialog>
 
+<script src="config.js"></script>
+<script src="cloud.js"></script>
 <script src="engine.js"></script>
 <script src="gestures.js"></script>
 <script src="kitchen.js"></script>
 <script src="app.js"></script>
+<script src="together.js"></script>
 </body>
 </html>

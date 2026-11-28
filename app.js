@@ -338,7 +338,9 @@ function render() {
   } else tr.hidden = true;
 
   const box = $('meals'); box.replaceChildren();
-  TYPE_KEYS.forEach(type => {
+  if (window.Together) Together.inbox($('inbox'));
+  if (S.role === 'husband' && window.Together) Together.husbandHome(box);
+  else TYPE_KEYS.forEach(type => {
     const e = (S.plan[gk] || {})[type], has = S.foods.some(f => f.type === type), left = 3 - triesOf(type).length;
     const card = el('article', 'meal'); card.dataset.t = type;
     const pic = el('div', 'mpic');
@@ -362,7 +364,9 @@ function render() {
         const go = el('button', 'go', '🔥 اطبخيها على ' + VESSEL_N[vesselOf(findFood(e.food))]); go.type = 'button'; go.onclick = () => cook(type);
         body.append(go);
       } else {
-        row.append(link('🛒 المكونات', () => openShop()), link('📤 ابعتيها', () => sendMeals()));
+        row.append(link('🛒 المكونات', () => openShop()), linkedNow() ? link('🔔 ذكّريه', () => Together.nudge(type)) : link('📤 ابعتيها', () => sendMeals()));
+        const sc = (S.ratings || {})[e.food];
+        if (sc && window.Together) body.append(el('div', 'mnote', 'رأي سي السيد: ' + Together.FACES[sc].e + ' ' + Together.FACES[sc].n));
       }
       row.append(mine); body.append(row);
     } else {
@@ -422,12 +426,12 @@ function renderFoods() {
 let revealDone = false;
 function dishForEngine(type) {
   const e = (S.plan[keyOf(addDays(today(), 1))] || {})[type];
-  const f = findFood(e.food);
+  const f = findFood(e.food), m = e.meta || {};
   return {
-    name: e.food, category: type, catLabel: TYPES[type].badge, emoji: emojiOf(f), ingredients: ingOf(f), appetite: appOf(f),
-    img: imgOf(f), desc: type === 'dinner' ? '' : 'صحة وعافية',
-    sides: (e.sides || []).map(n => { const s = findFood(n); return {name: n, img: imgOf(s), emoji: emojiOf(s)}; }),
-    mode: modeOf(f)
+    name: e.food, category: type, catLabel: TYPES[type].badge, emoji: m.emoji || emojiOf(f), ingredients: m.ing || ingOf(f), appetite: m.appetite || appOf(f),
+    img: m.img || imgOf(f), desc: type === 'dinner' ? '' : 'صحة وعافية',
+    sides: m.sides || (e.sides || []).map(n => { const s = findFood(n); return {name: n, img: imgOf(s), emoji: emojiOf(s)}; }),
+    mode: m.mode || modeOf(f)
   };
 }
 window.putDishVisual = (box, dish, size) => {
@@ -451,7 +455,11 @@ window.fillRevealCard = dish => {
 };
 window.onRevealDone = () => {
   revealDone = true; Gestures.disarm(); $('revealBtn').hidden = false; $('revealBtn').disabled = false; $('shopFromReveal').hidden = false; $('sendFromReveal').hidden = false;
-  const e = (S.plan[keyOf(addDays(today(), 1))] || {})[revealType]; if (e && e.cooked === false) { e.cooked = true; save(); }
+  const e = (S.plan[keyOf(addDays(today(), 1))] || {})[revealType];
+  if (S.role === 'husband') { if (window.Together) Together.revealedByHusband(revealType); }
+  else if (e && e.cooked === false) { e.cooked = true; save(); if (window.Together) Together.mealCooked(revealType); }
+  $('sendFromReveal').textContent = linkedNow() ? '🔔 ذكّري سي السيد' : '📤 ابعتيها لسي السيد';
+  $('sendFromReveal').hidden = S.role === 'husband'; $('shopFromReveal').hidden = S.role === 'husband';
   $('autoHelp').hidden = true; $('stageHint').textContent = praise();
   render();
 };
@@ -483,6 +491,7 @@ function closeReveal() {
   Gestures.disarm(); clearTimers(); isBusy = false;     /* engine globals */
   $('revealSheet').hidden = true; document.body.style.overflow = '';
   render();
+  if (S.role === 'husband' && window.Together) Together.afterClose();
 }
 $('revealBtn').onclick = () => { if (revealDone) closeReveal(); };
 $('autoHelp').onclick = () => quickFinish();
@@ -611,9 +620,9 @@ function startCook(type, m) {
 }
 function cook(type) {
   const e = (S.plan[keyOf(addDays(today(), 1))] || {})[type]; if (!e) return;
-  const v = vesselOf(findFood(e.food));
+  const v = (e.meta && e.meta.vessel) || vesselOf(findFood(e.food));
   document.body.style.overflow = 'hidden';
-  Kitchen.open(v, {title: 'نطبخ ' + TYPES[type].n + ' بكرا', sub: 'الخطوة ٢ من ٣ · ' + VESSEL_N[v],
+  Kitchen.open(v, {title: (S.role === 'husband' ? 'اطبخ ' : 'نطبخ ') + TYPES[type].n + ' بكرا', sub: 'الخطوة ٢ من ٣ · ' + VESSEL_N[v],
     onDone: () => openReveal(type), onSkip: () => openReveal(type, true), onClose: () => { document.body.style.overflow = ''; render(); }});
 }
 
@@ -634,7 +643,7 @@ $('sendCopy').onclick = async () => {
   setTimeout(() => { $('sendCopy').textContent = 'انسخ'; }, 2000);
 };
 $('sendClose').onclick = () => $('sendDlg').close();
-$('sendFromReveal').onclick = () => sendMeals();
+$('sendFromReveal').onclick = () => { if (linkedNow() && window.Together) Together.nudge(revealType); else sendMeals(); };
 
 /* ---------- add / edit dish ---------- */
 let editing = null, tmpImg = '';
@@ -769,7 +778,8 @@ $('shopSend').onclick = async () => {
   const note = $('shopNote').value.trim();
   const old = (S.shop && S.shop.items) || [];
   const merged = old.filter(o => !o.done && !items.includes(o.t)).concat(items.map(t => ({t, done: false})));
-  S.shop = {items: merged, note, for: keyOf(addDays(today(), 1))}; save(); render();
+  S.shop = {items: merged, note, for: keyOf(addDays(today(), 1)), updated: Date.now()}; save(); render();
+  if (linkedNow() && window.Together) { Together.shopSent(); $('shopDlg').close(); return; }
   const ok = await shareText(shopText(items, note));
   if (ok) $('shopDlg').close();
 };
@@ -781,6 +791,8 @@ $('shopCopy').onclick = async () => {
 };
 $('shopFromReveal').onclick = () => { closeReveal(); openShop(); };
 function renderShop() {
+  if (S.role === 'husband' && window.Together) { $('shopWife').hidden = true; Together.receipt($('receiptBox')); const nb = $('navShopN'), l = ((S.shop && S.shop.items) || []).filter(i => !i.done).length; nb.textContent = l; nb.hidden = !l; return; }
+  $('shopWife').hidden = false; $('receiptBox').replaceChildren();
   const sec = $('shopSec'), items = (S.shop && S.shop.items) || [];
   $('shopEmpty').hidden = !!items.length; $('shopBody').hidden = !items.length;
   const nb = $('navShopN'), left = items.filter(i => !i.done).length; nb.textContent = left; nb.hidden = !left;
@@ -790,12 +802,12 @@ function renderShop() {
   const ul = $('shopList'); ul.replaceChildren();
   items.forEach((it, i) => {
     const li = el('li'), lb = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = it.done; cb.id = 'sh' + i;
-    cb.onchange = () => { it.done = cb.checked; save(); renderShop(); };
+    cb.onchange = () => { it.done = cb.checked; save(); renderShop(); if (window.Together) Together.shopChanged(); };
     lb.append(cb, el('span', it.done ? 'got' : '', it.t)); li.append(lb); ul.append(li);
   });
   if (S.shop.note) ul.append(el('li', 'mnote', '📝 ' + S.shop.note));
 }
-$('shopClear').onclick = () => { if (!S.shop) return; S.shop.items = S.shop.items.filter(i => !i.done); if (!S.shop.items.length) S.shop = null; save(); render(); };
+$('shopClear').onclick = () => { if (!S.shop) return; S.shop.items = S.shop.items.filter(i => !i.done); if (!S.shop.items.length) S.shop = {items: [], note: ''}; save(); render(); if (window.Together) Together.shopChanged(); };
 $('shopResend').onclick = async () => {
   if (!S.shop) return;
   const text = shopText(S.shop.items.filter(i => !i.done).map(i => i.t), S.shop.note);
@@ -830,11 +842,14 @@ $('catAdd').onclick = () => {
 };
 
 /* ---------- separate screens ---------- */
-const VIEWS = {home: 'أكلتنا', shop: 'المشتريات', days: 'الأيام', foods: 'أكلاتنا'};
+const VIEWS = {home: 'أكلتنا', shop: 'المشتريات', days: 'الأيام', foods: 'أكلاتنا', house: 'البيت'};
 let view = 'home';
 function setHead() {
   $('vTitle').textContent = VIEWS[view];
-  $('sub').textContent = view === 'home' ? 'أكلات بكرا · ' + longDay(addDays(today(), 1)) : view === 'foods' ? 'كل الأكلات اللي بتحبوها' : view === 'days' ? 'شو طبختي وشو جاي' : 'اللي لازم ينشرى';
+  $('sub').textContent = view === 'home' ? 'أكلات بكرا · ' + longDay(addDays(today(), 1)) : view === 'foods' ? 'كل الأكلات اللي بتحبوها' : view === 'days' ? (S.role === 'husband' ? 'شو طبختلك ست الكل' : 'شو طبختي وشو جاي') : view === 'house' ? 'الربط بين جوالك وجوال الثاني' : 'اللي لازم ينشرى';
+  document.querySelector('nav.bar button[data-v="foods"]').hidden = S.role === 'husband';
+  $('praise').hidden = S.role === 'husband';
+  $('shopNew').hidden = S.role === 'husband';
   $('addBtn').hidden = view !== 'foods';
 }
 function showView(v) {
@@ -842,15 +857,22 @@ function showView(v) {
   view = v;
   document.querySelectorAll('[data-view]').forEach(s => { s.hidden = s.dataset.view !== v; });
   document.querySelectorAll('nav.bar button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
+  if (v === 'foods' && S.role === 'husband') { showView('home'); return; }
   setHead(); window.scrollTo(0, 0);
+  if (v === 'house' && window.Together) Together.renderHouse();
+  if (v === 'shop') renderShop();
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
 }
 document.querySelectorAll('nav.bar button').forEach(b => { b.onclick = () => showView(b.dataset.v); });
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
 $('shopNew').onclick = () => openShop();
+$('houseBtn').onclick = () => showView(view === 'house' ? 'home' : 'house');
 $('praise').textContent = PRAISE[(new Date().getDate()) % PRAISE.length];
+function linkedNow() { return !!(S.link && S.link.house_id); }
+window.App = {get S() { return S; }, save, render, showView, view: () => view, TYPES, TYPE_KEYS, findFood, visual, imgOf, emojiOf, modeOf, vesselOf, ingOf, ingrOf, appOf,
+  keyOf, today, addDays, longDay, praise, PLATE, el, openReveal, cook, openShop, VESSEL_N, MODE_NAMES};
 showView(location.hash.slice(1) || 'home');
 render();
 setInterval(() => { if ($('revealSheet').hidden && !document.querySelector('dialog[open]')) render(); }, 60000);
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
