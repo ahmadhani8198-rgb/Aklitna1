@@ -35,6 +35,7 @@ function mealMeta(type, e) {
 async function mealCooked(type) {
   if (!linked() || isHusband()) return;
   const day = tomorrow(), e = (S().plan[day] || {})[type]; if (!e) return;
+  e.cooked_at = new Date().toISOString(); A.save();
   const h = await house(); if (!h) return;
   await Cloud.queue({key: 'meal:' + day + ':' + type, method: 'POST', path: '/rest/v1/meals?on_conflict=house_id,day,type', prefer: 'resolution=merge-duplicates,return=minimal',
     body: {house_id: h.house_id, day, type, food: e.food, sides: e.sides || [], meta: mealMeta(type, e), how: e.how || 'hand', cooked_at: new Date().toISOString(), updated_at: new Date().toISOString()},
@@ -93,15 +94,24 @@ async function sync(quiet) {
       d.meals.forEach(m => {
         plan[m.day] = plan[m.day] || {};
         plan[m.day][m.type] = {food: m.food, sides: m.sides || [], meta: m.meta || {}, how: m.how, cooked_at: m.cooked_at, changes: [],
-          hRevealed: keep[m.day + m.type] === m.food + '|' + m.cooked_at};
+          hRevealed: m.how === 'treat' || keep[m.day + m.type] === m.food + '|' + m.cooked_at};
       });
       s.plan = plan;
       const left = ((s.shop && s.shop.items) || []).filter(i => !i.done).length; badge(left);
     } else {
+      d.meals.filter(m => m.how === 'treat').forEach(m => {
+        s.plan[m.day] = s.plan[m.day] || {};
+        const cur = s.plan[m.day][m.type], curT = cur && cur.cooked_at ? Date.parse(cur.cooked_at) : 0;
+        if (!cur || cur.how === 'treat' || Date.parse(m.cooked_at) > curT)
+          s.plan[m.day][m.type] = {food: m.food, sides: [], how: 'treat', meta: m.meta || {}, cooked: true, cooked_at: m.cooked_at, changes: []};
+      });
+    }
+    {
+      const other = isHusband() ? 'wife' : 'husband';
       const before = new Set((s.inbox || []).map(m => m.id));
-      s.inbox = d.messages.filter(m => m.from_role === 'husband').slice(0, 20);
+      s.inbox = d.messages.filter(m => m.from_role === other).slice(0, 30);
       const fresh = s.inbox.filter(m => !before.has(m.id) && !(s.seen || []).includes(m.id));
-      if (fresh.length && !quiet && before.size) toast('💌 وصلتك رسالة من سي السيد');
+      if (fresh.length && !quiet && before.size) toast(isHusband() ? '💌 وصلتك رسالة من ست الكل' : '💌 وصلتك رسالة من سي السيد');
     }
     A.save(); A.render();
   } catch (e) { /* offline or not set up: stay quiet */ }
@@ -148,7 +158,7 @@ async function renderHouse() {
     const c = card();
     c.append(el('h3', null, 'اربطوا الجوالين'), el('p', 'mnote', 'واحد فيكم بيعمل بيت وبيعطي الكود للثاني. لازم نت لهالخطوة بس.'));
     c.append(btn('🏠 اعمل بيت جديد', 'go big', async () => {
-      try { setBusy(true); const me = await Cloud.createHouse(s.role, ''); s.link = me; A.save(); askPush(); sync(true); renderHouse(); }
+      try { setBusy(true); const me = await Cloud.createHouse(s.role, ''); s.link = me; A.save(); askPush(); sync(true); goLive(); renderHouse(); }
       catch (e) { $('houseErr').textContent = errText(e); } finally { setBusy(false); }
     }));
     const j = el('div', 'joinrow');
@@ -157,7 +167,7 @@ async function renderHouse() {
     j.append(inp, btn('🔑 انضم', 'go', async () => {
       const code = inp.value.replace(/\D/g, '');
       if (code.length !== 6) { $('houseErr').textContent = 'الكود لازم يكون ٦ أرقام.'; return; }
-      try { setBusy(true); const me = await Cloud.joinHouse(code, s.role, ''); s.link = me; A.save(); askPush(); await sync(true); renderHouse(); }
+      try { setBusy(true); const me = await Cloud.joinHouse(code, s.role, ''); s.link = me; A.save(); askPush(); await sync(true); goLive(); renderHouse(); }
       catch (e) { $('houseErr').textContent = errText(e); } finally { setBusy(false); }
     }));
     c.append(el('p', 'or', 'أو عندك كود؟'), j, el('div', 'err', '')); c.lastChild.id = 'houseErr';
@@ -183,13 +193,53 @@ async function renderHouse() {
 
   const q = card(); const pend = await Cloud.pending().catch(() => 0);
   q.append(el('h3', null, '☁️ المزامنة'), el('p', 'mnote', pend ? pend + ' أشياء رح تنرفع أول ما يرجع النت.' : 'كل إشي مرفوع ✓'));
-  q.append(btn('🔄 زامن هلأ', 'lnk', () => sync()));
+  const lv0 = Cloud.liveState ? Cloud.liveState() : 'off';
+  q.append(el('p', 'mnote', lv0 === 'on' ? '⚡ التحديث الفوري شغّال' : 'التحديث كل ١٥ ثانية والتطبيق مفتوح'));
+  q.append(btn('🔄 زامن هلأ', 'lnk', () => { Cloud.flush(); sync(); }));
+
+  const dg = card(); dg.append(el('h3', null, '🩺 فحص الربط'), el('p', 'mnote', 'إذا في إشي مش واصل، اضغط فحص وصوّر النتيجة.'));
+  const res = el('div', 'diag'); dg.append(res);
+  const r2 = el('div', 'mrow');
+  r2.append(btn('🩺 افحص', 'go', () => runCheck(res)), btn('🔔 إشعار تجربة للجوال التاني', 'lnk', async () => {
+    res.replaceChildren(el('p', 'mnote', 'عم نبعت…'));
+    const r = await Cloud.testPush();
+    res.replaceChildren(line(r.ok && r.sent > 0, r.ok ? (r.sent > 0 ? 'انبعت لـ ' + r.sent + ' جوال. إذا ما وصل خلال دقيقة: شيك إعدادات إشعارات Chrome عالجوال التاني.' : 'الدالة شغّالة بس الجوال التاني مش مسجّل للإشعارات. افتح أكلتنا عنده ← ⚙️ ← فعّل الإشعارات.') : notifyHelp(r)));
+  }));
+  dg.append(r2);
   const out = card('danger'); let sure = false;
   const lv = btn('افصل هالجوال عن البيت', 'lnk', async () => {
     if (!sure) { sure = true; lv.textContent = 'أكيد؟ اضغط مرة ثانية'; setTimeout(() => { sure = false; lv.textContent = 'افصل هالجوال عن البيت'; }, 3000); return; }
     await Cloud.leaveHouse(); S().link = null; A.save(); renderHouse(); refreshStatus();
   });
   out.append(lv);
+}
+function line(ok, text, warn) { const p = el('p', 'dl ' + (ok ? 'ok' : warn ? 'warn' : 'bad')); p.append(el('b', null, ok ? '✅' : warn ? '⚠️' : '❌'), document.createTextNode(' ' + text)); return p; }
+function notifyHelp(r) {
+  const m = (r.status || '') + ' ' + (r.msg || '');
+  if (r.status === 401 || /jwt/i.test(m)) return 'دالة notify رافضة الدخول (' + m.trim() + '). بـ Supabase: Edge Functions ← notify ← Details ← طفّي "Verify JWT" واحفظ.';
+  if (r.status === 404) return 'دالة notify مش موجودة. لازم تنعمل باسم notify بالضبط (' + m.trim() + ').';
+  if (r.status >= 500 || /boot|vapid/i.test(m)) return 'دالة notify فيها مشكلة إعداد (' + m.trim() + '). شيك الـ Secrets: VAPID_PUBLIC_KEY و VAPID_PRIVATE_KEY و VAPID_SUBJECT.';
+  if (!r.status) return 'ما في نت، أو المتصفح منع الطلب (' + m.trim() + ').';
+  return 'خطأ بالإشعار: ' + m.trim();
+}
+const ago = t => { if (!t) return 'أبداً'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'قبل ' + s + ' ثانية' : s < 3600 ? 'قبل ' + Math.round(s / 60) + ' دقيقة' : 'قبل ' + Math.round(s / 3600) + ' ساعة'; };
+async function runCheck(res) {
+  res.replaceChildren(el('p', 'mnote', 'عم نفحص…'));
+  let c; try { c = await Cloud.check(); } catch (e) { res.replaceChildren(line(false, 'الفحص ما زبط: ' + e.message)); return; }
+  const L = [];
+  L.push(line(c.session, c.session ? 'الدخول للسيرفر تمام' : 'ما قدرنا ندخل للسيرفر: ' + (c.sessionErr || '') + (/anonymous|signup/i.test(c.sessionErr || '') ? ' ← فعّل Allow anonymous sign-ins' : '')));
+  const ms = (c.info && c.info.members) || [];
+  const hasW = ms.some(m => m.role === 'wife'), hasH = ms.some(m => m.role === 'husband');
+  L.push(line(hasW && hasH, c.info ? 'البيت ' + c.info.code + ': ' + (hasW ? 'ست الكل ✓' : 'ست الكل ✗') + ' · ' + (hasH ? 'سي السيد ✓' : 'سي السيد ✗') : 'ما قدرنا نجيب معلومات البيت: ' + (c.infoErr || '')));
+  L.push(line(!c.pending, c.pending ? c.pending + ' أشياء عالقة ما انرفعت' : 'كل إشي مرفوع · آخر رفع ' + ago(c.lastOk), c.pending && navigator.onLine === false));
+  if (c.lastErr && Date.now() - c.lastErr.at < 864e5) L.push(line(false, 'آخر خطأ رفع (' + ago(c.lastErr.at) + '): ' + c.lastErr.status + ' ' + c.lastErr.msg + ' ← ' + (c.lastErr.path || '').split('?')[0], true));
+  L.push(line(c.perm === 'granted', c.perm === 'granted' ? 'إذن الإشعارات مسموح' : c.perm === 'denied' ? 'الإشعارات ممنوعة من المتصفح: Chrome ← ⋮ ← معلومات الموقع ← الإشعارات ← سماح' : c.perm === 'unsupported' ? 'هالمتصفح ما بيدعم الإشعارات، افتحه من Chrome المثبّت' : 'لسا ما سمحت بالإشعارات'));
+  L.push(line(c.sw, c.sw ? 'الـ Service Worker شغّال' : 'الـ Service Worker مش شغّال: سكّر التطبيق وافتحه مرة ثانية'));
+  L.push(line(c.sub && c.subSaved, !c.sub ? 'هالجوال مش مشترك بالإشعارات: اضغط 🔔 فعّل الإشعارات' : c.subSaved ? 'اشتراك الإشعارات محفوظ عالسيرفر' : 'الاشتراك موجود بس مش محفوظ عالسيرفر' + (c.subErr ? ': ' + c.subErr : '')));
+  const n = c.lastNotify;
+  if (n) L.push(line(n.ok && n.res && n.res.sent > 0, n.ok ? 'آخر إشعار (' + ago(n.at) + '): انبعت لـ ' + ((n.res && n.res.sent) || 0) + ' جوال' + (!(n.res && n.res.sent) ? ' ← الجوال التاني مش مسجّل للإشعارات' : '') : 'آخر إشعار فشل (' + ago(n.at) + '): ' + notifyHelp(n), n.ok));
+  L.push(line(c.live === 'on', c.live === 'on' ? 'التحديث الفوري شغّال ⚡' : 'التحديث الفوري مش شغّال' + (c.liveErr ? ' (' + c.liveErr + ')' : '') + ' ← شغّل ملف aklatna-realtime.sql مرة وحدة. لحد هداك بيتحدث كل ١٥ ثانية.', true));
+  res.replaceChildren(...L);
 }
 function setBusy(b) { document.querySelectorAll('#houseBody button').forEach(x => { x.disabled = b; }); }
 function errText(e) {
@@ -216,6 +266,9 @@ function husbandHome(box) {
     if (!e) {
       pic.innerHTML = A.PLATE;
       body.append(el('h3', 'mname wait', 'لسا ست الكل ما طبخت ' + A.TYPES[type].n), el('div', 'mnote', linked() ? 'رح يوصلك إشعار أول ما تطبخ 🔔' : 'اربط مع ست الكل من ⚙️ فوق.'));
+    } else if (e.how === 'treat') {
+      pic.append(el('span', 'emo', '🎁')); card.classList.add('treat');
+      body.append(el('h3', 'mname', 'إنت جايب: ' + e.food), el('div', 'mnote', 'إجازة من المطبخ لست الكل 👑' + (e.meta && e.meta.note ? ' · “' + e.meta.note + '”' : '')));
     } else if (!e.hRevealed) {
       pic.innerHTML = A.PLATE; card.classList.add('gift');
       body.append(el('h3', 'mname', 'طبختلك ست الكل 🎁'));
@@ -369,36 +422,256 @@ function receipt(box) {
   badge(left);
 }
 
-/* ---------- wife: inbox ---------- */
+/* ---------- inbox (both phones) ---------- */
 function inbox(box) {
   box.replaceChildren();
-  if (isHusband()) return;
-  const seen = new Set(S().seen || []);
-  const fresh = (S().inbox || []).filter(m => !seen.has(m.id)).slice(0, 3);
-  fresh.forEach(m => {
+  const seen = new Set(S().seen || []), from = isHusband() ? 'ست الكل' : 'سي السيد';
+  const all = (S().inbox || []).filter(m => !seen.has(m.id));
+  /* surprises from him come first, as gifts to open */
+  if (!isHusband()) treatGifts(box);
+  if (!isHusband()) wishCard(box, all);
+  all.filter(m => m.kind === 'react' || m.kind === 'thanks').slice(0, 3).forEach(m => {
     const b = m.body || {}, c = el('div', 'mail');
     c.append(el('div', 'mstk', b.sticker || '💌'));
-    const t = el('div', 'mtxt'); t.append(el('b', null, 'من سي السيد' + (b.food ? ' · على ' + b.food : '')), el('p', null, b.text || ''));
+    const t = el('div', 'mtxt'); t.append(el('b', null, 'من ' + from + (b.food ? ' · على ' + b.food : '')), el('p', null, b.text || ''));
     if (b.score) t.append(el('small', null, 'رأيه بالأكلة: ' + FACES[b.score].e + ' ' + FACES[b.score].n));
     c.append(t);
-    const ok = el('button', 'lnk', 'تمام ❤️'); ok.type = 'button'; ok.onclick = () => { S().seen = (S().seen || []).concat(m.id).slice(-80); A.save(); inbox(box); };
+    const ok = el('button', 'lnk', 'تمام ❤️'); ok.type = 'button'; ok.onclick = () => markSeen(m.id);
     c.append(ok); box.append(c);
   });
+  if (isHusband()) husbandActions(box);
+}
+function markSeen(id) { S().seen = (S().seen || []).concat(id).slice(-120); A.save(); A.render(); }
+const dayLabel = k => k === A.keyOf(A.today()) ? 'اليوم' : k === tomorrow() ? 'بكرا' : A.longDay(new Date(k));
+
+/* ---------- إجازة من المطبخ: he brings the food ---------- */
+const TREAT_IDEAS = {lunch: ['مشاوي', 'شاورما', 'منسف من المطعم', 'دجاج بروستد', 'برغر', 'بيتزا'], dinner: ['فلافل وحمص', 'شاورما', 'بيتزا', 'سندويشات', 'مناقيش'], sweet: ['كنافة', 'قطايف', 'بقلاوة', 'آيس كريم', 'كيك']};
+let tDay = 'tomorrow', tTypes = new Set(['lunch']);
+function husbandActions(box) {
+  const row = el('div', 'hact');
+  const a = el('button', 'hbtn treat'); a.type = 'button'; a.append(el('span', null, '🎁'), el('b', null, 'إجازة من المطبخ'), el('small', null, 'عليّ الأكل اليوم'));
+  a.onclick = openTreat;
+  const w = el('button', 'hbtn wish'); w.type = 'button'; w.append(el('span', null, '😋'), el('b', null, 'نفسي بأكلة'), el('small', null, 'طبخة الأسبوع'));
+  w.onclick = openWish;
+  row.append(a, w); box.append(row);
+}
+function openTreat() {
+  tDay = 'today'; tTypes = new Set(['lunch']);
+  $('trWhat').value = ''; $('trNote').value = ''; $('trErr').textContent = '';
+  renderTreat(); $('treatSheet').hidden = false; document.body.style.overflow = 'hidden';
+}
+function renderTreat() {
+  const d = $('trDays'); d.replaceChildren();
+  [['today', 'اليوم'], ['tomorrow', 'بكرا']].forEach(([k, n]) => { const b = el('button', 'chip', n); b.type = 'button'; b.setAttribute('aria-pressed', tDay === k); b.onclick = () => { tDay = k; renderTreat(); }; d.append(b); });
+  const ty = $('trTypes'); ty.replaceChildren();
+  A.TYPE_KEYS.forEach(k => { const b = el('button', 'chip', A.TYPES[k].n); b.type = 'button'; b.setAttribute('aria-pressed', tTypes.has(k)); b.onclick = () => { tTypes.has(k) ? tTypes.delete(k) : tTypes.add(k); $('trErr').textContent = ''; renderTreat(); }; ty.append(b); });
+  const ideas = $('trIdeas'); ideas.replaceChildren();
+  [...new Set([...tTypes].flatMap(k => TREAT_IDEAS[k]))].forEach(x => { const b = el('button', 'ichip', x); b.type = 'button'; b.onclick = () => { const v = $('trWhat').value.trim(); $('trWhat').value = v && !v.includes(x) ? v + ' و' + x : x; $('trErr').textContent = ''; }; ideas.append(b); });
+}
+async function sendTreat() {
+  const food = $('trWhat').value.trim(), note = $('trNote').value.trim();
+  if (!tTypes.size) { $('trErr').textContent = 'اختار وجبة وحدة على الأقل.'; return; }
+  if (!food) { $('trErr').textContent = 'اكتب شو جايب، أو اختار من الأفكار.'; return; }
+  const day = tDay === 'today' ? A.keyOf(A.today()) : tomorrow(), at = new Date().toISOString(), s = S();
+  const types = [...tTypes], meta = {treat: true, note, emoji: '🎁'};
+  s.plan[day] = s.plan[day] || {};
+  types.forEach(k => { s.plan[day][k] = {food, sides: [], how: 'treat', meta, cooked_at: at, changes: [], hRevealed: true}; });
+  A.save();
+  const names = types.map(k => A.TYPES[k].n).join(' و');
+  const msg = 'ما تطبخي ' + names + ' ' + dayLabel(day) + '، أنا جايب ' + food + ' 😍';
+  if (linked()) {
+    const h = await house();
+    for (const k of types) await Cloud.queue({key: 'meal:' + day + ':' + k, method: 'POST', path: '/rest/v1/meals?on_conflict=house_id,day,type', prefer: 'resolution=merge-duplicates,return=minimal',
+      body: {house_id: h.house_id, day, type: k, food, sides: [], meta, how: 'treat', cooked_at: at, updated_at: at}});
+    await Cloud.queue({method: 'POST', path: '/functions/v1/notify', body: {title: '🎁 سي السيد عازمك', body: msg, url: '#home', tag: 'treat'}});
+    toast(navigator.onLine ? 'المفاجأة وصلت لست الكل 🎁' : 'رح توصل أول ما يرجع النت 🎁');
+  } else {
+    const text = '🎁 ' + msg + (note ? '\n' + note : '');
+    try { if (navigator.share) await navigator.share({text}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); } catch (e) {}
+  }
+  tone(784, 'triangle', .2, .14); setTimeout(() => tone(1175, 'triangle', .3, .14), 120);
+  closeSheet('treatSheet');
+}
+function closeSheet(id) { $(id).hidden = true; document.body.style.overflow = ''; A.render(); }
+$('trSend').onclick = sendTreat; $('trClose').onclick = () => closeSheet('treatSheet');
+$('trWhat').oninput = () => { $('trErr').textContent = ''; };
+
+/* the wife opens his surprise: a scooter brings a box */
+function unseenTreats() {
+  const s = S(), seen = new Set(s.treatSeen || []), out = [];
+  [A.keyOf(A.today()), tomorrow()].forEach(k => A.TYPE_KEYS.forEach(t => { const e = (s.plan[k] || {})[t]; if (e && e.how === 'treat' && !seen.has(k + t + e.cooked_at)) out.push({k, t, e}); }));
+  return out;
+}
+function treatGifts(box) {
+  const list = unseenTreats(); if (!list.length) return;
+  const c = el('button', 'giftcard'); c.type = 'button';
+  c.append(el('span', 'gbox', '🎁'), el('div', null, ''));
+  c.lastChild.append(el('b', null, 'مفاجأة من سي السيد!'), el('small', null, 'افتحيها 👆'));
+  c.onclick = () => openGift(list); box.append(c);
+}
+let giftList = [];
+function openGift(list) {
+  giftList = list;
+  const st = $('gfStage'); st.className = 'gfstage'; $('gfCard').hidden = true; $('gfThanks').hidden = true;
+  $('giftSheet').hidden = false; document.body.style.overflow = 'hidden';
+  const scooter = $('gfScooter'), boxEl = $('gfBox');
+  boxEl.hidden = true; $('gfHint').textContent = 'في توصيلة جاية… 🛵';
+  try { ensureAudio(); } catch (e) {}
+  scooter.animate([{transform: 'translateX(-130%)'}, {transform: 'translateX(0)', offset: .75}, {transform: 'translateX(-6%)'}, {transform: 'translateX(0)'}], {duration: 1500, easing: 'ease-out', fill: 'forwards'});
+  for (let i = 0; i < 8; i++) setTimeout(() => tone(95 + i * 6, 'sawtooth', .16, .05), i * 150);
+  setTimeout(() => { tone(1318, 'square', .08, .06); setTimeout(() => tone(1046, 'square', .1, .06), 120); }, 1400);
+  setTimeout(() => {
+    boxEl.hidden = false; $('gfHint').textContent = 'اضغطي عالصندوق 👆';
+    boxEl.animate([{transform: 'translateY(-160px) rotate(-10deg)'}, {transform: 'translateY(0) rotate(0)', offset: .6}, {transform: 'translateY(-24px)', offset: .8}, {transform: 'translateY(0)'}], {duration: 700, easing: 'ease-in'});
+    setTimeout(() => noise(200, .2, .2, 'lowpass'), 420); vib(30);
+  }, 1600);
+}
+function openBox() {
+  const boxEl = $('gfBox'); if (boxEl.dataset.open === '1') return; boxEl.dataset.open = '1';
+  boxEl.animate([0, -10, 10, -12, 12, -6, 0].map(r => ({transform: `rotate(${r}deg)`})), {duration: 500});
+  noise(1800, .3, .12, 'bandpass');
+  setTimeout(() => {
+    boxEl.textContent = '✨'; boxEl.animate([{transform: 'scale(1)'}, {transform: 'scale(1.8)', opacity: 0}], {duration: 500, fill: 'forwards'});
+    [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, 'triangle', .3, .15), i * 90)); vib([40, 50, 80]);
+    const fx = $('gfFx'); fx.replaceChildren();
+    for (let i = 0; i < 36; i++) { const c = el('span', 'conf'); c.textContent = ['🎉', '💛', '✨', '🌸', '👑'][i % 5]; c.style.left = R(5, 95) + '%'; fx.append(c);
+      c.animate([{transform: 'translateY(-30px) rotate(0)', opacity: 1}, {transform: `translateY(${R(240, 360)}px) rotate(${R(-300, 300)}deg)`, opacity: 0}], {duration: R(1300, 2200), delay: R(0, 500), easing: 'ease-in', fill: 'forwards'}); }
+    const card = $('gfCard'), lines = $('gfLines'); lines.replaceChildren();
+    giftList.forEach(g => lines.append(el('p', null, A.TYPES[g.t].n + ' ' + dayLabel(g.k) + ': ' + g.e.food)));
+    const note = giftList.map(g => g.e.meta && g.e.meta.note).find(Boolean); $('gfNote').textContent = note ? '“' + note + '”' : ''; $('gfNote').hidden = !note;
+    $('gfPraise').textContent = 'إنتِ بتستاهلي الدلع 👑 ارتاحي اليوم';
+    card.hidden = false; $('gfThanks').hidden = false; $('gfHint').textContent = '';
+    card.animate([{transform: 'scale(.6)', opacity: 0}, {transform: 'scale(1.05)', opacity: 1, offset: .7}, {transform: 'scale(1)'}], {duration: 500, easing: 'ease-out'});
+  }, 520);
+}
+async function giftDone(thank) {
+  const s = S(); s.treatSeen = (s.treatSeen || []).concat(giftList.map(g => g.k + g.t + g.e.cooked_at)).slice(-60); A.save();
+  if (thank && linked()) {
+    const h = await house();
+    await Cloud.queue({method: 'POST', path: '/rest/v1/messages', prefer: 'return=minimal', body: {house_id: h.house_id, from_role: 'wife', kind: 'thanks', body: {sticker: '❤️', text: 'يسلم إيديك يا سي السيد، ربنا يخليك إلي', food: giftList[0] && giftList[0].e.food}},
+      notify: {title: '❤️ ست الكل بتشكرك', body: 'يسلم إيديك يا سي السيد، ربنا يخليك إلي', url: '#home', tag: 'thanks'}});
+    toast('وصل شكرك لسي السيد ❤️');
+  }
+  $('gfBox').dataset.open = ''; $('gfBox').textContent = '📦';
+  closeSheet('giftSheet');
+}
+$('gfBox').onclick = openBox; $('gfThanks').onclick = () => giftDone(true); $('gfClose').onclick = () => giftDone(false);
+
+/* ---------- ذوق سي السيد: his taste, and dishes he can't stand ---------- */
+let tFilter = 'all';
+function tasteGrid() {
+  if ($('catBtn')) $('catBtn').hidden = true;
+  $('count').textContent = 'اضغط على كل أكلة وقول رأيك. اللي عليها 😤 ما رح تطلع لست الكل بالعشوائي.';
+  const ch = $('chips'); ch.replaceChildren();
+  [['all', 'الكل'], ['lunch', 'غدا'], ['dinner', 'عشا'], ['sweet', 'حلو']].forEach(([k, n]) => { const b = el('button', 'chip', n); b.type = 'button'; b.setAttribute('aria-pressed', k === tFilter); b.onclick = () => { tFilter = k; tasteGrid(); }; ch.append(b); });
+  const g = $('grid'); g.replaceChildren(); const r = S().ratings || {};
+  A.CATALOG.filter(c => tFilter === 'all' || c.type === tFilter).forEach(c => {
+    const b = el('button', 'tile taste'); b.type = 'button'; const sc = r[c.name];
+    if (sc === 1) b.classList.add('no');
+    const tp = el('div', 'tp'); tp.append(A.visual({name: c.name, type: c.type})); b.append(tp, el('b', null, c.name));
+    b.append(el('small', 'face', sc ? FACES[sc].e + ' ' + FACES[sc].n : 'اضغط لتقيّم'));
+    b.onclick = () => { const next = {undefined: 3, 3: 2, 2: 1, 1: 0}[sc]; setRating(c.name, next); tone(next === 1 ? 180 : 600 + (next || 0) * 120, next === 1 ? 'sawtooth' : 'triangle', .08, .08); tasteGrid(); };
+    g.append(b);
+  });
+}
+async function setRating(food, score) {
+  const s = S(); s.ratings = s.ratings || {};
+  if (score) s.ratings[food] = score; else delete s.ratings[food];
+  A.save();
+  if (!linked()) return;
+  const h = await house();
+  if (score) Cloud.queue({key: 'rate:' + food, method: 'POST', path: '/rest/v1/ratings?on_conflict=house_id,food', prefer: 'resolution=merge-duplicates,return=minimal', body: {house_id: h.house_id, food, score, updated_at: new Date().toISOString()}});
+  else Cloud.queue({key: 'rate:' + food, method: 'DELETE', path: '/rest/v1/ratings?house_id=eq.' + h.house_id + '&food=eq.' + encodeURIComponent(food), prefer: 'return=minimal'});
+}
+
+/* ---------- طبخة الأسبوع: he wishes for a dish ---------- */
+let wFood = null;
+function openWish() {
+  wFood = null; $('wsNote').value = ''; $('wsErr').textContent = ''; $('wsSearch').value = '';
+  renderWish(); $('wishSheet').hidden = false; document.body.style.overflow = 'hidden';
+}
+function renderWish() {
+  const nz = x => x.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+  const q = nz(($('wsSearch').value || '').trim()), g = $('wsGrid'); g.replaceChildren();
+  A.CATALOG.filter(c => !q || nz(c.name).includes(q)).forEach(c => {
+    const b = el('button', 'ctile'); b.type = 'button'; b.setAttribute('aria-pressed', wFood === c.name);
+    const tp = el('div', 'tp'); tp.append(A.visual({name: c.name, type: c.type})); b.append(tp, el('b', null, c.name));
+    b.onclick = () => { wFood = c.name; $('wsErr').textContent = ''; renderWish(); }; g.append(b);
+  });
+  $('wsSend').textContent = wFood ? '😋 ابعت: نفسي بـ' + wFood : '😋 اختار أكلة أول';
+}
+async function sendWish() {
+  if (!wFood) { $('wsErr').textContent = 'اختار الأكلة اللي نفسك فيها.'; return; }
+  const note = $('wsNote').value.trim(), text = 'نفسي بـ' + wFood + ' هالأسبوع 😋' + (note ? ' · ' + note : '');
+  if (linked()) {
+    const h = await house();
+    await Cloud.queue({method: 'POST', path: '/rest/v1/messages', prefer: 'return=minimal', body: {house_id: h.house_id, from_role: 'husband', kind: 'wish', body: {food: wFood, note}},
+      notify: {title: '😋 سي السيد نفسه بأكلة', body: text, url: '#home', tag: 'wish'}});
+    toast('وصلت أمنيتك لست الكل 😋');
+  } else { try { if (navigator.share) await navigator.share({text}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); } catch (e) {} }
+  closeSheet('wishSheet');
+}
+$('wsSearch').oninput = renderWish; $('wsSend').onclick = sendWish; $('wsClose').onclick = () => closeSheet('wishSheet');
+
+function wishCard(box, unseen) {
+  const w = unseen.find(m => m.kind === 'wish' && Date.now() - Date.parse(m.created_at) < 7 * 864e5);
+  if (!w) return;
+  const food = (w.body || {}).food; if (!food) return;
+  const after = A.keyOf(new Date(Date.parse(w.created_at)));
+  const done = Object.keys(S().plan).some(k => k >= after && A.TYPE_KEYS.some(t => { const e = S().plan[k][t]; return e && e.food === food && e.cooked !== false; }));
+  if (done) return;
+  const c = el('div', 'wishcard'), v = el('div', 'wpic'); v.append(A.visual({name: food, type: (A.BY_NAME[food] || {}).type || 'lunch'}));
+  const t = el('div', 'mtxt'); t.append(el('b', null, 'طبخة الأسبوع 😋'), el('p', null, 'سي السيد نفسه بـ' + food));
+  if (w.body.note) t.append(el('small', null, w.body.note));
+  const row = el('div', 'mrow');
+  const go = el('button', 'go', '🔥 اطبخيها بكرا'); go.type = 'button';
+  go.onclick = () => { const c0 = A.BY_NAME[food], type = c0 ? c0.type : 'lunch'; if (!S().foods.some(f => f.name === food)) { S().foods.push({name: food, type}); A.save(); } markSeen(w.id); A.startCook(type, {food, sides: [], how: 'wish'}); };
+  const no = el('button', 'lnk', 'مش هالأسبوع'); no.type = 'button'; no.onclick = () => markSeen(w.id);
+  row.append(go, no); t.append(row); c.append(v, t); box.append(c);
+}
+
+/* ---------- stats (both phones) ---------- */
+function stats(box) {
+  box.replaceChildren();
+  const s = S(), from = A.keyOf(A.addDays(A.today(), -29)), to = tomorrow();
+  const meals = []; Object.keys(s.plan).filter(k => k >= from && k <= to).forEach(k => A.TYPE_KEYS.forEach(t => { const e = s.plan[k][t]; if (e && e.cooked !== false) meals.push({k, t, e}); }));
+  const cooked = meals.filter(m => m.e.how !== 'treat'), treats = meals.filter(m => m.e.how === 'treat');
+  const count = {}; cooked.forEach(m => { count[m.e.food] = (count[m.e.food] || 0) + 1; });
+  const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const r = s.ratings || {}, rated = cooked.map(m => r[m.e.food]).filter(Boolean);
+  const avg = rated.length ? rated.reduce((a, b) => a + b, 0) / rated.length : 0;
+  const mood = !avg ? '—' : avg >= 2.5 ? '😍' : avg >= 1.7 ? '😐' : '😤';
+  box.append(el('h2', 'sec', 'آخر ٣٠ يوم'));
+  const g = el('div', 'stgrid');
+  [[cooked.length, 'طبخة انطبخت 🍲'], [treats.length, 'إجازة من المطبخ 🎁'], [mood, 'رأي سي السيد'], [(s.inbox || []).length, 'رسالة حلوة 💌']].forEach(([n, l]) => { const c = el('div', 'stat'); c.append(el('b', null, String(n)), el('small', null, l)); g.append(c); });
+  box.append(g);
+  if (top.length) {
+    const tl = el('div', 'toplist'); tl.append(el('h3', null, 'الأكثر طبخاً 🏆'));
+    top.forEach(([food, n], i) => { const row = el('div', 'trow'); const v = el('div', 'tp'); v.append(A.visual(A.findFood(food))); row.append(el('span', 'rank', ['🥇', '🥈', '🥉'][i]), v, el('b', null, food), el('small', null, (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n + ' مرات') + (r[food] ? ' · ' + FACES[r[food]].e : ''))); tl.append(row); });
+    box.append(tl);
+  } else box.append(el('div', 'empty', 'لسا ما في طبخات كفاية للإحصائيات. اطبخي وارجعي 😉'));
 }
 
 /* ---------- boot ---------- */
-window.Together = {mealCooked, nudge, shopSent, shopChanged, husbandHome, revealedByHusband, afterClose, receipt, inbox, renderHouse, sync, linked, isHusband, FACES, onboard, openReact};
+window.Together = {mealCooked, nudge, shopSent, shopChanged, husbandHome, revealedByHusband, afterClose, receipt, inbox, renderHouse, sync, linked, isHusband, FACES, onboard, openReact, tasteGrid, stats, openTreat, openWish};
 (async () => {
   try { if (Cloud.ready()) { const me = await Cloud.me(); if (me && !S().link) { S().link = me; A.save(); } if (!me && S().link) { S().link = null; A.save(); } } } catch (e) {}
   if (!S().role) onboard();
-  A.render(); refreshStatus(); sync(true);
+  A.render(); refreshStatus(); sync(true); goLive(); repairPush();
 })();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Cloud.flush(); sync(); } });
-window.addEventListener('online', () => { Cloud.flush().then(() => sync()); });
+let liveT = null;
+function goLive() { if (Cloud.ready() && linked() && Cloud.live) Cloud.live(() => { clearTimeout(liveT); liveT = setTimeout(() => sync(), 400); }); }
+async function repairPush() {
+  try { if (linked() && 'Notification' in window && Notification.permission === 'granted') await Cloud.enablePush(true); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Cloud.flush(); sync(); goLive(); } });
+window.addEventListener('online', () => { Cloud.flush().then(() => sync()); goLive(); });
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', ev => {
   const d = ev.data || {};
   if (d.type === 'refresh') sync();
   if (d.type === 'open') { sync(); A.showView((d.url || '#home').slice(1)); }
 });
-setInterval(() => { if (document.visibilityState === 'visible') sync(true); }, 60000);
+/* fallback when live updates are off: check every 15 seconds while the app is open */
+let tick = 0;
+setInterval(() => { tick++; if (document.visibilityState !== 'visible') return; const on = Cloud.liveState && Cloud.liveState() === 'on'; if (!on || tick % 4 === 0) { Cloud.flush(); sync(true); } }, 15000);
 })();
