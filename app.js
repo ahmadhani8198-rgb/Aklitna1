@@ -235,7 +235,10 @@ function vesselOf(f) {
 }
 
 /* ---------- state ---------- */
-const K = 'aklatna-v1';
+/* one phone can be in several houses: each house keeps its own state under its own key */
+let PROF = null;
+try { PROF = JSON.parse(localStorage.getItem('aklatna-profiles')); } catch (e) {}
+const K = (PROF && PROF.active && PROF.map && PROF.map[PROF.active]) || 'aklatna-v1';
 let S = null;
 try { S = JSON.parse(localStorage.getItem(K)); } catch (e) {}
 S = S || {};
@@ -341,7 +344,7 @@ function render() {
 
   const box = $('meals'); box.replaceChildren();
   if (window.Together) Together.inbox($('inbox'));
-  if (S.role === 'husband' && window.Together) Together.husbandHome(box);
+  if (eater() && window.Together) Together.husbandHome(box);
   else TYPE_KEYS.forEach(type => {
     const e = (S.plan[gk] || {})[type], has = S.foods.some(f => f.type === type), left = 3 - triesOf(type).length;
     const card = el('article', 'meal'); card.dataset.t = type;
@@ -354,9 +357,13 @@ function render() {
     const secret = e && e.cooked === false && e.how === 'random';
     if (secret) { pic.replaceChildren(); pic.innerHTML = PLATE; }
     const mine = el('button', 'lnk', '🍽️ أكلتنا'); mine.type = 'button'; mine.onclick = () => openPick(type);
-    if (e && e.how === 'treat') {
+    if (e && e.how === 'invite') {
+      pic.replaceChildren(el('span', 'emo', '🍽️')); card.classList.add('treat');
+      body.append(el('h3', 'mname', 'معزومين عند ' + ((e.meta && e.meta.host) || 'الأهل')), el('div', 'mnote', (e.meta && e.meta.food ? 'على ' + e.meta.food + ' · ' : '') + 'إجازة من المطبخ 🎉 صحتين'));
+      const row = el('div', 'mrow'); row.append(mine); body.append(row);
+    } else if (e && e.how === 'treat') {
       pic.replaceChildren(el('span', 'emo', '🎁')); card.classList.add('treat');
-      body.append(el('h3', 'mname', 'سي السيد جايب: ' + e.food), el('div', 'mnote', 'إجازة من المطبخ، ارتاحي يا ست الكل 👑' + (e.meta && e.meta.note ? ' · “' + e.meta.note + '”' : '')));
+      body.append(el('h3', 'mname', ((e.meta && e.meta.from) || 'سي السيد') + ' جايب: ' + e.food), el('div', 'mnote', 'إجازة من المطبخ، ارتاحي يا ' + (S.role === 'daughter' ? 'حلوة' : 'ست الكل') + ' 👑' + (e.meta && e.meta.note ? ' · “' + e.meta.note + '”' : '')));
       const row = el('div', 'mrow'); row.append(mine); body.append(row);
     } else if (e) {
       body.append(el('h3', 'mname' + (secret ? ' wait' : ''), secret ? 'مفاجأة 🎁 اطبخيها لتعرفي شو هي' : e.food));
@@ -467,10 +474,10 @@ window.fillRevealCard = dish => {
 window.onRevealDone = () => {
   revealDone = true; Gestures.disarm(); $('revealBtn').hidden = false; $('revealBtn').disabled = false; $('shopFromReveal').hidden = false; $('sendFromReveal').hidden = false;
   const e = (S.plan[keyOf(addDays(today(), 1))] || {})[revealType];
-  if (S.role === 'husband') { if (window.Together) Together.revealedByHusband(revealType); }
+  if (eater()) { if (window.Together) Together.revealedByHusband(revealType); }
   else if (e && e.cooked === false) { e.cooked = true; save(); if (window.Together) Together.mealCooked(revealType); }
   $('sendFromReveal').textContent = linkedNow() ? '🔔 ذكّري سي السيد' : '📤 ابعتيها لسي السيد';
-  $('sendFromReveal').hidden = S.role === 'husband'; $('shopFromReveal').hidden = S.role === 'husband';
+  $('sendFromReveal').hidden = eater(); $('shopFromReveal').hidden = eater();
   $('autoHelp').hidden = true; $('stageHint').textContent = praise();
   render();
 };
@@ -502,7 +509,7 @@ function closeReveal() {
   Gestures.disarm(); clearTimers(); isBusy = false;     /* engine globals */
   $('revealSheet').hidden = true; document.body.style.overflow = '';
   render();
-  if (S.role === 'husband' && window.Together) Together.afterClose();
+  if (eater() && window.Together) Together.afterClose();
 }
 $('revealBtn').onclick = () => { if (revealDone) closeReveal(); };
 $('autoHelp').onclick = () => quickFinish();
@@ -633,7 +640,7 @@ function cook(type) {
   const e = (S.plan[keyOf(addDays(today(), 1))] || {})[type]; if (!e) return;
   const v = (e.meta && e.meta.vessel) || vesselOf(findFood(e.food));
   document.body.style.overflow = 'hidden';
-  Kitchen.open(v, {title: (S.role === 'husband' ? 'اطبخ ' : 'نطبخ ') + TYPES[type].n + ' بكرا', sub: 'الخطوة ٢ من ٣ · ' + VESSEL_N[v],
+  Kitchen.open(v, {title: (eater() ? 'اطبخ ' : 'نطبخ ') + TYPES[type].n + ' بكرا', sub: 'الخطوة ٢ من ٣ · ' + VESSEL_N[v],
     onDone: () => openReveal(type), onSkip: () => openReveal(type, true), onClose: () => { document.body.style.overflow = ''; render(); }});
 }
 
@@ -802,7 +809,7 @@ $('shopCopy').onclick = async () => {
 };
 $('shopFromReveal').onclick = () => { closeReveal(); openShop(); };
 function renderShop() {
-  if (S.role === 'husband' && window.Together) { $('shopWife').hidden = true; Together.receipt($('receiptBox')); const nb = $('navShopN'), l = ((S.shop && S.shop.items) || []).filter(i => !i.done).length; nb.textContent = l; nb.hidden = !l; return; }
+  if (eater() && window.Together) { $('shopWife').hidden = true; const l = Together.receipt($('receiptBox')) || 0, nb = $('navShopN'); nb.textContent = l; nb.hidden = !l; return; }
   $('shopWife').hidden = false; $('receiptBox').replaceChildren();
   const sec = $('shopSec'), items = (S.shop && S.shop.items) || [];
   $('shopEmpty').hidden = !!items.length; $('shopBody').hidden = !items.length;
@@ -858,14 +865,17 @@ const vName = v => v === 'foods' && S.role === 'husband' ? 'ذوقي' : VIEWS[v]
 let view = 'home';
 function setHead() {
   $('vTitle').textContent = vName(view);
-  $('sub').textContent = view === 'home' ? 'أكلات بكرا · ' + longDay(addDays(today(), 1)) : view === 'foods' ? (S.role === 'husband' ? 'شو بتحب وشو ما بتحب' : 'كل الأكلات اللي بتحبوها') : view === 'days' ? (S.role === 'husband' ? 'شو طبختلك ست الكل' : 'شو طبختي وشو جاي') : view === 'house' ? 'الربط بين جوالك وجوال الثاني' : 'اللي لازم ينشرى';
+  $('sub').textContent = view === 'home' ? (window.Together && Together.hLabel ? Together.hLabel() + ' · ' : '') + 'أكلات بكرا · ' + longDay(addDays(today(), 1)) : view === 'foods' ? (S.role === 'husband' ? 'شو بتحب وشو ما بتحب' : 'كل الأكلات اللي بتحبوها') : view === 'days' ? (eater() ? 'شو طبختلك ست الكل' : 'شو طبختي وشو جاي') : view === 'house' ? 'البيت والعيلة والربط' : 'اللي لازم ينشرى';
   const fb = document.querySelector('nav.bar button[data-v="foods"]'); fb.replaceChildren(el('span', null, S.role === 'husband' ? '😋' : '🍲'), document.createTextNode(vName('foods')));
-  $('praise').hidden = S.role === 'husband';
-  $('shopNew').hidden = S.role === 'husband';
-  $('addBtn').hidden = view !== 'foods' || S.role === 'husband';
+  fb.hidden = S.role === 'son';
+  $('praise').hidden = eater();
+  $('shopNew').hidden = eater();
+  $('addBtn').hidden = view !== 'foods' || eater();
+  if (window.Together && Together.headChip) Together.headChip();
 }
 function showView(v) {
   if (!VIEWS[v]) v = 'home';
+  if (v === 'foods' && S.role === 'son') v = 'home';
   view = v;
   document.querySelectorAll('[data-view]').forEach(s => { s.hidden = s.dataset.view !== v; });
   document.querySelectorAll('nav.bar button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
@@ -880,8 +890,10 @@ $('shopNew').onclick = () => openShop();
 $('houseBtn').onclick = () => showView(view === 'house' ? 'home' : 'house');
 $('praise').textContent = PRAISE[(new Date().getDate()) % PRAISE.length];
 function linkedNow() { return !!(S.link && S.link.house_id); }
+/* who eats (and shops) vs who cooks: سي السيد and the sons eat; ست الكل and the daughters cook */
+function eater() { return S.role === 'husband' || S.role === 'son'; }
 window.App = {get S() { return S; }, save, render, showView, view: () => view, TYPES, TYPE_KEYS, findFood, visual, imgOf, emojiOf, modeOf, vesselOf, ingOf, ingrOf, appOf,
-  keyOf, today, addDays, longDay, praise, PLATE, el, openReveal, cook, openShop, VESSEL_N, MODE_NAMES, CATALOG, BY_NAME, startCook};
+  keyOf, today, addDays, longDay, praise, PLATE, el, openReveal, cook, openShop, VESSEL_N, MODE_NAMES, CATALOG, BY_NAME, startCook, eater, KEY: K};
 showView(location.hash.slice(1) || 'home');
 render();
 setInterval(() => { if ($('revealSheet').hidden && !document.querySelector('dialog[open]')) render(); }, 60000);

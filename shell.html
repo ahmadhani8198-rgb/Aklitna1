@@ -327,13 +327,35 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 .diag{display:flex;flex-direction:column;gap:4px}
 .dl{margin:0;font-size:13px;font-weight:700;line-height:1.5;padding:6px 10px;border-radius:12px;overflow-wrap:anywhere}
 .dl.ok{background:#F1F7E8}.dl.bad{background:#FBEAEA;color:#8A2A27}.dl.warn{background:#FFF5DF}
+
+/* family */
+.chip-sync.hs{background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-weight:800;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);font:inherit;color:var(--ink);text-align:start;margin:6px 0}
+.hsrow.on{border-color:var(--ok,#7FA25B);background:#F4F8EC}
+.hsrow .hse{font-size:28px}.hsrow>div{flex:1;min-width:0}.hsrow b{display:block;font-size:15px;font-weight:900}.hsrow small{color:var(--soft);font-weight:700;font-size:12.5px}
+.hsrow i{font-style:normal;font-weight:900;color:var(--soft)}
+.addhouse,.linkrow{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.addhouse input,.linkrow input,#houseBody input#myName,#houseBody input#hName{width:100%}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.mchip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800}
+.mchip.me{border-color:var(--gold)}
+.invcard{display:flex;gap:12px;align-items:center;background:#EEF5FB;border:1.5px solid #C8DCEB;border-radius:22px;padding:12px 14px;margin-bottom:10px}
+.invcard.out{background:var(--card);border-color:var(--line)}
+.invcard .ie{font-size:40px}.invcard .mtxt{flex:1;min-width:0}.invcard p{margin:2px 0;font-weight:800}
+.hbtn.invite{background:#EEF5FB;border-color:#C8DCEB}
+.hact.one{grid-template-columns:1fr}
+
+#houseBody input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+#houseBody input#addCode,#houseBody input#linkCode{font:800 20px ui-monospace,monospace;letter-spacing:.2em;text-align:center;direction:ltr}
+
+.invcard{--c:#5B7A35}
 </style>
 </head>
 <body>
 <main>
   <header class="top" id="top">
     <div><h1 id="vTitle">أكلتنا</h1><p id="sub"></p></div>
-    <div class="hbtns"><span class="chip-sync" id="syncChip" hidden></span><button class="plus" id="addBtn" type="button" aria-label="إضافة أكلة" hidden>+</button><button class="gear" id="houseBtn" type="button" aria-label="البيت والربط">⚙️</button></div>
+    <div class="hbtns"><button class="chip-sync hs" id="hsChip" type="button" hidden></button><span class="chip-sync" id="syncChip" hidden></span><button class="plus" id="addBtn" type="button" aria-label="إضافة أكلة" hidden>+</button><button class="gear" id="houseBtn" type="button" aria-label="البيت والربط">⚙️</button></div>
   </header>
 
   <div data-view="home" style="display:flex;flex-direction:column;gap:14px">
@@ -451,9 +473,11 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 
 <div id="roleSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="roleT">
   <div class="wrap" style="min-height:100%;justify-content:center">
-    <div style="text-align:center"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:24px"><h2 id="roleT" style="margin:10px 0 4px;font-family:var(--dish);font-size:36px">أهلا بأكلتنا</h2><p class="mnote" style="margin:0">مين بيستعمل هالجوال؟</p></div>
+    <div style="text-align:center"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:24px"><h2 id="roleT" style="margin:10px 0 4px;font-family:var(--dish);font-size:36px">أهلا بأكلتنا</h2><p class="mnote" style="margin:0">مين إنت بهالبيت؟</p></div>
     <button class="rolecard" id="roleWife" type="button"><span>👩‍🍳</span><div><b>ست الكل</b><small>بتختار وبتطبخ وبتبعت الأكل والطلبات</small></div></button>
     <button class="rolecard" id="roleHusband" type="button"><span>🧔</span><div><b>سي السيد</b><small>بيوصله الأكل، بيكشفه، بيعبّر، وبيجيب المشتريات</small></div></button>
+    <button class="rolecard" id="roleSon" type="button"><span>👦</span><div><b>ابن</b><small>بيشوف الأكل وبيقيّمه، بيتمنى أكلة، وبتوصله الطلبات</small></div></button>
+    <button class="rolecard" id="roleDaughter" type="button"><span>👧</span><div><b>بنت</b><small>بتشوف الأكل وبتقيّمه، بتتمنى أكلة، وبتطبخ زي ماما</small></div></button>
   </div>
 </div>
 
@@ -506,6 +530,30 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
     <input type="search" id="wsNote" maxlength="100" placeholder="كلمة معها (اختياري): مثل زي ما بتعمليها ماما" enterkeyhint="done">
     <div class="err" id="wsErr"></div>
     <button class="go big" id="wsSend" type="button" style="width:100%;--c:var(--sweet);position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px))"></button>
+  </div>
+</div>
+
+<div id="hsSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="hsTtl">
+  <div class="wrap">
+    <div class="shtop"><button class="round" id="hsClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="hsTtl">🏠 بيوتي</b><small>اختار البيت اللي بدك تشوفه</small></div></div>
+    <div id="hsList"></div>
+    <button class="lnk" id="hsAdd" type="button">➕ انضم لبيت تاني</button>
+  </div>
+</div>
+
+<div id="invSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="ivTtl">
+  <div class="wrap">
+    <div class="shtop"><button class="round" id="ivClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="ivTtl">🍽️ عزومة</b><small>الأهل بيوصلهم إشعار وبيردّوا عليكِ</small></div></div>
+    <div class="hcard"><h4>مين بدك تعزمي؟</h4><div class="ichips" id="ivTo"></div>
+      <h4>إمتى؟</h4><div class="ichips" id="ivDays"></div>
+      <h4>على شو؟</h4><div class="ichips" id="ivTypes"></div></div>
+    <div class="hcard"><h4>شو طابخة؟ (اختياري)</h4>
+      <input type="search" id="ivFood" maxlength="60" placeholder="مثلاً: مقلوبة" enterkeyhint="done">
+      <div class="ichips" id="ivIdeas"></div>
+      <h4>كلمة معها (اختياري)</h4>
+      <input type="search" id="ivNote" maxlength="100" placeholder="تعالوا بكير 😍" enterkeyhint="done">
+      <div class="err" id="ivErr"></div>
+      <button class="go big" id="ivSend" type="button" style="width:100%">🍽️ ابعتي العزومة</button></div>
   </div>
 </div>
 

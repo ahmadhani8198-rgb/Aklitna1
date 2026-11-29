@@ -39,13 +39,14 @@ function relogin() {
   if (relogging) return relogging;
   relogging = (async () => {
     await set('sess', null);
-    const s = await signIn(), me = await get('me');
-    if (me && me.code) {
+    const s = await signIn(), me = await get('me'), list = (await get('houses')) || (me ? [me] : []);
+    for (const h of list) {
+      if (!h.code) continue;
       const r = await fetch(CFG().url + '/rest/v1/rpc/join_house', {method: 'POST', headers: {apikey: CFG().key, Authorization: 'Bearer ' + s.at, 'Content-Type': 'application/json'},
-        body: JSON.stringify({p_code: me.code, p_role: me.role, p_name: me.name || null})});
+        body: JSON.stringify({p_code: h.code, p_role: h.role, p_name: h.name || null})});
       if (!r.ok) { const e = new Error('rejoin failed'); e.status = r.status; throw e; }
-      await set('push', false); await set('rejoined', Date.now());
     }
+    if (list.length) { await set('push', false); await set('rejoined', Date.now()); }
     return s;
   })().finally(() => { relogging = null; });
   return relogging;
@@ -72,6 +73,8 @@ let flushing = null;
 function emit(n) { try { if (G.dispatchEvent && typeof CustomEvent !== 'undefined' && G.document) G.dispatchEvent(new CustomEvent('cloud', {detail: {pending: n}})); } catch (e) {} }
 async function pending() { return ((await get('outbox')) || []).length; }
 async function queue(op) {
+  if (op.notify && !op.notify.house_id && op.body && op.body.house_id) op.notify = Object.assign({house_id: op.body.house_id}, op.notify);
+  if (op.notify && !op.notify.house_id && op.body && op.body.p_house) op.notify = Object.assign({house_id: op.body.p_house}, op.notify);
   const list = (await get('outbox')) || [];
   if (op.key) { const i = list.findIndex(o => o.key === op.key); if (i >= 0) list.splice(i, 1); }   /* newer write of the same row wins */
   list.push(Object.assign({id: Date.now() + '-' + Math.random().toString(36).slice(2, 7)}, op));
@@ -84,7 +87,7 @@ function flush() {
   if (flushing) return flushing;
   flushing = (async () => {
     for (;;) {
-      const me = await get('me'); if (!me) break;
+      const me = await get('me'), hs = await get('houses'); if (!me && !(hs && hs.length)) break;
       const list = (await get('outbox')) || []; if (!list.length) break;
       const op = list[0];
       try {
@@ -109,30 +112,56 @@ function flush() {
   return flushing;
 }
 
-/* ---------- house ---------- */
-async function createHouse(role, name) {
-  await signIn();
-  const j = await rpc('create_house', {p_role: role, p_name: name || null});
-  const me = {house_id: j.house_id, code: j.code, role, name: name || ''}; await set('me', me); return me;
+/* ---------- houses: one phone can be in several (my house as سي السيد, my parents' house as ابن) ---------- */
+async function houses() {
+  let list = await get('houses');
+  if (!list) { const me = await get('me'); list = me ? [me] : []; await set('houses', list); }
+  return list;
 }
-async function joinHouse(code, role, name) {
+async function remember(me, activate) {
+  const list = (await houses()).filter(h => h.house_id !== me.house_id); list.push(me); await set('houses', list);
+  if (activate || !(await get('me'))) await set('me', me);
+  return me;
+}
+async function setActive(id) { const h = (await houses()).find(x => x.house_id === id); if (h) await set('me', h); return h; }
+async function createHouse(role, name, houseName, activate) {
+  await signIn();
+  const j = await rpc('create_house', {p_role: role, p_name: name || null, p_house_name: houseName || null});
+  return remember({house_id: j.house_id, code: j.code, role, name: name || '', hname: j.name || houseName || ''}, activate);
+}
+async function joinHouse(code, role, name, activate) {
   await signIn();
   const j = await rpc('join_house', {p_code: String(code).trim(), p_role: role, p_name: name || null});
-  const me = {house_id: j.house_id, code: j.code, role, name: name || ''}; await set('me', me); return me;
+  return remember({house_id: j.house_id, code: j.code, role, name: name || '', hname: j.name || ''}, activate);
 }
-async function leaveHouse() { try { liveStop(); } catch (e) {} try { await rpc('leave_house'); } catch (e) {} await set('me', null); await set('outbox', []); emit(0); }
-const info = () => rpc('house_info');
+async function leaveHouse(id) {
+  const me = await get('me'); id = id || (me && me.house_id);
+  try { if (me && me.house_id === id) liveStop(); } catch (e) {}
+  try { await rpc('leave_house', {p_house: id}); } catch (e) {}
+  const list = (await houses()).filter(h => h.house_id !== id); await set('houses', list);
+  if (!me || me.house_id === id) await set('me', list[0] || null);
+  if (!list.length) { await set('outbox', []); emit(0); }
+  return list;
+}
+const info = id => rpc('house_info', id ? {p_house: id} : {});
+const setName = (id, name) => rpc('set_house_name', {p_house: id, p_name: name});
+const link = (id, code) => rpc('link_houses', {p_house: id, p_code: String(code).trim()});
+const unlink = (id, other) => rpc('unlink_houses', {p_house: id, p_other: other});
 
 async function pull(fromDay) {
   const me = await get('me'); if (!me) return null;
   await flush();
-  const [meals, shop, messages, ratings] = await Promise.all([
-    req('GET', '/rest/v1/meals?select=*&day=gte.' + fromDay + '&order=day.asc'),
-    req('GET', '/rest/v1/shop?select=*'),
-    req('GET', '/rest/v1/messages?select=*&order=created_at.desc&limit=40'),
-    req('GET', '/rest/v1/ratings?select=*')
+  const list = await houses(), h = me.house_id;
+  const shopIds = [...new Set([h].concat(list.filter(x => x.role === 'husband' || x.role === 'son').map(x => x.house_id)))];
+  const [meals, shop, messages, ratings, invites] = await Promise.all([
+    req('GET', '/rest/v1/meals?select=*&house_id=eq.' + h + '&day=gte.' + fromDay + '&order=day.asc'),
+    req('GET', '/rest/v1/shop?select=*&house_id=in.(' + shopIds.join(',') + ')'),
+    req('GET', '/rest/v1/messages?select=*&house_id=eq.' + h + '&order=created_at.desc&limit=40'),
+    req('GET', '/rest/v1/ratings?select=*&house_id=eq.' + h),
+    req('GET', '/rest/v1/invites?select=*&day=gte.' + fromDay + '&order=day.asc').catch(() => [])
   ]);
-  return {meals: meals || [], shop: (shop || [])[0] || null, messages: messages || [], ratings: ratings || []};
+  const shops = shop || [];
+  return {meals: meals || [], shop: shops.find(x => x.house_id === h) || null, shops, messages: messages || [], ratings: ratings || [], invites: invites || []};
 }
 
 /* ---------- push ---------- */
@@ -145,9 +174,10 @@ async function enablePush(silent) {
   const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('no service worker')), 6000))]);
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(CFG().vapid)});
-  const me = await get('me'), s = await token();
-  await queue({key: 'push', method: 'POST', path: '/rest/v1/push_subs?on_conflict=endpoint', prefer: 'resolution=merge-duplicates,return=minimal',
-    body: {endpoint: sub.endpoint, house_id: me.house_id, user_id: s.uid, role: me.role, sub: sub.toJSON()}});
+  const s = await token();
+  for (const h of await houses())
+    await queue({key: 'push:' + h.house_id, method: 'POST', path: '/rest/v1/push_subs?on_conflict=endpoint,house_id', prefer: 'resolution=merge-duplicates,return=minimal',
+      body: {endpoint: sub.endpoint, house_id: h.house_id, user_id: s.uid, role: h.role, sub: sub.toJSON()}});
   await set('push', true); await set('pushEndpoint', sub.endpoint);
   return true;
 }
@@ -165,9 +195,12 @@ function live(onChange) {
     const url = CFG().url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(CFG().key) + '&vsn=1.0.0';
     try { ws = new WebSocket(url); } catch (e) { liveState = 'error'; return retry(); }
     liveState = 'connecting';
-    const topic = 'realtime:aklatna-' + me.house_id;
+    const topic = 'realtime:aklatna-' + me.house_id, list = await houses();
+    const shopIds = [...new Set([me.house_id].concat(list.filter(x => x.role === 'husband' || x.role === 'son').map(x => x.house_id)))];
     ws.onopen = () => {
-      const tables = ['meals', 'shop', 'messages', 'ratings'].map(table => ({event: '*', schema: 'public', table, filter: 'house_id=eq.' + me.house_id}));
+      const tables = ['meals', 'messages', 'ratings'].map(table => ({event: '*', schema: 'public', table, filter: 'house_id=eq.' + me.house_id}));
+      tables.push({event: '*', schema: 'public', table: 'shop', filter: shopIds.length > 1 ? 'house_id=in.(' + shopIds.join(',') + ')' : 'house_id=eq.' + me.house_id});
+      tables.push({event: '*', schema: 'public', table: 'invites'});
       ws.send(JSON.stringify({topic, event: 'phx_join', ref: '1', payload: {config: {broadcast: {self: false}, presence: {key: ''}, postgres_changes: tables}, access_token: s.at}}));
       clearInterval(hb); hb = setInterval(() => { try { ws.send(JSON.stringify({topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb'})); } catch (e) {} }, 25000);
     };
@@ -182,14 +215,15 @@ function live(onChange) {
   })();
   function retry() { clearTimeout(wsTimer); wsTimer = setTimeout(() => live(), Math.min(60000, 3000 * Math.pow(2, wsTries++))); }
 }
-function liveStop() { clearTimeout(wsTimer); try { ws && ws.close(); } catch (e) {} ws = null; liveState = 'off'; }
+function liveStop() { clearTimeout(wsTimer); try { if (ws) { ws.onclose = null; ws.close(); } } catch (e) {} ws = null; liveState = 'off'; }
 
 /* ---------- self check for the house screen ---------- */
 async function check() {
   const out = {};
   out.cfg = ready();
   try { const s = await token(); out.session = !!s.at; } catch (e) { out.session = false; out.sessionErr = (e.status || '') + ' ' + e.message; }
-  try { out.info = await info(); } catch (e) { out.infoErr = (e.status || '') + ' ' + e.message; }
+  const me0 = await get('me');
+  try { out.info = await info(me0 && me0.house_id); } catch (e) { out.infoErr = (e.status || '') + ' ' + e.message; }
   out.pending = await pending(); out.lastErr = await get('lastErr'); out.lastOk = await get('lastOk'); out.lastNotify = await get('lastNotify');
   out.perm = ('Notification' in G) ? Notification.permission : 'unsupported';
   try {
@@ -200,10 +234,10 @@ async function check() {
   out.live = liveState; out.liveErr = G.AKLATNA_LIVE_ERR || '';
   return out;
 }
-async function testPush() {
-  try { const r = await fn('notify', {title: '🔔 تجربة من أكلتنا', body: 'إذا وصلك هاد، الإشعارات شغّالة 👌', url: '#house', tag: 'test'}); await set('lastNotify', {at: Date.now(), ok: true, res: r}); return {ok: true, sent: (r && r.sent) || 0, targets: r && r.targets, failed: (r && r.failed) || []}; }
+async function testPush(house_id) {
+  try { const r = await fn('notify', {house_id, title: '🔔 تجربة من أكلتنا', body: 'إذا وصلك هاد، الإشعارات شغّالة 👌', url: '#house', tag: 'test'}); await set('lastNotify', {at: Date.now(), ok: true, res: r}); return {ok: true, sent: (r && r.sent) || 0, targets: r && r.targets, failed: (r && r.failed) || []}; }
   catch (e) { await set('lastNotify', {at: Date.now(), ok: false, status: e.status || 0, msg: e.message}); return {ok: false, status: e.status || 0, msg: e.message}; }
 }
 
-G.Cloud = {ready, get, set, queue, flush, pending, createHouse, joinHouse, leaveHouse, info, pull, enablePush, me: () => get('me'), live, liveStop, liveState: () => liveState, check, testPush};
+G.Cloud = {ready, get, set, queue, flush, pending, createHouse, joinHouse, leaveHouse, info, pull, enablePush, me: () => get('me'), live, liveStop, liveState: () => liveState, check, testPush, houses, setActive, setName, link, unlink, rpc};
 })(self);
