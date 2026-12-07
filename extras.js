@@ -15,6 +15,20 @@ const hid = async () => { const h = await X.house(); return h && h.house_id; };
 /* ---------- styles ---------- */
 const st = document.createElement('style');
 st.textContent = `
+.qty{display:inline-block;margin-inline-start:7px;background:#FDEBD5;color:#9A4E0C;border-radius:10px;padding:1px 8px;font-size:12.5px;font-weight:800;vertical-align:middle;border:0;font-family:inherit}
+button.qty.add{background:#F4EFE8;color:var(--soft)}
+#qtySheet{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;justify-content:flex-end;direction:rtl}
+#qtySheet[hidden]{display:none!important}
+#qtySheet .qback{flex:1;background:rgba(60,30,10,.35)}
+#qtySheet .qcard{background:#FFF8F0;border-radius:26px 26px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px rgba(120,60,20,.2)}
+#qtySheet h3{margin:0 0 12px;font-size:19px;font-weight:900}
+#qtySheet .qrow{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:14px}
+#qtySheet .qrow button{width:52px;height:52px;border-radius:50%;border:0;background:#FDEBD5;color:#9A4E0C;font-size:28px;font-weight:900}
+#qtySheet .qrow b{min-width:120px;text-align:center;font-size:22px;font-weight:900}
+#qtySheet .qbtns{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+#qtySheet .pbtn{border:0;border-radius:16px;background:var(--g,#4C8A2B);color:#fff;font-weight:800;padding:10px 26px;font-size:16px}
+.vflash{animation:vflash 1.6s ease-out 2}
+@keyframes vflash{0%{background:#FFE7A8;box-shadow:0 0 0 4px #FFE7A8}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
 .xsheet .xchips{display:flex;flex-wrap:wrap;gap:8px}
 .xchip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;color:var(--ink)}
 .xchip[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -355,5 +369,67 @@ function mountButtons() {
   sw.prepend(b);
 }
 mountButtons();
-window.Extras = {openClosed, openWheel, openPantry, homeCards, onPull, closeKitchen, setStatus, itemEmo, items: () => allCats().flatMap(c => c.items.map(n => ({n, c: c.c})))};
+
+/* ---------- quantities: every item has its own natural unit (kilo, bundle, box…) or just money ---------- */
+const UNITS = ['كيلو', 'غرام', 'حبة', 'ربطة', 'علبة', 'كيس', 'كرتونة', 'قنينة', 'لتر', 'باكيت', 'شيكل'];
+const UDUAL = {'كيلو': 'كيلوين', 'حبة': 'حبتين', 'ربطة': 'ربطتين', 'علبة': 'علبتين', 'كيس': 'كيسين', 'كرتونة': 'كرتونتين', 'قنينة': 'قنينتين', 'لتر': 'لترين', 'باكيت': 'باكيتين', 'شيكل': 'شيكل', 'غرام': 'غرام'};
+const UPL = {'حبة': 'حبات', 'ربطة': 'ربطات', 'علبة': 'علب', 'كيس': 'أكياس', 'كرتونة': 'كراتين', 'قنينة': 'قناني', 'باكيت': 'باكيتات'};
+function defUnit(n) {
+  n = String(n || '');
+  if (/خبز|كعك|خبزة/.test(n)) return 'ربطة';
+  if (/بيض/.test(n)) return 'كرتونة';
+  if (/بقدونس|نعنع اخضر|نعنع$|كزبرة خضراء|كزبره خضرا|سلق|بصل اخضر|بصل أخضر|جرجير|شبت/.test(n)) return 'ربطة';
+  if (/^خس|ملفوف|زهرة|بطيخ|شمام|اناناس|أناناس/.test(n)) return 'حبة';
+  if (/مي معدنية|عصير|زيت|خل|ماء ورد|ماء زهر|دبس|كلور|سائل/.test(n)) return 'قنينة';
+  if (/فانيلا|بيكنج|خميرة|نشا|جيلاتين/.test(n)) return 'باكيت';
+  const c = (CATS.find(x => x.items.includes(n)) || {}).c || '';
+  if (/بهارات/.test(c)) return 'كيس';
+  if (/حبوب|خضار|لحوم|مكسرات/.test(c)) return 'كيلو';
+  if (/زيوت/.test(c)) return 'علبة';
+  if (/معلبات|ألبان|مشروبات/.test(c)) return 'علبة';
+  if (/منظفات/.test(c)) return 'حبة';
+  return 'حبة';
+}
+const fmtN = q => String(Math.round(q * 100) / 100).replace('.', '٫');
+function qtyLabel(it) {
+  if (!it) return '';
+  const q = Number(it.q), u = it.u || '';
+  if (!u && !(q > 0)) return '';
+  if (!(q > 0)) return u;
+  if (u === 'شيكل') return 'بـ' + fmtN(q) + ' شيكل';
+  if (u === 'كيلو' && q === 0.5) return 'نص كيلو';
+  if (u === 'كيلو' && q === 0.25) return 'ربع كيلو';
+  if (u === 'كيلو' && q === 1.5) return 'كيلو ونص';
+  if (u === 'غرام') return fmtN(q) + ' غرام';
+  if (!u) return '×' + fmtN(q);
+  if (q === 1) return u;
+  if (q === 2) return UDUAL[u] || ('2 ' + u);
+  if (q >= 3 && q <= 10 && Number.isInteger(q)) return q + ' ' + (UPL[u] || u);
+  return fmtN(q) + ' ' + u;
+}
+const stepOf = u => u === 'كيلو' ? 0.5 : u === 'شيكل' ? 5 : u === 'غرام' ? 250 : u === 'لتر' ? 0.5 : 1;
+/* small sheet to set how much: − / + and the unit */
+function openQty(it, done) {
+  let sh = $('qtySheet');
+  if (!sh) {
+    sh = el('div', 'qsheet'); sh.id = 'qtySheet'; sh.hidden = true; sh.setAttribute('role', 'dialog');
+    sh.innerHTML = '<div class="qback"></div><div class="qcard"><h3 id="qtyName"></h3><div class="qrow"><button type="button" id="qMinus" aria-label="أقل">−</button><b id="qVal"></b><button type="button" id="qPlus" aria-label="أكثر">+</button></div><div class="xchips" id="qUnits"></div><div class="qbtns"><button type="button" class="lnk" id="qNone">بدون كمية</button><button type="button" class="pbtn" id="qOk">تمام</button></div></div>';
+    document.body.append(sh);
+    sh.querySelector('.qback').onclick = () => { sh.hidden = true; document.body.style.overflow = ''; };
+  }
+  let q = Number(it.q) > 0 ? Number(it.q) : 1, u = it.u || defUnit(it.t);
+  const draw = () => {
+    $('qtyName').textContent = (itemEmo(it.t) || '') + ' ' + it.t;
+    $('qVal').textContent = qtyLabel({q, u});
+    const box = $('qUnits'); box.replaceChildren();
+    UNITS.forEach(x => { const b = el('button', 'xchip', x); b.type = 'button'; b.setAttribute('aria-pressed', x === u ? 'true' : 'false'); b.onclick = () => { if (x !== u) { u = x; q = x === 'شيكل' ? 5 : x === 'غرام' ? 500 : 1; } draw(); }; box.append(b); });
+  };
+  $('qMinus').onclick = () => { const s = stepOf(u); q = Math.max(s, Math.round((q - s) * 100) / 100); draw(); };
+  $('qPlus').onclick = () => { q = Math.round((q + stepOf(u)) * 100) / 100; draw(); };
+  const fin = v => { sh.hidden = true; document.body.style.overflow = ''; if (v) { it.q = q; it.u = u; } else { delete it.q; delete it.u; } done && done(); };
+  $('qOk').onclick = () => fin(true); $('qNone').onclick = () => fin(false);
+  draw(); sh.hidden = false; document.body.style.overflow = 'hidden';
+}
+
+window.Extras = {UNITS, defUnit, qtyLabel, openQty, openClosed, openWheel, openPantry, homeCards, onPull, closeKitchen, setStatus, itemEmo, items: () => allCats().flatMap(c => c.items.map(n => ({n, c: c.c})))};
 })();

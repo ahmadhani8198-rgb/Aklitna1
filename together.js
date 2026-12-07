@@ -73,7 +73,7 @@ async function pushShop(notify, hid, sh) {
 }
 function shopSent() {
   if (!linked() || isHusband()) return;
-  const left = ((S().shop && S().shop.items) || []).filter(i => !i.done).map(i => i.t);
+  const left = ((S().shop && S().shop.items) || []).filter(i => !i.done).map(i => { const q = window.Extras && Extras.qtyLabel ? Extras.qtyLabel(i) : ''; return q ? q + ' ' + i.t : i.t; });
   pushShop({roles: MEN, title: '🛒 طلبية من ' + myName(), body: left.length + ' أغراض بستنوك: ' + left.slice(0, 3).join('، ') + (left.length > 3 ? '…' : ''), url: '#shop', tag: 'shop', persist: true, badge: left.length});
   toast(navigator.onLine ? 'الطلبية وصلت لرجال البيت 🛒' : 'رح توصل أول ما يرجع النت 🛒');
 }
@@ -310,6 +310,11 @@ async function runCheck(res) {
   if (!NV) L.push(line(c.perm === 'granted', c.perm === 'granted' ? 'إذن الإشعارات مسموح' : c.perm === 'denied' ? 'الإشعارات ممنوعة من المتصفح: Chrome ← ⋮ ← معلومات الموقع ← الإشعارات ← سماح' : c.perm === 'unsupported' ? 'هالمتصفح ما بيدعم الإشعارات، افتحه من Chrome المثبّت' : 'لسا ما سمحت بالإشعارات'));
   if (!NV) L.push(line(c.sw, c.sw ? 'الـ Service Worker شغّال' : 'الـ Service Worker مش شغّال: سكّر التطبيق وافتحه مرة ثانية'));
   if (!NV) L.push(line(c.sub && c.subSaved, !c.sub ? 'هالجوال مش مشترك بالإشعارات: اضغط 🔔 فعّل الإشعارات' : c.subSaved ? 'اشتراك الإشعارات محفوظ عالسيرفر' : 'الاشتراك موجود بس مش محفوظ عالسيرفر' + (c.subErr ? ': ' + c.subErr : '')));
+  if (c.session) {
+    let ai = null; try { ai = await Promise.race([Cloud.req('POST', '/functions/v1/notify', {ai: true, ping: true}), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 15000))]); } catch (e) { ai = {ok: false, err: e.status === 404 ? 'old_fn' : 'net', detail: e.message}; }
+    const why = {no_key: 'المفتاح GEMINI_API_KEY مش محطوط بـ Supabase ← Edge Functions ← Secrets', bad_key: 'المفتاح GEMINI_API_KEY غلط، انسخه من جديد', busy: 'جوجل مشغول هلأ، جرّب بعد دقيقة', limit: 'وصلنا الحد اليومي', old_fn: 'الدالة smart-service لسا قديمة، حط notify.ts الجديد', ai_failed: 'جوجل ما ردّ: ' + ((ai && ai.detail) || ''), bad_json: 'جوجل ردّ بشكل غريب', net: 'ما وصلنا للدالة'};
+    L.push(line(ai && ai.ok, ai && ai.ok ? 'المساعد الذكي جاهز 🧠' : 'المساعد الذكي مش شغّال: ' + (why[ai && ai.err] || (ai && (ai.err || ai.error)) || 'الدالة قديمة، حط notify.ts الجديد') + ' (بيشتغل المساعد البسيط بداله)', true));
+  }
   const n = c.lastNotify;
   if (n) L.push(line(n.ok && n.res && n.res.sent > 0, n.ok ? 'آخر إشعار (' + ago(n.at) + '): انبعت لـ ' + ((n.res && n.res.sent) || 0) + ' جوال' + (!(n.res && n.res.sent) ? ' ← الجوال التاني مش مسجّل للإشعارات' : '') : 'آخر إشعار فشل (' + ago(n.at) + '): ' + notifyHelp(n), n.ok));
   L.push(line(c.live === 'on', c.live === 'on' ? 'التحديث الفوري شغّال ⚡' : 'التحديث الفوري مش شغّال' + (c.liveErr ? ' (' + c.liveErr + ')' : '') + ' ← شغّل ملف aklatna-realtime.sql مرة وحدة. لحد هداك بيتحدث كل ١٥ ثانية.', true));
@@ -334,7 +339,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v31';
+const APP_VER = 'v32';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
@@ -512,6 +517,8 @@ function receipt(box) {
     const row = el('li'), lb = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!it.done; cb.id = 'rc0-' + i;
     cb.onchange = () => { it.done = cb.checked; if (cb.checked) delete it.st; A.save(); tone(cb.checked ? 1046 : 520, 'triangle', .08, .1); vib(10); if (it.pan && cb.checked) restock(it.t, hid); shopChanged(hid); A.render(); };
     const nm = el('span', it.done ? 'got' : '', it.t);
+    const ql = window.Extras && Extras.qtyLabel ? Extras.qtyLabel(it) : '';
+    if (ql) { const qb = el('button', 'qty', ql); qb.type = 'button'; qb.setAttribute('aria-label', 'الكمية: ' + ql); qb.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); Extras.openQty(it, () => { A.save(); shopChanged(hid); A.render(); }); }; nm.append(qb); }
     if (it.n && !it.done && Date.now() - (it.at || 0) < 6 * 3600e3) nm.append(el('b', 'xnew', 'جديد'));
     if (it.st && !it.done) nm.append(el('small', null, it.st === 'nf' ? ' · ما انلقى' : ' · بكرا'));
     lb.append(cb, nm); row.append(lb);

@@ -848,7 +848,10 @@ function renderShop() {
   items.forEach((it, i) => {
     const li = el('li'), lb = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = it.done; cb.id = 'sh' + i;
     cb.onchange = () => { it.done = cb.checked; save(); renderShop(); if (window.Together) Together.shopChanged(); };
-    lb.append(cb, el('span', it.done ? 'got' : '', it.t)); li.append(lb);
+    const nmS = el('span', it.done ? 'got' : '', it.t);
+    if (window.Extras && Extras.qtyLabel && !it.done) { const ql = Extras.qtyLabel(it), qb = el('button', 'qty' + (ql ? '' : ' add'), ql || '+ كمية'); qb.type = 'button'; qb.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); Extras.openQty(it, () => { save(); renderShop(); if (window.Together) Together.shopChanged(); }); }; nmS.append(qb); }
+    else if (window.Extras && Extras.qtyLabel && Extras.qtyLabel(it)) nmS.append(el('small', 'qty', Extras.qtyLabel(it)));
+    lb.append(cb, nmS); li.append(lb);
     li.append(el('em', 'stag ' + (it.done ? 'ok' : it.st || 'wait'), it.done ? '✓ انجاب' : it.st === 'nf' ? '✕ ما لقاه' : it.st === 'tm' ? '⏰ بكرا' : 'لسا'));
     ul.append(li);
   });
@@ -857,7 +860,7 @@ function renderShop() {
 $('shopClear').onclick = () => { if (!S.shop) return; S.shop.items = S.shop.items.filter(i => !i.done); if (!S.shop.items.length) S.shop = {items: [], note: ''}; save(); render(); if (window.Together) Together.shopChanged(); };
 $('shopResend').onclick = async () => {
   if (!S.shop) return;
-  const text = shopText(S.shop.items.filter(i => !i.done).map(i => i.t), S.shop.note);
+  const text = shopText(S.shop.items.filter(i => !i.done).map(i => { const q = window.Extras && Extras.qtyLabel ? Extras.qtyLabel(i) : ''; return q ? i.t + ' — ' + q : i.t; }), S.shop.note);
   if (navigator.share) { try { await navigator.share({text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   openShop(); shareText(text);
 };

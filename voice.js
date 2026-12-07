@@ -1,4 +1,4 @@
-/* أكلتنا v28 — مساعد صوتي: بتحكي، بيفهم، بينفّذ، وبينقلك عالشاشة الصح */
+/* أكلتنا v32 — مساعد صوتي ذكي: بتحكي بأي شكل، Gemini بيفهم، التطبيق بينفّذ فوراً، صوت «تِنّ» وبينقلك عالشاشة اللي تغيّرت */
 (function () {
 'use strict';
 const A = window.App, el = A.el, S = () => A.S;
@@ -42,7 +42,7 @@ function findNames(text, names) {
   }
   return {found: out, rest: t};
 }
-const STOP = new Set('خالص خالصه خلصان خلصانه مافيش مافش موجود مش ضايل فاضي فضي اعمل اعملي لي الي فش عنا طلبيه اطلب اطلبي اطلبلي زيدي ضيفي حطي اكتبي سجل سجلي جيبي بدك بدها و في ما من على عال على ع ال هو هي انا احنا اليوم كمان شوي بدي بدنا خلص خلصت خلصو خلصوا قرب يخلص بدو ما في ضل الطلبيه للطلبيه عالطلبيه زيد ضيف حط اكتب جيب جيبلنا جيبلي المخزن للمخزن عندنا عنا كله الكل كل اشي شي يا اللي هاد هدا هاي هذا هذه منه منها و كمان لازم'.split(' '));
+const STOP = new Set('ناقص ناقصنا نقص ليهم الهم لهم عليهم طلب الطلب عالطلب للطلب ضيفلي ضيفيلي زيدلي حطلي خالص خالصه خلصان خلصانه مافيش مافش موجود مش ضايل فاضي فضي اعمل اعملي لي الي فش عنا طلبيه اطلب اطلبي اطلبلي زيدي ضيفي حطي اكتبي سجل سجلي جيبي بدك بدها و في ما من على عال على ع ال هو هي انا احنا اليوم كمان شوي بدي بدنا خلص خلصت خلصو خلصوا قرب يخلص بدو ما في ضل الطلبيه للطلبيه عالطلبيه زيد ضيف حط اكتب جيب جيبلنا جيبلي المخزن للمخزن عندنا عنا كله الكل كل اشي شي يا اللي هاد هدا هاي هذا هذه منه منها و كمان لازم'.split(' '));
 let RAWMAP = {};
 function leftovers(rest) {
   return rest.replace(/#+/g, '|').split(/\s+و\s*|\||،|\s+كمان\s+/).map(x => x.trim().split(' ').map(w => w.replace(/^و(?=..)/, '')).filter(w => w && !STOP.has(w) && !/^#/.test(w)).map(w => (RAWMAP[w] || w).replace(/^و(?=...)/, '').replace(/^ال(?=..)/, '')).join(' ')).filter(x => x.length > 1 && x.split(' ').length <= 3);
@@ -67,6 +67,9 @@ st.textContent = `
 #voiceUI .vb{max-width:86%;padding:10px 14px;border-radius:20px;font-size:15.5px;font-weight:600;line-height:1.6;animation:vin .25s ease-out}
 #voiceUI .vb.me{align-self:flex-start;background:#fff;border-bottom-right-radius:6px;box-shadow:0 3px 10px rgba(200,120,60,.1)}
 #voiceUI .vb.ai{align-self:flex-end;background:var(--g,#4C8A2B);color:#fff;border-bottom-left-radius:6px}
+#voiceUI .vb.ai.think{background:#fff;color:var(--soft);letter-spacing:3px}
+#voiceUI .vhouses{justify-content:center}
+#voiceUI .vhouses .vgo{font-size:16px;padding:10px 18px}
 #voiceUI .vb.ai.err{background:#fff;color:var(--ink);border:2px dashed #F3C99A}
 #voiceUI .vcard{align-self:stretch;background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(200,120,60,.13);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:vin .3s ease-out}
 #voiceUI .vcard .vi{display:flex;align-items:center;gap:6px;background:#FBF4EA;border-radius:14px;padding:6px 10px;font-weight:800;font-size:14px}
@@ -110,7 +113,7 @@ function build() {
   tts.textContent = ttsOn() ? '🔊' : '🔇';
   tts.onclick = () => { try { localStorage.setItem('aklatna-tts', ttsOn() ? 'off' : 'on'); } catch (e) {} tts.textContent = ttsOn() ? '🔊' : '🔇'; if (!ttsOn()) try { speechSynthesis.cancel(); } catch (e) {} };
   const x = el('button', 'vib', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'سكّر'); x.onclick = () => close();
-  top.append(h, tts, x);
+  top.append(h, x);
   const log = el('div', 'vlog'); log.setAttribute('aria-live', 'polite');
   const sug = el('div', 'vsug');
   const bot = el('div', 'vbot'), stat = el('div', 'vstat', ''), ow = el('div', 'vorbw');
@@ -151,14 +154,23 @@ function card(items, go, goLabel) {
 function say(text, opts) {
   opts = opts || {};
   bubble(text, 'ai', opts.err ? 'err' : '');
-  if (build().tts() && 'speechSynthesis' in window) {
-    try {
-      speechSynthesis.cancel();
-      const ut = new SpeechSynthesisUtterance(text.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu, '').replace(/←/g, ''));
-      ut.lang = 'ar'; const v = speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang)); if (v) ut.voice = v; ut.rate = 1.05;
-      speechSynthesis.speak(ut);
-    } catch (e) {}
-  }
+  chime(!opts.err);
+}
+/* no talking: a short sound + a small buzz tell you it understood (or not) */
+let actx = null;
+function chime(ok) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const notes = ok ? [[880, 0], [1320, .09]] : [[330, 0], [262, .16]];
+    notes.forEach(([f, at]) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + at;
+      o.type = ok ? 'sine' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(ok ? .22 : .25, t0 + .015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (ok ? .22 : .2));
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + .25);
+    });
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(ok ? 25 : [40, 60, 40]); } catch (e) {}
 }
 function status(t, live) { const u = build(); u.stat.textContent = t; u.stat.classList.toggle('live', !!live); }
 let goT = null;
@@ -213,9 +225,178 @@ const REASONS = [[/راحه|تعبان|تعبانه|مرتاح|ارتاح/, '�
 function handle(raw, alts) {
   bubble(raw, 'me');
   status('');
+  if (aiReady()) { brain(raw, alts || []); return; }
+  rules(raw, alts);
+}
+function rules(raw, alts) {
   const tries = [raw].concat(alts || []);
-  for (const r of tries) { if (run(norm(r), r)) return; }
-  say('ما فهمت عليك منيح 🙈 جرّب تحكيها بطريقة تانية، أو اختار وحدة من تحت.', {err: true});
+  for (const r of tries) { if (run(norm(r), r)) return true; }
+  say('ما فهمت عليك 🙈 عيدها بطريقة تانية', {err: true});
+  return false;
+}
+
+/* ================= the smart brain (Gemini through our Supabase function) ================= */
+const aiReady = () => !!(window.Cloud && Cloud.ready && Cloud.ready() && S().link && navigator.onLine && aiOff < Date.now());
+let aiOff = 0, HIST = [], UNDO = null;
+const P = () => (X().prof ? X().prof() : {map: {}, roles: {}, names: {}});
+const curHid = () => S().link && S().link.house_id;
+function ctx() {
+  const s = S(), pf = P(), p = s.pantry || {};
+  const today = {};
+  A.TYPE_KEYS.forEach(k => { const e = entry(k); if (!e) return; today[k] = e.how === 'closed' ? 'المطبخ مسكّر' : e.how === 'invite' ? 'معزومين' : (A.eater() ? !e.hRevealed : (e.cooked === false && e.how === 'random')) ? 'secret' : e.food + (e.sides && e.sides.length ? ' + ' + e.sides.join(' و') : ''); });
+  const foods = {}; (s.foods || []).forEach(f => { (foods[f.type] = foods[f.type] || []).push(f.name); });
+  const d = new Date();
+  return {
+    now_meal: nowType(), time: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'),
+    me: {role: s.role, name: (X().myName && X().myName()) || ''},
+    houses: Object.keys(pf.map || {}).map(id => ({id, name: X().houseLabel ? X().houseLabel(id) : id, my_role: pf.roles[id], current: id === curHid()})),
+    shop_list: ((s.shop && s.shop.items) || []).map(i => ({n: i.t, q: i.q || null, u: i.u || null, done: !!i.done})),
+    pantry_out: Object.keys(p).filter(k => p[k].s === 'out'), pantry_low: Object.keys(p).filter(k => p[k].s === 'low'),
+    catalog: pantryNames().join('،'), foods, today, can_undo: !!UNDO
+  };
+}
+async function brain(raw, alts) {
+  const u = build(); u.w.classList.add('busy'); status('ثانية… 🤔', true);
+  const think = bubble('…', 'ai', 'think');
+  let res = null;
+  try {
+    res = await Promise.race([
+      Cloud.req('POST', '/functions/v1/notify', {ai: true, text: raw, alts, ctx: ctx(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))}),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
+  } catch (e) { res = {ok: false, err: 'net'}; }
+  think.remove(); u.w.classList.remove('busy'); status('');
+  if (!res || res.err) {
+    if (['no_key', 'bad_key', 'limit'].includes(res && res.err)) aiOff = Date.now() + 10 * 60e3;   /* brain not set up: use the simple one for a while */
+    rules(raw, alts); return;
+  }
+  HIST.push({u: raw, a: JSON.stringify({msg: res.msg, actions: res.actions}), at: Date.now()}); HIST = HIST.slice(-4);
+  const acts = Array.isArray(res.actions) ? res.actions : [];
+  if (res.ok === false || (!acts.length && !res.msg)) {
+    /* the brain didn't get it: maybe the simple rules do */
+    for (const r of [raw].concat(alts)) if (run(norm(r), r)) return;
+    say(res.msg || 'ما فهمت عليك 🙈 عيدها', {err: true}); return;
+  }
+  const pf = P(), ids = Object.keys(pf.map || {});
+  const changes = acts.some(a => !['go', 'switch', 'undo'].includes(a.do));
+  let hid = res.house && pf.map[res.house] ? res.house : null;
+  if (!hid && changes && ids.length > 1 && res.ask_house) { askHouse(ids, h => doAll(acts, h, res.msg)); return; }
+  doAll(acts, hid, res.msg);
+}
+function askHouse(ids, cb) {
+  bubble('لأي بيت؟ 🏠', 'ai'); chime(true);
+  const c = el('div', 'vcard vhouses');
+  ids.forEach(id => { const b = el('button', 'vgo', '🏠 ' + X().houseLabel(id)); b.type = 'button'; b.style.marginInlineStart = '0'; if (id === curHid()) b.style.background = 'var(--ink)'; b.onclick = () => { c.remove(); cb(id); }; c.append(b); });
+  build().log.append(c); build().log.scrollTop = 1e6;
+}
+/* another house: hop over there and finish the job after the page reloads */
+function doAll(acts, hid, msg) {
+  if (hid && hid !== curHid() && acts.some(a => !['go', 'switch'].includes(a.do))) {
+    try { localStorage.setItem('aklatna-ai-pending', JSON.stringify({acts, msg, at: Date.now(), hid})); } catch (e) {}
+    say((msg || 'تمام ✅') + ' — رايحين على ' + X().houseLabel(hid));
+    later(() => T().switchTo(hid, '#home'), 700); return;
+  }
+  exec(acts, msg);
+}
+const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
+const nn = x => norm(x).trim().replace(/^ال/, '');
+const sameName = (a, b) => nn(a) === nn(b) || nn(a).split(' ').map(w => w.replace(/^ال/, '')).join(' ') === nn(b).split(' ').map(w => w.replace(/^ال/, '')).join(' ');
+const UNITS_OK = ['كيلو', 'غرام', 'حبة', 'ربطة', 'علبة', 'كيس', 'كرتونة', 'قنينة', 'لتر', 'باكيت', 'شيكل'];
+function cleanQty(x) {
+  let q = Number(x && x.q); q = q > 0 && q < 10000 ? Math.round(q * 100) / 100 : null;
+  let uu = x && x.u ? String(x.u).replace(/ة$/, 'ة').trim() : null;
+  if (uu) { uu = uu.replace(/^كيلوات?$|^كغ$|^كيلوغرام$/, 'كيلو').replace(/^شواكل$|^شيقل$/, 'شيكل').replace(/^حبات$|^حبه$/, 'حبة').replace(/^ربطه$/, 'ربطة').replace(/^علبه$|^علب$/, 'علبة').replace(/^اكياس$|^أكياس$/, 'كيس').replace(/^كرتونه$/, 'كرتونة').replace(/^قنينه$|^قزازة$|^قزازه$/, 'قنينة').replace(/^جرام$/, 'غرام'); if (!UNITS_OK.includes(uu)) uu = null; }
+  if (q && !uu) uu = null;
+  return {q, u: uu};
+}
+const fixName = n => { n = String(n || '').trim(); const hit = pantryNames().find(x => sameName(x, n)); return hit || n.replace(/^ال(?=..)/, ''); };
+function shopOf() { const s = S(); s.shop = s.shop && s.shop.items ? s.shop : {items: [], note: ''}; return s.shop; }
+function setQ(it, x) { const c = cleanQty(x); if (c.q || c.u) { if (c.q) it.q = c.q; else delete it.q; it.u = c.u || (c.q && E() && E().defUnit ? E().defUnit(it.t) : it.u); if (!it.u) delete it.u; } }
+function exec(acts, msg) {
+  const s = S(), dk = day();
+  UNDO = acts.some(a => a.do === 'undo') ? UNDO : {shop: clone(s.shop), pantry: clone(s.pantry || {}), plan: clone(s.plan[dk] || {}), dk, hid: curHid()};
+  let view = null, flash = [], shopTouched = false, cards = [], after = null;
+  const meal = a => (A.TYPES[a.meal] ? a.meal : null) || nowType();
+  for (const a of acts) {
+    const items = (Array.isArray(a.items) ? a.items : []).map(x => Object.assign({}, x, {n: fixName(x.n || x.name || x)})).filter(x => x.n);
+    switch (a.do) {
+      case 'add': case 'set': {
+        const sh = shopOf();
+        items.forEach(x => {
+          let it = sh.items.find(i => !i.done && sameName(i.t, x.n));
+          if (!it) { if (a.do === 'set') return; it = {t: x.n, done: false, at: Date.now(), n: sh.notifiedAt ? 1 : 0}; sh.items.push(it); }
+          setQ(it, x); flash.push(it.t); cards.push({e: emo(it.t), t: (E() && E().qtyLabel ? (E().qtyLabel(it) + ' ') : '') + it.t});
+        });
+        sh.updated = Date.now(); shopTouched = true; view = 'shop'; break;
+      }
+      case 'remove': { const sh = shopOf(); items.forEach(x => { const ix = sh.items.findIndex(i => !i.done && sameName(i.t, x.n)); if (ix >= 0) sh.items.splice(ix, 1); }); sh.updated = Date.now(); shopTouched = true; view = 'shop'; break; }
+      case 'out': {
+        if (!E() || !E().setStatus) break;
+        const lv = a.level === 'low' ? 'low' : 'out';
+        items.forEach(x => { const it0 = E().items().find(y => y.n === x.n); E().setStatus(x.n, lv, it0 ? it0.c : '➕ أصنافنا', !it0); const it = shopOf().items.find(i => !i.done && i.t === x.n); if (it) setQ(it, x); flash.push(x.n); cards.push({e: emo(x.n), t: x.n + (lv === 'low' ? ' (قرّب يخلص)' : ' (خلص)')}); });
+        shopTouched = true; view = view || 'shop'; break;
+      }
+      case 'restock': { items.forEach(x => { if (E() && E().setStatus) E().setStatus(x.n, 'ok'); flash.push(x.n); }); view = 'pantry'; break; }
+      case 'bought': {
+        const sh = shopOf(), left = sh.items.filter(i => !i.done);
+        const got = a.all ? left : left.filter(i => items.some(x => sameName(i.t, x.n)));
+        got.forEach(i => { i.done = true; delete i.st; flash.push(i.t); });
+        sh.updated = Date.now(); A.save(); if (T()) T().shopChanged(curHid()); view = 'shop'; break;
+      }
+      case 'send': if (T()) T().shopSent(); view = 'shop'; break;
+      case 'note': { const sh = shopOf(); sh.note = String(a.text || '').slice(0, 140); sh.updated = Date.now(); shopTouched = true; view = 'shop'; break; }
+      case 'pick': {
+        const f = A.findFood(a.food) || S().foods.map(x => A.findFood(x.name)).find(x => x && sameName(x.name, a.food));
+        if (!f) break; const k = A.TYPES[a.meal] ? a.meal : (f.type || nowType());
+        A.commitMeal(k, {food: f.name, sides: Array.isArray(a.sides) ? a.sides.filter(x => A.findFood(x)) : [], how: 'hand'});
+        const src = A.imgOf(f); if (src) cards.push({img: src}); cards.push({e: '✅', t: f.name}); view = 'home'; break;
+      }
+      case 'random': { const k = meal(a); after = () => A.randomPick(k); break; }
+      case 'wheel': { const k = meal(a); after = () => E().openWheel(k); break; }
+      case 'reveal': { const k = meal(a); after = () => A.cook(k); break; }
+      case 'close': { const k = meal(a); if (E()) E().closeKitchen(k, String(a.reason || 'راحة').slice(0, 30)); view = 'home'; break; }
+      case 'nudge': { const k = meal(a); if (T()) T().nudge(k); break; }
+      case 'wish': after = () => T() && T().openWish && T().openWish(); break;
+      case 'treat': after = () => T() && T().openTreat && T().openTreat(); break;
+      case 'go': view = ['home', 'shop', 'days', 'foods', 'house', 'pantry'].includes(a.to) ? a.to : 'home'; break;
+      case 'switch': { const h = a.house || a.id; if (h && P().map[h] && h !== curHid()) after = () => T().switchTo(h, '#home'); break; }
+      case 'undo': if (!undo()) { say('ما في إشي أرجّعه', {err: true}); return; } view = 'shop'; break;
+    }
+  }
+  if (shopTouched) { A.save(); A.render(); if (T()) { if (isCook()) T().shopSent(); else T().shopChanged(curHid()); } }
+  say(msg || 'تمام ✅');
+  if (cards.length) card(cards.slice(0, 8));
+  later(() => { if (after) { after(); return; } if (view) show(view, flash); }, cards.length ? 1400 : 1000);
+}
+function show(view, flash) {
+  if (view === 'pantry') { if (E()) E().openPantry(); } else A.showView(view);
+  if (!flash || !flash.length) return;
+  setTimeout(() => {
+    const nodes = [...document.querySelectorAll('#shopList li, .rlist li, .jar, .receipt li')].filter(n => n.offsetParent);
+    let first = null;
+    flash.forEach(f => { const n = nodes.find(x => (x.dataset.n && sameName(x.dataset.n, f)) || (x.textContent || '').includes(f)); if (n) { n.classList.remove('vflash'); void n.offsetWidth; n.classList.add('vflash'); first = first || n; } });
+    if (first) first.scrollIntoView({block: 'center', behavior: 'smooth'});
+  }, 450);
+}
+function undo() {
+  const u = UNDO; if (!u || u.hid !== curHid()) return false;
+  const s = S(), cur = s.pantry || {}, old = u.pantry || {};
+  if (E() && E().setStatus) new Set(Object.keys(cur).concat(Object.keys(old))).forEach(k => { const a = (old[k] || {}).s || 'ok', b = (cur[k] || {}).s || 'ok'; if (a !== b) E().setStatus(k, a); });
+  s.shop = u.shop || {items: [], note: ''}; s.shop.updated = Date.now();
+  const now = s.plan[u.dk] || {};
+  A.TYPE_KEYS.forEach(k => {
+    if (JSON.stringify(now[k] || null) === JSON.stringify(u.plan[k] || null)) return;
+    s.plan[u.dk] = s.plan[u.dk] || {};
+    if (u.plan[k]) { s.plan[u.dk][k] = u.plan[k]; A.save(); if (T()) T().mealCooked(k); }
+    else { delete s.plan[u.dk][k]; A.save(); const h = curHid(); if (h && window.Cloud) Cloud.queue({key: 'meal:' + u.dk + ':' + k, method: 'DELETE', path: '/rest/v1/meals?house_id=eq.' + h + '&day=eq.' + u.dk + '&type=eq.' + k}); }
+  });
+  A.save(); A.render(); if (T()) T().shopChanged(curHid());
+  UNDO = null; return true;
+}
+/* finish a job that was meant for another house (we just switched to it) */
+function pendingJob() {
+  let j = null; try { j = JSON.parse(localStorage.getItem('aklatna-ai-pending')); localStorage.removeItem('aklatna-ai-pending'); } catch (e) {}
+  if (!j || Date.now() - j.at > 90e3 || j.hid !== curHid()) return;
+  open({listen: false}); exec(j.acts, j.msg);
 }
 function run(t, raw) {
   RAWMAP = {}; String(raw || '').replace(/[\u064B-\u0652\u0640]/g, '').split(/[\s،,.!?؟]+/).forEach(w => { if (w) { const k = norm(w).trim(); RAWMAP[k] = w; RAWMAP[k.replace(/^و/, '')] = w.replace(/^و/, ''); } });
@@ -249,7 +430,7 @@ function run(t, raw) {
     later(() => A.showView('shop'), 2600); return true;
   }
   /* something ran out / is running low */
-  const outW = /(خلص|خلصت|خلصو|خلصوا|خالص|خالصه|خلصان|خلصانه|ما ?في|مافيش|ما ?فش| فش |ما ?ضل|مش ضايل|ما ?عاد في|نفذ|نفد|فضي|فاضي|مش موجود)/, lowW = /(قرب يخلص|قربت تخلص|قرب|بدو يخلص|قليل|ضل شوي|شوي)/;
+  const outW = /(خلص|خلصت|خلصو|خلصوا|خالص|خالصه|خلصان|خلصانه|ما ?في|مافيش|ما ?فش| فش |ما ?ضل|مش ضايل|ما ?عاد في|نفذ|نفد|فضي|فاضي|مش موجود|ناقص|ناقصنا|نقص)/, lowW = /(قرب يخلص|قربت تخلص|قرب|بدو يخلص|قليل|ضل شوي|شوي)/;
   if ((has(t, outW) || has(t, lowW)) && !has(t, / (شو|ايش|وين)( |$)/) && !has(t, /(الطبخ|خلصت الطبخ)/)) {
     const pn = pantryNames(), r = findNames(t, pn);
     const extra = leftovers(r.rest).filter(x => !foodNames().some(f => norm(f).trim() === x));
@@ -264,7 +445,7 @@ function run(t, raw) {
     return true;
   }
   /* add to the shopping list */
-  if ((has(t, /(زيد|زيدي|ضيف|ضيفي|حط|حطي|اكتب|اكتبي|سجل|سجلي|جيبلنا|جيبلي|جيب|بدنا|اعمل|اعملي|اعملي لي|اعمل لي)/) && has(t, /(طلبيه|مشتريات|لستة|ليسته|السوق|الدكانه)/)) || has(t, /^ (جيب|جيبلنا|جيبلي|بدنا|اطلب|اطلبي|اطلبلي|اطلبيلي)/)) {
+  if ((has(t, /(زيد|زيدي|ضيف|ضيفي|حط|حطي|اكتب|اكتبي|سجل|سجلي|جيبلنا|جيبلي|جيب|بدنا|اعمل|اعملي|اعملي لي|اعمل لي)/) && has(t, /(طلبيه|مشتريات|لستة|ليسته|السوق|الدكانه| الطلب | عالطلب | للطلب )/)) || has(t, /^ (جيب|جيبلنا|جيبلي|بدنا|اطلب|اطلبي|اطلبلي|اطلبيلي)/) || (has(t, /^ (بدي|ناقصنا|ناقص)/) && findNames(t, pantryNames()).found.length && !findNames(t, foodNames()).found.length)) {
     const pn = pantryNames(), r = findNames(t, pn), items = r.found.concat(leftovers(r.rest).filter(x => !/(طلبيه|مشتريات|ليسته|لستة|السوق|الدكانه)/.test(x)));
     if (!items.length) return false;
     const s = S(); s.shop = s.shop && s.shop.items ? s.shop : {items: [], note: ''};
@@ -407,5 +588,6 @@ if (go === 'voice' || location.hash === '#voice') { try { sessionStorage.removeI
 /* opened from the pinned notification's buttons (native app) */
 const goTo = g => { if (g === 'voice') open({listen: true}); else if (g === 'shop') { close(); A.showView('shop'); } else if (g === 'home') { close(); A.showView('home'); } };
 if (PIN) { try { PIN.addListener('open', d => goTo(d && d.go)); PIN.pending().then(d => { if (d && d.go) setTimeout(() => goTo(d.go), 400); }); } catch (e) {} }
-window.Voice = {NATIVE, NP, open, close, handle, run: t => run(norm(t), t), norm, findNames, pinNote, unpinNote, noteOn};
+setTimeout(pendingJob, 900);
+window.Voice = {NATIVE, NP, open, close, handle, run: t => run(norm(t), t), norm, findNames, pinNote, unpinNote, noteOn, exec, ctx, chime};
 })();
