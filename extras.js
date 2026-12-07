@@ -355,5 +355,5 @@ function mountButtons() {
   sw.prepend(b);
 }
 mountButtons();
-window.Extras = {openClosed, openWheel, openPantry, homeCards, onPull};
+window.Extras = {openClosed, openWheel, openPantry, homeCards, onPull, closeKitchen, setStatus, itemEmo, items: () => allCats().flatMap(c => c.items.map(n => ({n, c: c.c})))};
 })();

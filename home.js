@@ -177,6 +177,6 @@ document.addEventListener('pointerdown', e => {
   if (!t || t.disabled || t.closest('#stage')) return;
   tick();
 }, {passive: true, capture: true});
-window.Home = {render, head, focus, tick};
+window.Home = {render, head, focus, tick, nowType};
 try { const m = document.getElementById('meals'), ib = document.getElementById('inbox'); if (m && ib) m.after(ib); A.render(); A.showView(A.view()); } catch (e) {}
 })();
