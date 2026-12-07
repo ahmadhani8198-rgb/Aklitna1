@@ -161,9 +161,9 @@ const CATALOG = ROWS.map(r => ({slug:r[0], name:r[1], type:r[2], mode:r[3], ing:
 const BY_NAME = Object.fromEntries(CATALOG.map(c => [c.name, c]));
 
 const TYPES = {
-  lunch: {n:'غدا', badge:'غدا بكرا 🍛', emoji:'🍲', ing:['🍚','🍗','🧅','🧄'], app:'heavy', pool:['flame','rising','foil','flip','fog','gauge','cloth','iris']},
-  dinner:{n:'عشا', badge:'عشا بكرا 🫓', emoji:'🫓', ing:['🫓','🧀','🫒','🍅'], app:'medium', pool:['snap','taboon','mortar','magnet','capsule','iris','knife','card3d']},
-  sweet: {n:'حلو', badge:'حلو بكرا 🍯', emoji:'🍰', ing:['🍯','🥜','🌾','🥛'], app:'light', pool:['ribbon','bubble','lantern','card3d','basket','flip','coffee']}
+  lunch: {n:'غدا', badge:'غدا اليوم 🍛', emoji:'🍲', ing:['🍚','🍗','🧅','🧄'], app:'heavy', pool:['flame','rising','foil','flip','fog','gauge','cloth','iris']},
+  dinner:{n:'عشا', badge:'عشا اليوم 🫓', emoji:'🫓', ing:['🫓','🧀','🫒','🍅'], app:'medium', pool:['snap','taboon','mortar','magnet','capsule','iris','knife','card3d']},
+  sweet: {n:'حلو', badge:'حلو اليوم 🍯', emoji:'🍰', ing:['🍯','🥜','🌾','🥛'], app:'light', pool:['ribbon','bubble','lantern','card3d','basket','flip','coffee']}
 };
 const TYPE_KEYS = ['lunch','dinner','sweet'];
 const MODE_NAMES = {foil:'كشط القصدير', flame:'شعلة الموقد', flip:'القالب المقلوب', mortar:'الهاون والمدقة', taboon:'رغيف الطابون', basket:'السلة التراثية',
@@ -330,8 +330,9 @@ function visual(f, cls) {
 }
 const PLATE = '<svg viewBox="0 0 100 100" width="78" height="78" aria-hidden="true"><ellipse cx="50" cy="78" rx="42" ry="9" fill="#EFE3CF" stroke="#4A3426" stroke-width="3"/><path d="M14 74a36 36 0 0 1 72 0z" fill="#E6D8C2" stroke="#4A3426" stroke-width="3"/><circle cx="50" cy="34" r="5" fill="#4A3426"/><text x="50" y="66" text-anchor="middle" font-size="24" font-weight="900" fill="#7E6553" font-family="Cairo,sans-serif">؟</text></svg>';
 
+const mealDate = () => today();
 function render() {
-  const t = today(), tk = keyOf(t), tom = addDays(t, 1), gk = keyOf(tom);
+  const t = today(), tk = keyOf(t), tom = mealDate(), gk = keyOf(tom);
   setHead();
 
   const tp = S.plan[tk];
@@ -341,17 +342,20 @@ function render() {
     TYPE_KEYS.forEach(k => { if (tp[k]) tr.append(el('span', null, TYPES[k].n + ' ' + tp[k].food + (tp[k].sides && tp[k].sides.length ? ' + ' + tp[k].sides.join(' و') : ''))); });
     tr.hidden = false;
   } else tr.hidden = true;
+  tr.hidden = true;   /* today IS the meal day now, the cards below already show it */
 
   const box = $('meals'); box.replaceChildren();
   if (window.Together) Together.inbox($('inbox'));
-  if (eater() && window.Together) Together.husbandHome(box);
+  if (window.Extras) Extras.homeCards($('inbox'));
+  if (window.Home && window.ICON) { box.classList.add('v25'); Home.render(box); }
+  else if (eater() && window.Together) Together.husbandHome(box);
   else TYPE_KEYS.forEach(type => {
-    const e = (S.plan[gk] || {})[type], has = S.foods.some(f => f.type === type), left = 3 - triesOf(type).length;
+    const e = (S.plan[gk] || {})[type], has = S.foods.some(f => f.type === type);
     const card = el('article', 'meal'); card.dataset.t = type;
     const pic = el('div', 'mpic');
     if (e) pic.append(visual(findFood(e.food))); else pic.innerHTML = PLATE;
     const body = el('div', 'mbody');
-    const kick = el('div', 'kick'); kick.append(el('i'), document.createTextNode(TYPES[type].n + ' بكرا'));
+    const kick = el('div', 'kick'); kick.append(el('i'), document.createTextNode(TYPES[type].n + ' اليوم'));
     body.append(kick);
     const link = (t, fn) => { const b = el('button', 'lnk', t); b.type = 'button'; b.onclick = fn; return b; };
     const secret = e && e.cooked === false && e.how === 'random';
@@ -361,20 +365,25 @@ function render() {
       pic.replaceChildren(el('span', 'emo', '🍽️')); card.classList.add('treat');
       body.append(el('h3', 'mname', 'معزومين عند ' + ((e.meta && e.meta.host) || 'الأهل')), el('div', 'mnote', (e.meta && e.meta.food ? 'على ' + e.meta.food + ' · ' : '') + 'إجازة من المطبخ 🎉 صحتين'));
       const row = el('div', 'mrow'); row.append(mine); body.append(row);
+    } else if (e && e.how === 'closed') {
+      pic.replaceChildren(el('span', 'emo', '🚫')); card.classList.add('treat');
+      body.append(el('h3', 'mname', 'المطبخ مسكّر ' + TYPES[type].n + ' اليوم'), el('div', 'mnote', (e.meta && e.meta.reason) || 'ارتاحي 👑'));
+      const row = el('div', 'mrow'); row.append(mine); body.append(row);
     } else if (e && e.how === 'treat') {
       pic.replaceChildren(el('span', 'emo', '🎁')); card.classList.add('treat');
       body.append(el('h3', 'mname', ((e.meta && e.meta.from) || 'سي السيد') + ' جايب: ' + e.food), el('div', 'mnote', 'إجازة من المطبخ، ارتاحي يا ' + (S.role === 'daughter' ? 'حلوة' : 'ست الكل') + ' 👑' + (e.meta && e.meta.note ? ' · “' + e.meta.note + '”' : '')));
       const row = el('div', 'mrow'); row.append(mine); body.append(row);
     } else if (e) {
-      body.append(el('h3', 'mname' + (secret ? ' wait' : ''), secret ? 'مفاجأة 🎁 اطبخيها لتعرفي شو هي' : e.food));
+      body.append(el('h3', 'mname' + (secret ? ' wait' : ''), secret ? 'مفاجأة 🎁 اكشفيها لتعرفي شو هي' : e.food));
       if (!secret && e.sides && e.sides.length) {
         const sd = el('div', 'sides');
         e.sides.forEach(n => { const s = el('span', 'side'); s.append(visual(findFood(n)), document.createTextNode(n)); sd.append(s); });
         body.append(sd);
       }
+      if (!secret && e.how === 'wheel') body.append(el('div', 'mnote', '🎡 العجلة اختارت' + (e.meta && e.meta.winner ? ' · أكلة ' + e.meta.winner : '')));
       const row = el('div', 'mrow');
       if (e.cooked === false) {
-        const go = el('button', 'go', '🔥 اطبخيها على ' + VESSEL_N[vesselOf(findFood(e.food))]); go.type = 'button'; go.onclick = () => cook(type);
+        const go = el('button', 'go', '🎁 اكشفيها'); go.type = 'button'; go.onclick = () => cook(type);
         body.append(go);
       } else {
         row.append(link('🛒 المكونات', () => openShop()), linkedNow() ? link('🔔 ذكّريه', () => Together.nudge(type)) : link('📤 ابعتيها', () => sendMeals()));
@@ -386,30 +395,35 @@ function render() {
       body.append(el('h3', 'mname wait', has ? 'شو بدك تطبخي يا ست الكل؟' : 'ما في أكلات ' + TYPES[type].n + ' بالقائمة'));
       const go = el('button', 'go', '🍽️ أكلتنا'); go.type = 'button'; go.disabled = !has; go.onclick = () => openPick(type);
       body.append(go);
-      body.append(el('div', 'mnote', !has ? 'ضيفوا أكلات من صفحة أكلاتنا أول.' : left > 0 ? 'العشوائي: باقي ' + left + ' من ٣ محاولات اليوم.' : 'خلصت محاولات العشوائي اليوم.'));
+      body.append(el('div', 'mnote', !has ? 'ضيفوا أكلات من صفحة أكلاتنا أول.' : 'عشوائي، أو بإيدك، أو عجلة العيلة 🎡'));
     }
     card.append(pic, body); box.append(card);
   });
 
   const wk = $('week'); wk.replaceChildren();
   for (let i = 0; i < 7; i++) {
-    const d = addDays(t, i), p = S.plan[keyOf(d)] || {};
-    const c = el('div', 'day' + (i === 1 ? ' tom' : ''));
-    c.append(el('b', null, i === 0 ? 'اليوم' : i === 1 ? 'بكرا' : d.toLocaleDateString('ar', {weekday: 'short'})), el('span', null, d.getDate()));
+    const d = addDays(t, -i), p = S.plan[keyOf(d)] || {};
+    const c = el('div', 'day' + (i === 0 ? ' tom' : ''));
+    c.append(el('b', null, i === 0 ? 'اليوم' : i === 1 ? 'امبارح' : d.toLocaleDateString('ar', {weekday: 'short'})), el('span', null, d.getDate()));
     const th = el('div', 'th');
     TYPE_KEYS.forEach(k => { if (p[k] && !(p[k].cooked === false && p[k].how === 'random')) th.append(visual(findFood(p[k].food))); });
     c.append(th); wk.append(c);
   }
   const lg = $('log'); lg.replaceChildren();
-  const keys = Object.keys(S.plan).filter(k => k >= tk && TYPE_KEYS.some(x => S.plan[k][x])).sort();
-  if (!keys.length) lg.append(el('li', null, 'ما في أكلات محددة لسا.'));
+  const keys = Object.keys(S.plan).filter(k => k <= tk && TYPE_KEYS.some(x => S.plan[k][x] && !(S.plan[k][x].cooked === false && S.plan[k][x].how === 'random'))).sort().reverse().slice(0, 21);
+  if (!keys.length) lg.append(el('li', 'dempty', 'الدفتر لسا فاضي. أول ما تختاروا أكلة بتنكتب هون.'));
+  const HOWN = {random: 'عشوائي', hand: 'بإيدها', wheel: 'العجلة', treat: 'عزومة', invite: 'عزومة', closed: 'مسكّر'};
   keys.forEach(k => {
     const p = S.plan[k], li = el('li');
-    li.append(el('b', null, longDay(fromKey(k))));
+    li.append(el('b', 'dd', k === tk ? 'اليوم · ' + longDay(fromKey(k)) : longDay(fromKey(k))));
     TYPE_KEYS.forEach(x => {
-      if (!p[x] || (p[x].cooked === false && p[x].how === 'random')) return;
-      li.append(el('span', 'rs', TYPES[x].n + ': ' + p[x].food + (p[x].sides && p[x].sides.length ? ' + ' + p[x].sides.join(' و') : '') +
-        (p[x].changes && p[x].changes.length ? ' (تغيّرت: ' + p[x].changes.map(c => c.from + ' بسبب ' + c.reason).join('، ') + ')' : '')));
+      const e = p[x]; if (!e || (e.cooked === false && e.how === 'random')) return;
+      const r = el('div', 'dl'); r.dataset.t = x;
+      const name = e.how === 'closed' ? 'مسكّر' + (e.meta && e.meta.reason ? ' · ' + e.meta.reason : '') : e.how === 'invite' ? 'عند ' + ((e.meta && e.meta.host) || 'الأهل') + (e.meta && e.meta.food ? ' · ' + e.meta.food : '') : e.food + (e.sides && e.sides.length ? ' + ' + e.sides.join(' و') : '');
+      const sc = (S.ratings || {})[e.food];
+      const pic = ['closed', 'invite', 'treat'].includes(e.how) ? el('span', 'emo', e.how === 'closed' ? '🚫' : '🎁') : visual(findFood(e.food));
+      r.append(pic, el('small', null, TYPES[x].n), el('span', 'rs' + (['closed', 'invite'].includes(e.how) ? ' plain' : ' dish'), name), el('i', null, HOWN[e.how] || ''), el('em', null, sc && window.Together ? Together.FACES[sc].e : ''));
+      li.append(r);
     });
     lg.append(li);
   });
@@ -419,6 +433,16 @@ function render() {
 }
 
 let filter = 'all';
+function cookStats() {
+  const last = {}, cnt = {}, tk = keyOf(today());
+  Object.keys(S.plan).sort().forEach(k => { if (k > tk) return; const p = S.plan[k]; TYPE_KEYS.forEach(t => { const e = p[t]; if (!e || !e.food || e.cooked === false || ['closed', 'invite', 'treat'].includes(e.how)) return; last[e.food] = k; cnt[e.food] = (cnt[e.food] || 0) + 1; }); });
+  return {last, cnt};
+}
+function agoText(k) {
+  if (!k) return 'ولا مرة';
+  const d = Math.round((fromKey(keyOf(today())) - fromKey(k)) / 864e5);
+  return d <= 0 ? 'اليوم' : d === 1 ? 'امبارح' : d === 2 ? 'قبل يومين' : d < 11 ? 'قبل ' + d + ' أيام' : d < 14 ? 'قبل ' + d + ' يوم' : d < 30 ? 'قبل ' + Math.round(d / 7) + ' أسابيع' : 'قبل شهر وأكتر';
+}
 function renderFoods() {
   if (S.role === 'husband') { if (window.Together) Together.tasteGrid(); return; }
   $('catBtn').hidden = false;
@@ -428,13 +452,16 @@ function renderFoods() {
     const b = el('button', 'chip', n); b.type = 'button'; b.setAttribute('aria-pressed', k === filter); b.onclick = () => { filter = k; renderFoods(); }; ch.append(b);
   });
   const g = $('grid'); g.replaceChildren();
-  const list = S.foods.filter(f => filter === 'all' || f.type === filter);
+  const CS = cookStats();
+  const list = S.foods.filter(f => filter === 'all' || f.type === filter).sort((a, b) => (CS.cnt[b.name] || 0) - (CS.cnt[a.name] || 0));
   if (!list.length) g.append(el('div', 'empty', S.foods.length ? 'ما في أكلات بهالنوع.' : 'ابدؤوا من "أضف من أكلات المنطقة" أو من زر +.'));
   list.forEach(f => {
     const b = el('button', 'tile'); b.type = 'button';
     const tp = el('div', 'tp'); tp.append(visual(f)); b.append(tp, el('b', null, f.name));
     const sc = (S.ratings || {})[f.name];
-    b.append(el('small', null, TYPES[f.type].n + (f.type === 'dinner' ? (roleOf(f) === 'side' ? ' · جانبي' : ' · رئيسي') : '') + (sc && window.Together ? ' · ' + Together.FACES[sc].e : '')));
+    const n = CS.cnt[f.name] || 0;
+    b.append(el('small', null, (n ? (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n + ' مرات') : TYPES[f.type].n) + (f.type === 'dinner' && roleOf(f) === 'side' ? ' · جانبي' : '') + (sc && window.Together ? ' · ' + Together.FACES[sc].e : '')));
+    if (!n) b.classList.add('never');
     if (sc === 1) b.classList.add('no');
     b.onclick = () => openFood(f); g.append(b);
   });
@@ -443,7 +470,7 @@ function renderFoods() {
 /* ---------- reveal sheet (bridges to engine.js) ---------- */
 let revealDone = false;
 function dishForEngine(type) {
-  const e = (S.plan[keyOf(addDays(today(), 1))] || {})[type];
+  const e = (S.plan[keyOf(mealDate())] || {})[type];
   const f = findFood(e.food), m = e.meta || {};
   return {
     name: e.food, category: type, catLabel: TYPES[type].badge, emoji: m.emoji || emojiOf(f), ingredients: m.ing || ingOf(f), appetite: m.appetite || appOf(f),
@@ -472,41 +499,72 @@ window.fillRevealCard = dish => {
   } else d.textContent = dish.desc;
 };
 window.onRevealDone = () => {
+  stopAuto();
+  try { const st = $('stage'); st.classList.remove('lit'); void st.offsetWidth; st.classList.add('lit'); } catch (e) {}
   revealDone = true; Gestures.disarm(); $('revealBtn').hidden = false; $('revealBtn').disabled = false; $('shopFromReveal').hidden = false; $('sendFromReveal').hidden = false;
-  const e = (S.plan[keyOf(addDays(today(), 1))] || {})[revealType];
+  const e = (S.plan[keyOf(mealDate())] || {})[revealType];
   if (eater()) { if (window.Together) Together.revealedByHusband(revealType); }
-  else if (e && e.cooked === false) { e.cooked = true; save(); if (window.Together) Together.mealCooked(revealType); }
+  else if (e && e.cooked === false) { e.cooked = true; save(); }
   $('sendFromReveal').textContent = linkedNow() ? '🔔 ذكّري سي السيد' : '📤 ابعتيها لسي السيد';
   $('sendFromReveal').hidden = eater(); $('shopFromReveal').hidden = eater();
   $('autoHelp').hidden = true; $('stageHint').textContent = praise();
   render();
 };
+let autoT = [];
+const stopAuto = () => { autoT.forEach(clearTimeout); autoT = []; const st = $('stage'); if (st) st.classList.remove('auto-glow'); };
+/* the reveal plays by itself: a short count-in with light and sound, then one of the engine's 21 animations runs on its own */
+function autoReveal(mode) {
+  stopAuto();
+  try { ensureAudio(); } catch (e) {}
+  const st = $('stage'), hint = $('stageHint'), sk = $('autoHelp');
+  sk.textContent = '⏭ تخطّي'; sk.hidden = false;
+  st.classList.add('auto-glow');
+  ['جاهزين؟ ٣', '٢', '١'].forEach((t, i) => autoT.push(setTimeout(() => {
+    hint.textContent = t; try { playPopTone(523 + i * 131, 'triangle', .14, .16); } catch (e) {}
+    try { navigator.vibrate && navigator.vibrate(18); } catch (e) {}
+  }, i * 520)));
+  autoT.push(setTimeout(() => {
+    st.classList.remove('auto-glow'); hint.textContent = '✨';
+    isBusy = false; activeMode = mode;
+    try { handlePrimaryAction(); } catch (e) { quickFinish(); }
+  }, 3 * 520 + 150));
+}
 function quickFinish() {
+  stopAuto();
   try { ensureAudio(); } catch (e) {}
   Gestures.disarm(); clearTimers(); isBusy = false;
   showFinalCard(praise(), ['💛', '✨', '👑']);
 }
 
 let revealType = null;
-function openReveal(type, quick) {
+/* the reveal is ALWAYS random: the engine's reveals + the eight kitchen vessels (a vessel is just another reveal now) */
+const VESSEL_POOL = {lunch: ['pot', 'oven', 'barrel', 'grill', 'gas'], dinner: ['taboon', 'gas', 'grill', 'oven', 'fridge'], sweet: ['fridge', 'rakweh', 'oven', 'gas']};
+function pickStyle(type) {
+  /* v24: every reveal plays by itself, so any of the engine's 21 animations can come up (no repeat of the last one) */
+  const all = (typeof ALL_MODES !== 'undefined' ? ALL_MODES : TYPES[type].pool).filter(m => m !== S.lastMode);
+  const m = all[Math.floor(Math.random() * all.length)];
+  S.lastMode = m; return {m};
+}
+function openReveal(type, quick, mode, label) {
   revealType = type;
   const dish = dishForEngine(type);
+  if (mode) dish.mode = mode;
   window.__revealDish = dish;
   revealDone = false;
-  $('sheetTitle').textContent = TYPES[type].n + ' بكرا';
-  $('sheetMode').textContent = 'طريقة الكشف: ' + (MODE_NAMES[dish.mode] || '');
+  $('sheetTitle').textContent = TYPES[type].n + ' اليوم';
+  $('sheetMode').textContent = quick ? (label || '') : 'طريقة الكشف: ' + (MODE_NAMES[dish.mode] || '');
   const sh = $('revealSheet'); sh.hidden = false; document.body.style.overflow = 'hidden';
   activeMode = dish.mode;            /* engine global */
   $('revealBtn').hidden = true;      /* no reveal button: you uncover it with your hands */
   $('shopFromReveal').hidden = true; $('sendFromReveal').hidden = true;
   requestAnimationFrame(() => {
     setupStage();
-    if (quick) quickFinish(); else { Gestures.arm(dish.mode); $('autoHelp').hidden = false; }
+    if (quick) quickFinish(); else autoReveal(dish.mode);
     $('sheetClose').focus({preventScroll: true});
   });
 }
 function closeReveal() {
-  Gestures.disarm(); clearTimers(); isBusy = false;     /* engine globals */
+  stopAuto(); Gestures.disarm(); clearTimers(); isBusy = false;     /* engine globals */
   $('revealSheet').hidden = true; document.body.style.overflow = '';
   render();
   if (eater() && window.Together) Together.afterClose();
@@ -518,96 +576,61 @@ $('sheetClose').onclick = closeReveal;
 $('soundToggleBtn').onclick = () => toggleSound();
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('revealSheet').hidden) closeReveal(); });
 
-/* ---------- step 1: choose (random 3 tries, or by hand) ---------- */
-function triesOf(type) {
+/* ---------- choose: 🎲 random (reveals at once) · ✋ by hand (no reveal) · 🎡 family wheel · 🚫 kitchen closed ---------- */
+function triesOf(type) {       /* today's random results, only so the same dish doesn't come twice in a day */
   const tk = keyOf(today());
   if (!S.tries || S.tries.date !== tk) S.tries = {date: tk, lunch: [], dinner: [], sweet: []};
   return S.tries[type];
 }
-let cType = 'lunch', cTab = 'rand', cMain = null, cSides = new Set(), rSel = -1, spinning = false;
+let cType = 'lunch', cTab = 'hand', cMain = null, cSides = new Set();
 let pType = 'lunch';
 function openPick(type) {
-  pType = type;
-  const list = triesOf(type), left = 3 - list.length;
-  $('pickTitle').textContent = TYPES[type].n + ' بكرا';
+  pType = type; if (window.Home) Home.focus(type);
+  $('pickTitle').textContent = TYPES[type].n + ' اليوم';
   $('pickPraise').textContent = praise();
-  $('pRandSub').textContent = left > 0 ? 'باقي ' + left + ' من ٣ محاولات' : 'خلصت المحاولات، اختاري من اللي طلعوا';
-  $('pRand').disabled = left <= 0 && !list.length;
+  $('pRandSub').textContent = 'ضغطة وحدة والكشف بيبدأ فورًا';
+  $('pRand').disabled = !S.foods.some(f => f.type === type);
   $('pickDlg').showModal();
 }
-$('pRand').onclick = () => { $('pickDlg').close(); openChoose(pType, 'rand'); };
-$('pHand').onclick = () => { $('pickDlg').close(); openChoose(pType, 'hand'); };
+$('pRand').onclick = () => { $('pickDlg').close(); randomPick(pType); };
+$('pHand').onclick = () => { $('pickDlg').close(); openChoose(pType); };
 $('pClose').onclick = () => $('pickDlg').close();
+if ($('pWheel')) $('pWheel').onclick = () => { $('pickDlg').close(); if (window.Extras) Extras.openWheel(pType); };
+if ($('pClosed')) $('pClosed').onclick = () => { $('pickDlg').close(); if (window.Extras) Extras.openClosed(pType); };
 
-function openChoose(type, tab) {
-  cType = type; cTab = tab || 'hand'; cMain = null; cSides = new Set(); rSel = -1;
+function randomPick(type) {
+  if (window.Home) Home.focus(type);
+  if (!S.foods.some(f => f.type === type)) { openChoose(type); return; }
+  const list = triesOf(type);
+  const m = pickMeal(type, list.map(x => x.food)) || pickMeal(type, []);
+  if (!m) return;
+  list.push({food: m.food, sides: m.sides || []});
+  commitMeal(type, Object.assign({}, m, {how: 'random'}));
+}
+function openChoose(type) {
+  if (window.Home) Home.focus(type);
+  cType = type; cTab = 'hand'; cMain = null; cSides = new Set();
   $('cSearch').value = ''; $('cErr').textContent = '';
   $('chooseSheet').dataset.t = type; $('chooseSheet').hidden = false; document.body.style.overflow = 'hidden';
   renderChoose();
-  if (cTab === 'rand' && triesOf(type).length < 3 && S.foods.some(f => f.type === type)) doSpin();
 }
-function closeChoose() { if (spinning) return; $('chooseSheet').hidden = true; document.body.style.overflow = ''; render(); }
+function closeChoose() { $('chooseSheet').hidden = true; document.body.style.overflow = ''; render(); }
 $('cClose').onclick = closeChoose;
-function bigDish(box, m) {
-  box.replaceChildren();
-  const f = findFood(m.food), p = el('div', 'rpic'); p.append(visual(f));
-  box.append(p, el('b', 'rname', m.food));
-}
-function coveredCard(text, sub) {
-  const card = $('rCard'); card.replaceChildren();
-  const p = el('div', 'rpic'); p.innerHTML = PLATE; card.append(p, el('b', 'rname wait', text));
-  if (sub) card.append(el('small', 'praise', sub));
-}
 function renderChoose() {
-  $('cTitle').textContent = cTab === 'rand' ? 'الحظ بيختار ' + TYPES[cType].n + ' بكرا' : 'اختاري ' + TYPES[cType].n + ' بكرا يا ست الكل';
-  $('paneRand').hidden = cTab !== 'rand'; $('paneHand').hidden = cTab !== 'hand';
-  if (!S.foods.some(f => f.type === cType)) { $('paneRand').hidden = $('paneHand').hidden = true; $('cEmpty').hidden = false; return; }
+  $('cTitle').textContent = 'اختاري ' + TYPES[cType].n + ' اليوم يا ست الكل';
+  $('paneRand').hidden = true; $('paneHand').hidden = false;
+  if (!S.foods.some(f => f.type === cType)) { $('paneHand').hidden = true; $('cEmpty').hidden = false; return; }
   $('cEmpty').hidden = true;
-  if (cTab === 'rand') renderRand(); else renderHand();
-}
-function renderRand() {
-  const list = triesOf(cType), left = 3 - list.length;
-  if (!spinning && left > 0) coveredCard('خلّي الحظ يختار');
-  if (!spinning && left <= 0) coveredCard('خلصت محاولات اليوم', 'اختاري وحدة من اللي طلعوا 👇');
-  $('rNote').textContent = spinning ? 'محاولة ' + list.length + ' من ٣…' : left > 0 ? 'باقي ' + left + ' من ٣ محاولات' : '';
-  const past = $('rPastGrid'); past.replaceChildren(); $('rPast').hidden = spinning || left > 0;
-  list.forEach(m => {
-    const b = el('button', 'ctile'); b.type = 'button';
-    const t = el('div', 'tp'); t.append(visual(findFood(m.food))); b.append(t, el('b', null, m.food));
-    if (m.sides && m.sides.length) b.append(el('small', null, '+ ' + m.sides.join(' و')));
-    b.onclick = () => startCook(cType, Object.assign({}, m, {how: 'hand'})); past.append(b);
-  });
-}
-async function doSpin() {
-  const list = triesOf(cType);
-  if (list.length >= 3 || spinning) return;
-  try { ensureAudio(); } catch (e) {}
-  const m = pickMeal(cType, list.map(x => x.food));
-  if (!m) return;
-  m.how = 'random'; list.push(m); save();
-  spinning = true; renderRand();
-  const pool = S.foods.filter(f => f.type === cType), card = $('rCard');
-  let d = 55;
-  while (d < 300) {
-    const f = pool[Math.floor(Math.random() * pool.length)];
-    card.replaceChildren(); const p = el('div', 'rpic'); p.append(visual(f)); card.append(p, el('b', 'rname', f.name));
-    try { playPopTone(700 + Math.random() * 300, 'square', .03, .05); } catch (e) {}
-    await new Promise(r => setTimeout(r, d)); d *= 1.16;
-  }
-  coveredCard('الحظ اختار… يلا عالمطبخ 🔥', 'الطعمة الحلوة من إيدك 😉');
-  card.animate([{transform: 'scale(.85)'}, {transform: 'scale(1.06)', offset: .6}, {transform: 'scale(1)'}], {duration: 450, easing: 'ease-out'});
-  try { [784, 988, 1175].forEach((f, i) => setTimeout(() => playPopTone(f, 'triangle', .25, .14), i * 80)); navigator.vibrate && navigator.vibrate(30); } catch (e) {}
-  await new Promise(r => setTimeout(r, 1100));
-  spinning = false;
-  startCook(cType, m);
+  renderHand();
 }
 function renderHand() {
   const q = clean($('cSearch').value);
   const all = S.foods.filter(f => f.type === cType && (!q || clean(f.name).includes(q)));
-  const tile = (f, on, fn) => { const b = el('button', 'ctile'); b.type = 'button'; b.setAttribute('aria-pressed', on); const t = el('div', 'tp'); t.append(visual(f)); b.append(t, el('b', null, f.name)); const sc = (S.ratings || {})[f.name]; if (sc && window.Together) b.append(el('i', 'face', Together.FACES[sc].e)); b.onclick = fn; return b; };
+  const tile = (f, on, fn) => { const b = el('button', 'ctile'); b.type = 'button'; b.setAttribute('aria-pressed', on); const t = el('div', 'tp'); t.append(visual(f)); b.append(t, el('b', null, f.name), el('small', 'ago', agoText(cookStats().last[f.name]))); const sc = (S.ratings || {})[f.name]; if (sc && window.Together) b.append(el('i', 'face', Together.FACES[sc].e)); b.onclick = fn; return b; };
   $('cMainLbl').textContent = cType === 'dinner' ? 'الطبق الرئيسي' : 'اختاري الأكلة';
   const g = $('cMain'); g.replaceChildren();
-  const mains = cType === 'dinner' ? all.slice().sort((x, y) => (roleOf(x) === 'side') - (roleOf(y) === 'side')) : all;
+  const CS = cookStats(), lk = f => CS.last[f.name] || '';
+  const mains = all.slice().sort((x, y) => (cType === 'dinner' ? (roleOf(x) === 'side') - (roleOf(y) === 'side') : 0) || (lk(x) < lk(y) ? -1 : lk(x) > lk(y) ? 1 : 0));
   if (!mains.length) g.append(el('div', 'empty', 'ما لقيت أكلة بهالاسم.'));
   mains.forEach(f => g.append(tile(f, cMain === f.name, () => { cMain = f.name; cSides.delete(f.name); $('cErr').textContent = ''; renderHand(); })));
   const sw = $('cSidesWrap'); sw.hidden = !(cType === 'dinner' && cMain);
@@ -622,33 +645,37 @@ function renderHand() {
       })));
   }
   $('hCook').disabled = !cMain;
-  $('hCook').textContent = cMain ? '🔥 يلا نطبخ ' + cMain + (cSides.size ? ' + ' + [...cSides].join(' و') : '') : '🔥 اختاري أكلة أول';
+  $('hCook').textContent = cMain ? '✅ ثبّتي ' + cMain + (cSides.size ? ' + ' + [...cSides].join(' و') : '') : '✅ اختاري أكلة أول';
 }
-$('hCook').onclick = () => { if (cMain) startCook(cType, {food: cMain, sides: [...cSides], how: 'hand'}); };
+$('hCook').onclick = () => { if (cMain) commitMeal(cType, {food: cMain, sides: [...cSides], how: 'hand'}); };
 $('cCat').onclick = () => { closeChoose(); showView('foods'); openCat(); };
 
-/* ---------- step 2: cook, step 3: reveal ---------- */
-function startCook(type, m) {
-  const gk = keyOf(addDays(today(), 1));
+/* ---------- commit: the choice IS the meal. random → reveal at once; by hand → plain card, no reveal ---------- */
+function commitMeal(type, m) {
+  const gk = keyOf(mealDate()), random = m.how === 'random';
   S.plan[gk] = S.plan[gk] || {};
-  S.plan[gk][type] = {food: m.food, sides: type === 'dinner' ? (m.sides || []) : [], changes: [], cooked: false, how: m.how || 'hand'};
+  S.plan[gk][type] = {food: m.food, sides: type === 'dinner' ? (m.sides || []) : [], changes: [], cooked: !random, cooked_at: new Date().toISOString(), how: m.how || 'hand'};
   save();
-  $('chooseSheet').hidden = true;
-  cook(type);
+  $('chooseSheet').hidden = true; document.body.style.overflow = '';
+  if (window.Together) Together.mealCooked(type);
+  if (random) cook(type); else render();
 }
+/* the reveal (random style). The old name `cook` stays because together.js calls it */
 function cook(type) {
-  const e = (S.plan[keyOf(addDays(today(), 1))] || {})[type]; if (!e) return;
-  const v = (e.meta && e.meta.vessel) || vesselOf(findFood(e.food));
-  document.body.style.overflow = 'hidden';
-  Kitchen.open(v, {title: (eater() ? 'اطبخ ' : 'نطبخ ') + TYPES[type].n + ' بكرا', sub: 'الخطوة ٢ من ٣ · ' + VESSEL_N[v],
-    onDone: () => openReveal(type), onSkip: () => openReveal(type, true), onClose: () => { document.body.style.overflow = ''; render(); }});
+  const e = (S.plan[keyOf(mealDate())] || {})[type]; if (!e) return;
+  const st = pickStyle(type);
+  if (st.v && window.Kitchen) {
+    document.body.style.overflow = 'hidden';
+    const done = () => openReveal(type, true, null, VESSEL_N[st.v]);
+    Kitchen.open(st.v, {title: 'اكشف ' + TYPES[type].n + ' اليوم 🎁', sub: VESSEL_N[st.v], onDone: done, onSkip: done, onClose: () => { document.body.style.overflow = ''; render(); }});
+  } else openReveal(type, false, st.m);
 }
 
 /* ---------- send to husband (phase 1: share) ---------- */
 function mealsText() {
-  const gk = keyOf(addDays(today(), 1)), p = S.plan[gk] || {};
+  const gk = keyOf(mealDate()), p = S.plan[gk] || {};
   const lines = TYPE_KEYS.filter(k => p[k] && p[k].cooked !== false).map(k => TYPES[k].n + ': ' + p[k].food + (p[k].sides && p[k].sides.length ? ' + ' + p[k].sides.join(' و') : ''));
-  return '🍽️ طبختلك أكلات بكرا (' + longDay(addDays(today(), 1)) + ')\n\n' + lines.join('\n') + '\n\nصحتين وعافية ❤️\nمن تطبيق أكلتنا';
+  return '🍽️ طبختلك أكلات اليوم (' + longDay(mealDate()) + ')\n\n' + lines.join('\n') + '\n\nصحتين وعافية ❤️\nمن تطبيق أكلتنا';
 }
 async function sendMeals() {
   const text = mealsText();
@@ -742,7 +769,7 @@ $('delBtn').onclick = () => {
 /* ---------- ingredients request + shopping list ---------- */
 let picked = new Set(), extras = [];
 function tomorrowMeals() {
-  const gk = keyOf(addDays(today(), 1)), p = S.plan[gk] || {};
+  const gk = keyOf(mealDate()), p = S.plan[gk] || {};
   return TYPE_KEYS.filter(k => p[k]).map(k => ({type: k, food: p[k].food, sides: p[k].sides || []}));
 }
 function chip(t) {
@@ -755,7 +782,7 @@ function openShop() {
   picked = new Set(); extras = [];
   const box = $('shopPick'); box.replaceChildren();
   const meals = tomorrowMeals();
-  if (!meals.length) box.append(el('p', 'mnote', 'اكشفوا أكلة بكرا أول، وبعدين اطلبوا مكوناتها.'));
+  if (!meals.length) box.append(el('p', 'mnote', 'اكشفوا أكلة اليوم أول، وبعدين اطلبوا مكوناتها.'));
   meals.forEach(m => {
     [m.food].concat(m.sides).forEach((name, i) => {
       const g = el('div', 'sgrp');
@@ -778,8 +805,8 @@ $('shopAdd').onclick = () => {
 $('shopExtra').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('shopAdd').click(); } };
 $('shopCancel').onclick = () => $('shopDlg').close();
 function shopText(items, note) {
-  const meals = tomorrowMeals(), day = longDay(addDays(today(), 1));
-  let t = '🛒 طلبية أكلات بكرا (' + day + ')\n';
+  const meals = tomorrowMeals(), day = longDay(mealDate());
+  let t = '🛒 طلبية أكلات اليوم (' + day + ')\n';
   meals.forEach(m => { t += '\n' + TYPES[m.type].n + ': ' + m.food + (m.sides.length ? ' + ' + m.sides.join(' و') : ''); });
   t += '\n\nالمطلوب:\n' + items.map(x => '• ' + x).join('\n');
   if (note) t += '\n\n📝 ' + note;
@@ -796,7 +823,7 @@ $('shopSend').onclick = async () => {
   const note = $('shopNote').value.trim();
   const old = (S.shop && S.shop.items) || [];
   const merged = old.filter(o => !o.done && !items.includes(o.t)).concat(items.map(t => ({t, done: false})));
-  S.shop = {items: merged, note, for: keyOf(addDays(today(), 1)), updated: Date.now()}; save(); render();
+  S.shop = {items: merged, note, for: keyOf(mealDate()), updated: Date.now()}; save(); render();
   if (linkedNow() && window.Together) { Together.shopSent(); $('shopDlg').close(); return; }
   const ok = await shareText(shopText(items, note));
   if (ok) $('shopDlg').close();
@@ -821,7 +848,9 @@ function renderShop() {
   items.forEach((it, i) => {
     const li = el('li'), lb = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = it.done; cb.id = 'sh' + i;
     cb.onchange = () => { it.done = cb.checked; save(); renderShop(); if (window.Together) Together.shopChanged(); };
-    lb.append(cb, el('span', it.done ? 'got' : '', it.t)); li.append(lb); ul.append(li);
+    lb.append(cb, el('span', it.done ? 'got' : '', it.t)); li.append(lb);
+    li.append(el('em', 'stag ' + (it.done ? 'ok' : it.st || 'wait'), it.done ? '✓ انجاب' : it.st === 'nf' ? '✕ ما لقاه' : it.st === 'tm' ? '⏰ بكرا' : 'لسا'));
+    ul.append(li);
   });
   if (S.shop.note) ul.append(el('li', 'mnote', '📝 ' + S.shop.note));
 }
@@ -865,8 +894,14 @@ const vName = v => v === 'foods' && S.role === 'husband' ? 'ذوقي' : VIEWS[v]
 let view = 'home';
 function setHead() {
   $('vTitle').textContent = vName(view);
-  $('sub').textContent = view === 'home' ? (window.Together && Together.hLabel ? Together.hLabel() + ' · ' : '') + 'أكلات بكرا · ' + longDay(addDays(today(), 1)) : view === 'foods' ? (S.role === 'husband' ? 'شو بتحب وشو ما بتحب' : 'كل الأكلات اللي بتحبوها') : view === 'days' ? (eater() ? 'شو طبختلك ست الكل' : 'شو طبختي وشو جاي') : view === 'house' ? 'البيت والعيلة والربط' : 'اللي لازم ينشرى';
-  const fb = document.querySelector('nav.bar button[data-v="foods"]'); fb.replaceChildren(el('span', null, S.role === 'husband' ? '😋' : '🍲'), document.createTextNode(vName('foods')));
+  document.body.dataset.v = view; document.body.dataset.role = S.role || '';
+  if (view === 'home' && window.Home) { const h = Home.head(); $('vTitle').textContent = h.t; $('sub').textContent = h.s; }
+  else $('sub').textContent = view === 'home' ? (window.Together && Together.hLabel ? Together.hLabel() + ' · ' : '') + 'أكلات اليوم · ' + longDay(mealDate()) : view === 'foods' ? (S.role === 'husband' ? 'شو بتحب وشو ما بتحب' : 'كل الأكلات اللي بتحبوها') : view === 'days' ? 'دفتر المطبخ' : view === 'house' ? 'البيت والعيلة والربط' : 'اللي لازم ينشرى';
+  const fb = document.querySelector('nav.bar button[data-v="foods"]');
+  if (window.ICON) {
+    const NI = {home: 'tools-kitchen-2', shop: 'paper-bag', days: 'notebook', foods: S.role === 'husband' ? 'mood-tongue' : 'book-2'};
+    document.querySelectorAll('nav.bar button').forEach(b => { const sp = b.querySelector('span'), keep = sp && sp.querySelector('b'); const ns = el('span'); ns.append(ICON(NI[b.dataset.v])); if (keep) ns.append(keep); b.replaceChildren(ns, document.createTextNode(b.dataset.v === 'home' ? 'اليوم' : vName(b.dataset.v))); });
+  } else fb.replaceChildren(el('span', null, S.role === 'husband' ? '😋' : '🍲'), document.createTextNode(vName('foods')));
   fb.hidden = S.role === 'son';
   $('praise').hidden = eater();
   $('shopNew').hidden = eater();
@@ -882,6 +917,7 @@ function showView(v) {
   setHead(); window.scrollTo(0, 0);
   if (v === 'house' && window.Together) Together.renderHouse();
   if (v === 'shop') renderShop();
+  if (v === 'home' && typeof S !== 'undefined' && S && S.plan) try { render(); } catch (e) {}
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
 }
 document.querySelectorAll('nav.bar button').forEach(b => { b.onclick = () => showView(b.dataset.v); });
@@ -893,7 +929,7 @@ function linkedNow() { return !!(S.link && S.link.house_id); }
 /* who eats (and shops) vs who cooks: سي السيد and the sons eat; ست الكل and the daughters cook */
 function eater() { return S.role === 'husband' || S.role === 'son'; }
 window.App = {get S() { return S; }, save, render, showView, view: () => view, TYPES, TYPE_KEYS, findFood, visual, imgOf, emojiOf, modeOf, vesselOf, ingOf, ingrOf, appOf,
-  keyOf, today, addDays, longDay, praise, PLATE, el, openReveal, cook, openShop, VESSEL_N, MODE_NAMES, CATALOG, BY_NAME, startCook, eater, KEY: K};
+  keyOf, today, addDays, longDay, praise, PLATE, el, openReveal, cook, openShop, VESSEL_N, MODE_NAMES, CATALOG, BY_NAME, commitMeal, pickMeal, mealDate, openPick, eater, randomPick, openChoose, sendMeals, KEY: K};
 showView(location.hash.slice(1) || 'home');
 render();
 setInterval(() => { if ($('revealSheet').hidden && !document.querySelector('dialog[open]')) render(); }, 60000);

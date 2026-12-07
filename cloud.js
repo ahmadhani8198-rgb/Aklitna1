@@ -72,7 +72,11 @@ const fn = (name, body) => req('POST', '/functions/v1/' + name, body);
 let flushing = null;
 function emit(n) { try { if (G.dispatchEvent && typeof CustomEvent !== 'undefined' && G.document) G.dispatchEvent(new CustomEvent('cloud', {detail: {pending: n}})); } catch (e) {} }
 async function pending() { return ((await get('outbox')) || []).length; }
-async function queue(op) {
+/* every read-modify-write of the outbox goes one at a time, so two quick writes (a pantry row + the shopping list) can't overwrite each other */
+let qlock = Promise.resolve();
+const locked = fn => { const r = qlock.then(fn); qlock = r.catch(() => {}); return r; };
+const queue = op => locked(() => queue1(op));
+async function queue1(op) {
   if (op.notify && !op.notify.house_id && op.body && op.body.house_id) op.notify = Object.assign({house_id: op.body.house_id}, op.notify);
   if (op.notify && !op.notify.house_id && op.body && op.body.p_house) op.notify = Object.assign({house_id: op.body.p_house}, op.notify);
   const list = (await get('outbox')) || [];
@@ -104,8 +108,8 @@ function flush() {
         if (!e.status) break;                 /* offline: try later */
         if (e.status === 401) break;          /* session problem: try later */
       }                                       /* other 4xx/5xx: drop the op so the queue never jams */
-      const now = ((await get('outbox')) || []).filter(o => o.id !== op.id);
-      await set('outbox', now); emit(now.length);
+      const now = await locked(async () => { const l = ((await get('outbox')) || []).filter(o => o.id !== op.id); await set('outbox', l); return l; });
+      emit(now.length);
     }
     const n = await pending(); emit(n); return n;
   })().finally(() => { flushing = null; });
@@ -153,15 +157,22 @@ async function pull(fromDay) {
   await flush();
   const list = await houses(), h = me.house_id;
   const shopIds = [...new Set([h].concat(list.filter(x => x.role === 'husband' || x.role === 'son').map(x => x.house_id)))];
-  const [meals, shop, messages, ratings, invites] = await Promise.all([
+  let extraOk = true;
+  const soft = p => p.catch(() => { extraOk = false; return []; });      /* v22 tables: a database that wasn't upgraded yet just returns nothing */
+  const [meals, shop, messages, ratings, invites, pantry, wheels, wpicks] = await Promise.all([
     req('GET', '/rest/v1/meals?select=*&house_id=eq.' + h + '&day=gte.' + fromDay + '&order=day.asc'),
     req('GET', '/rest/v1/shop?select=*&house_id=in.(' + shopIds.join(',') + ')'),
     req('GET', '/rest/v1/messages?select=*&house_id=eq.' + h + '&order=created_at.desc&limit=40'),
     req('GET', '/rest/v1/ratings?select=*&house_id=eq.' + h),
-    req('GET', '/rest/v1/invites?select=*&day=gte.' + fromDay + '&order=day.asc').catch(() => [])
+    req('GET', '/rest/v1/invites?select=*&day=gte.' + fromDay + '&order=day.asc').catch(() => []),
+    soft(req('GET', '/rest/v1/pantry?select=*&house_id=eq.' + h)),
+    soft(req('GET', '/rest/v1/wheels?select=*&house_id=eq.' + h + '&day=gte.' + fromDay)),
+    soft(req('GET', '/rest/v1/wheel_picks?select=*&house_id=eq.' + h + '&day=gte.' + fromDay))
   ]);
+  if (extraOk && !(await get('extraOk'))) { await set('extraOk', true); if (ws) { liveStop(); live(); } }
   const shops = shop || [];
-  return {meals: meals || [], shop: shops.find(x => x.house_id === h) || null, shops, messages: messages || [], ratings: ratings || [], invites: invites || []};
+  return {meals: meals || [], shop: shops.find(x => x.house_id === h) || null, shops, messages: messages || [], ratings: ratings || [], invites: invites || [],
+    pantry: pantry || [], wheels: wheels || [], wpicks: wpicks || [], extra: extraOk};
 }
 
 /* ---------- push ---------- */
@@ -195,12 +206,13 @@ function live(onChange) {
     const url = CFG().url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(CFG().key) + '&vsn=1.0.0';
     try { ws = new WebSocket(url); } catch (e) { liveState = 'error'; return retry(); }
     liveState = 'connecting';
-    const topic = 'realtime:aklatna-' + me.house_id, list = await houses();
+    const topic = 'realtime:aklatna-' + me.house_id, list = await houses(), extra = !!(await get('extraOk'));
     const shopIds = [...new Set([me.house_id].concat(list.filter(x => x.role === 'husband' || x.role === 'son').map(x => x.house_id)))];
     ws.onopen = () => {
       const tables = ['meals', 'messages', 'ratings'].map(table => ({event: '*', schema: 'public', table, filter: 'house_id=eq.' + me.house_id}));
       tables.push({event: '*', schema: 'public', table: 'shop', filter: shopIds.length > 1 ? 'house_id=in.(' + shopIds.join(',') + ')' : 'house_id=eq.' + me.house_id});
       tables.push({event: '*', schema: 'public', table: 'invites'});
+      if (extra) ['pantry', 'wheels', 'wheel_picks'].forEach(table => tables.push({event: '*', schema: 'public', table, filter: 'house_id=eq.' + me.house_id}));
       ws.send(JSON.stringify({topic, event: 'phx_join', ref: '1', payload: {config: {broadcast: {self: false}, presence: {key: ''}, postgres_changes: tables}, access_token: s.at}}));
       clearInterval(hb); hb = setInterval(() => { try { ws.send(JSON.stringify({topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb'})); } catch (e) {} }, 25000);
     };
@@ -239,5 +251,6 @@ async function testPush(house_id) {
   catch (e) { await set('lastNotify', {at: Date.now(), ok: false, status: e.status || 0, msg: e.message}); return {ok: false, status: e.status || 0, msg: e.message}; }
 }
 
-G.Cloud = {ready, get, set, queue, flush, pending, createHouse, joinHouse, leaveHouse, info, pull, enablePush, me: () => get('me'), live, liveStop, liveState: () => liveState, check, testPush, houses, setActive, setName, link, unlink, rpc};
+const uid = async () => (await token()).uid;
+G.Cloud = {uid, req, ready, get, set, queue, flush, pending, createHouse, joinHouse, leaveHouse, info, pull, enablePush, me: () => get('me'), live, liveStop, liveState: () => liveState, check, testPush, houses, setActive, setName, link, unlink, rpc};
 })(self);

@@ -1,0 +1,431 @@
+    <section id="stage" class="relative h-[310px] mx-3.5 my-1 rounded-[1.8rem] bg-gradient-to-b from-[#fdf6e3] to-[#f5e1c3] border-2 border-[#ebd5b7] flex flex-col items-center justify-center overflow-hidden shadow-inner">
+
+      <!-- أشعة الشمس الدوارة خلف النتيجة -->
+      <div id="sunbeams" class="sunbeams"></div>
+
+      <!-- طبقات المؤثرات العليا (زينة، انفجار، فلاش) -->
+      <div id="garnishLayer" class="absolute inset-0 pointer-events-none z-40"></div>
+      <div id="burstLayer" class="absolute inset-0 pointer-events-none z-40"></div>
+      <div id="flashLayer" class="hidden absolute inset-0 bg-white pointer-events-none z-50"></div>
+
+      <!-- شريط التلميح العلوي -->
+      <div id="stageHint" class="absolute top-2.5 z-30 text-[11px] font-extrabold text-[#78350f] bg-white/92 backdrop-blur-sm px-3.5 py-1 rounded-full border border-[#f3e2c7] shadow-sm text-center max-w-[92%]">
+        امسح القصدير بإصبعك أو اضغط مطولاً لكشف الطبق! 🪙
+      </div>
+
+      <!-- =========================================================
+           بطاقة النتيجة النهائية (تُستخدم تحت الأغطية أو تظهر عند الكشف)
+           ========================================================= -->
+      <div id="revealCard" class="hidden relative z-10 flex flex-col items-center text-center px-2">
+        <div class="relative overflow-hidden bg-white/95 backdrop-blur-md border-4 border-[#f59e0b] rounded-[1.75rem] p-3.5 shadow-[0_18px_38px_rgba(180,83,9,0.28)] w-64">
+          <!-- شريط اللمعة الذهبية -->
+          <div id="goldenSweep" class="hidden absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-amber-200/85 to-transparent pointer-events-none"></div>
+
+          <div class="flex items-center justify-center gap-1.5 mb-1">
+            <span id="resCategoryBadge" class="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#fef3c7] text-[#b45309] border border-[#fde68a]">
+              غداء وطبيخ 🍛
+            </span>
+            <span id="resIngredientsMini" class="text-xs bg-[#fdf6e3] px-2 py-0.5 rounded-full border border-[#f3e2c7]">
+              🍆🍚🍗
+            </span>
+          </div>
+
+          <!-- رسم SVG مخصص للطبق -->
+          <div id="resDishSvg" class="w-32 h-22 mx-auto my-0.5 flex items-center justify-center"></div>
+
+          <h2 id="resDishTitle" class="text-xl sm:text-2xl font-black text-[#4a2c18] mt-0.5">مقلوبة</h2>
+          <p id="resDishDesc" class="text-[11px] font-bold text-[#78350f] mt-0.5 leading-snug">
+            طبقات الرز والباذنجان والدجاج المحمّر!
+          </p>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           1. كشط القصدير أو ورق الزبدة الساخن (Foil Scratch)
+           ========================================================= -->
+      <div id="scene-foil" class="mode-scene hidden absolute inset-0 z-20 flex items-center justify-center">
+        <div id="foilWrapper" class="relative w-64 h-56 rounded-[1.75rem] overflow-hidden shadow-xl border-4 border-[#cbd5e1] cursor-crosshair touch-none">
+          <canvas id="foilCanvas" class="w-full h-full block"></canvas>
+          <div id="foilProgressPill" class="absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/65 text-white text-[10px] font-black px-3 py-0.5 rounded-full pointer-events-none">
+            مكشوط: <span id="foilPercent">0</span>%
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           2. شعلة الموقد والغليان السحري (Stove Flame & Bubble)
+           ========================================================= -->
+      <div id="scene-flame" class="mode-scene hidden relative z-20 w-full h-full flex flex-col items-center justify-center">
+        <div class="relative w-64 h-60 flex items-center justify-center">
+          <div class="absolute inset-4 rounded-full border-4 border-dashed border-amber-400/60"></div>
+          <div id="bubblesContainer" class="absolute inset-0 z-20"></div>
+          <div id="stoveFlameBox" onclick="energizeFlame()" class="relative z-10 flex flex-col items-center justify-center cursor-pointer transition-transform duration-200" style="transform: scale(0.85);">
+            <svg width="120" height="130" viewBox="0 0 130 140" class="overflow-visible">
+              <rect x="25" y="114" width="80" height="14" rx="7" fill="#334155" stroke="#4a2c18" stroke-width="3.5"/>
+              <rect x="40" y="106" width="50" height="10" rx="4" fill="#64748b" stroke="#4a2c18" stroke-width="3"/>
+              <path d="M65 20 C35 55, 28 88, 45 106 L85 106 C102 88, 95 55, 65 20 Z" fill="#f97316" stroke="#4a2c18" stroke-width="3.5" class="flame-dance"/>
+              <path d="M65 42 C46 66, 42 90, 53 106 L77 106 C88 90, 84 66, 65 42 Z" fill="#facc15" class="flame-dance"/>
+              <path d="M65 72 C56 84, 54 96, 60 106 L70 106 C76 96, 74 84, 65 72 Z" fill="#38bdf8"/>
+            </svg>
+            <span id="flamePowerText" class="text-[11px] font-black text-orange-700 bg-amber-100/95 px-2.5 py-0.5 rounded-full border border-amber-300 -mt-1">
+              الطاقة: 0 / 5 🔥
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           3. قالب الكعك / الكنافة المقلوبة (Upside-Down Flip)
+           ========================================================= -->
+      <div id="scene-flip" class="mode-scene hidden relative z-20 flex flex-col items-center justify-center mt-4">
+        <svg width="220" height="195" viewBox="0 0 230 210" class="overflow-visible">
+          <ellipse cx="115" cy="182" rx="92" ry="13" fill="rgba(74,44,24,0.16)" />
+          <ellipse cx="115" cy="170" rx="95" ry="18" fill="#ffffff" stroke="#4a2c18" stroke-width="4.5"/>
+          <ellipse cx="115" cy="168" rx="76" ry="11" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <g id="upsideDownMold" style="transition: transform 0.35s ease-out;">
+            <path d="M52 72 L178 72 L192 164 L38 164 Z" fill="url(#copperMoldGrad)" stroke="#4a2c18" stroke-width="4.5" stroke-linejoin="round"/>
+            <line x1="76" y1="74" x2="68" y2="162" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="115" y1="74" x2="115" y2="162" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="154" y1="74" x2="162" y2="162" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="32" y="158" width="166" height="10" rx="5" fill="#b45309" stroke="#4a2c18" stroke-width="3.5"/>
+            <path d="M58 88 L50 144" stroke="#fef08a" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+          </g>
+          <defs>
+            <linearGradient id="copperMoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="50%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div id="flipCountdownBadge" class="hidden absolute top-12 bg-amber-600 text-white text-2xl font-black w-12 h-12 rounded-full flex items-center justify-center shadow-lg border-2 border-white">3</div>
+      </div>
+
+      <!-- =========================================================
+           4. خلط البهارات في الهاون (Mortar & Pestle)
+           ========================================================= -->
+      <div id="scene-mortar" class="mode-scene hidden relative z-20 flex flex-col items-center justify-center mt-5">
+        <div id="mortarBox" onclick="poundMortarOnce()" class="relative cursor-pointer flex flex-col items-center">
+          <svg width="210" height="190" viewBox="0 0 210 195" class="overflow-visible">
+            <ellipse cx="105" cy="176" rx="70" ry="11" fill="rgba(74,44,24,0.16)" />
+            <!-- المدقة النحاسية -->
+            <g id="pestleEl">
+              <path d="M126 24 C134 18, 146 24, 142 36 L112 104 L96 96 Z" fill="#b45309" stroke="#4a2c18" stroke-width="4" stroke-linejoin="round"/>
+              <circle cx="136" cy="27" r="9" fill="#f59e0b" stroke="#4a2c18" stroke-width="3.5"/>
+            </g>
+            <!-- وعاء الهاون النحاسي -->
+            <path d="M46 88 L164 88 C162 135, 146 160, 128 164 L134 174 L76 174 L82 164 C64 160, 48 135, 46 88 Z" fill="url(#copperMoldGrad)" stroke="#4a2c18" stroke-width="4.5" stroke-linejoin="round"/>
+            <rect x="40" y="80" width="130" height="12" rx="6" fill="#d97706" stroke="#4a2c18" stroke-width="4"/>
+            <!-- نقوش على الهاون -->
+            <path d="M58 114 Q105 126 152 114" fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M64 134 Q105 144 146 134" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+          <span id="mortarCountBadge" class="text-[11px] font-black text-amber-900 bg-amber-200/90 px-3 py-0.5 rounded-full border border-amber-400 -mt-2">
+            الدقّات: 0 / 5 🌿
+          </span>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           5. الخبز المنفوخ في الفرن / الطابون (Puffed Taboon Bread)
+           ========================================================= -->
+      <div id="scene-taboon" class="mode-scene hidden relative z-20 flex flex-col items-center justify-center mt-4">
+        <svg width="240" height="195" viewBox="0 0 240 200" class="overflow-visible">
+          <!-- أرضية الطابون المتوهجة بالجمر -->
+          <ellipse cx="120" cy="172" rx="102" ry="18" fill="#7c2d12" stroke="#4a2c18" stroke-width="4"/>
+          <ellipse cx="120" cy="170" rx="88" ry="12" fill="#ea580c" opacity="0.8"/>
+
+          <!-- رغيف الخبز المنفوخ (مقسوم لنصفين ينشقان عند الكشف) -->
+          <g id="taboonBreadWhole">
+            <g id="breadLeftHalf">
+              <path d="M30 162 C30 85, 120 75, 120 75 L120 166 C75 168, 30 166, 30 162 Z" fill="#fde68a" stroke="#4a2c18" stroke-width="4"/>
+              <!-- بقع تحمير الطابون -->
+              <ellipse cx="68" cy="118" rx="12" ry="7" fill="#b45309" opacity="0.65"/>
+              <ellipse cx="95" cy="96" rx="10" ry="6" fill="#92400e" opacity="0.6"/>
+              <circle cx="52" cy="142" r="6" fill="#d97706" opacity="0.55"/>
+            </g>
+            <g id="breadRightHalf">
+              <path d="M210 162 C210 85, 120 75, 120 75 L120 166 C165 168, 210 166, 210 162 Z" fill="#fcd34d" stroke="#4a2c18" stroke-width="4"/>
+              <ellipse cx="172" cy="120" rx="13" ry="7" fill="#b45309" opacity="0.65"/>
+              <ellipse cx="145" cy="98" rx="10" ry="6" fill="#92400e" opacity="0.6"/>
+              <circle cx="186" cy="142" r="6" fill="#d97706" opacity="0.55"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- =========================================================
+           6. السلة التراثية المنسوجة (Woven Heritage Basket)
+           ========================================================= -->
+      <div id="scene-basket" class="mode-scene hidden relative z-20 flex flex-col items-center justify-center mt-4">
+        <svg width="220" height="195" viewBox="0 0 230 210" class="overflow-visible">
+          <ellipse cx="115" cy="180" rx="90" ry="13" fill="rgba(74,44,24,0.16)" />
+          <ellipse cx="115" cy="166" rx="92" ry="18" fill="#d97706" stroke="#4a2c18" stroke-width="4.5"/>
+          <ellipse cx="115" cy="164" rx="76" ry="12" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
+          <g id="heritageBasketLid">
+            <path d="M100 54 C100 38, 130 38, 130 54" fill="none" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+            <path d="M34 160 C38 72, 192 72, 196 160 Z" fill="#eab308" stroke="#4a2c18" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M48 134 Q115 122 182 134" fill="none" stroke="#a16207" stroke-width="3.5" stroke-dasharray="10 6"/>
+            <path d="M62 108 Q115 98 168 108" fill="none" stroke="#a16207" stroke-width="3.5" stroke-dasharray="10 6"/>
+            <path d="M38 148 Q115 138 192 148" fill="none" stroke="#dc2626" stroke-width="9"/>
+            <path d="M44 148 Q115 138 186 148" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="6 8"/>
+            <circle cx="115" cy="118" r="7" fill="#dc2626" stroke="#4a2c18" stroke-width="2"/>
+            <circle cx="92" cy="122" r="5" fill="#16a34a" stroke="#4a2c18" stroke-width="2"/>
+            <circle cx="138" cy="122" r="5" fill="#16a34a" stroke="#4a2c18" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- =========================================================
+           7. آلة السحب / كبسولة الوصفات (Gachapon Capsule)
+           ========================================================= -->
+      <div id="scene-capsule" class="mode-scene hidden relative z-20 flex flex-col items-center justify-center mt-4">
+        <div class="relative w-48 h-52 flex items-center justify-center">
+          <div class="absolute inset-0 rounded-[2.4rem] bg-gradient-to-br from-white/75 via-sky-100/40 to-amber-100/50 border-4 border-[#94a3b8] shadow-inner overflow-hidden">
+            <div class="absolute top-3 right-3 w-4 h-20 bg-white/60 rounded-full rotate-12"></div>
+            <div class="absolute bottom-0 inset-x-0 h-10 bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#d97706] border-t-4 border-[#4a2c18] flex items-center justify-center">
+              <div class="w-7 h-7 rounded-full bg-white border-4 border-[#4a2c18] flex items-center justify-center">
+                <div class="w-3.5 h-1 bg-[#4a2c18] rounded"></div>
+              </div>
+            </div>
+          </div>
+          <div id="gachaponCapsule" class="relative z-10 -mt-5">
+            <svg width="96" height="96" viewBox="0 0 110 110" class="overflow-visible">
+              <g id="capsuleTopHalf">
+                <path d="M15 55 A40 40 0 0 1 95 55 Z" id="capsuleColorFill" fill="#16a34a" stroke="#4a2c18" stroke-width="4.5"/>
+                <path d="M28 42 A26 26 0 0 1 56 24" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.8"/>
+              </g>
+              <g id="capsuleBottomHalf">
+                <path d="M15 55 A40 40 0 0 0 95 55 Z" fill="#fffbeb" stroke="#4a2c18" stroke-width="4.5"/>
+                <text x="55" y="78" text-anchor="middle" font-size="20" font-weight="900" fill="#d97706">؟</text>
+              </g>
+              <rect id="capsuleBelt" x="13" y="51" width="84" height="8" rx="4" fill="#fbbf24" stroke="#4a2c18" stroke-width="3.5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           8. نفخ البخار / مسح الدخان (Steam & Spice Fog Wipe)
+           ========================================================= -->
+      <div id="scene-fog" class="mode-scene hidden absolute inset-0 z-20 flex items-center justify-center">
+        <div id="fogWrapper" class="relative w-68 h-60 rounded-[1.8rem] overflow-hidden cursor-crosshair touch-none">
+          <canvas id="fogCanvas" class="w-full h-full block"></canvas>
+          <div id="fogProgressPill" class="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[#4a2c18]/75 text-white text-[10px] font-black px-3 py-0.5 rounded-full pointer-events-none">
+            انقشاع البخار: <span id="fogPercent">0</span>% 💨
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           9. الفقاعة السحرية المنفجرة (Magic Bubble Pop)
+           ========================================================= -->
+      <div id="scene-bubble" class="mode-scene hidden relative z-20 flex items-center justify-center">
+        <div id="giantMagicBubble" onclick="popGiantMagicBubble()" class="giant-bubble-float relative w-52 h-52 rounded-full border-4 border-white/90 flex flex-col items-center justify-center cursor-pointer transition-transform active:scale-95">
+          <!-- انعكاس ضوء الفقاعة -->
+          <div class="absolute top-5 right-7 w-10 h-5 bg-white/80 rounded-full -rotate-35"></div>
+          <div class="absolute top-11 right-5 w-3.5 h-3.5 bg-white/75 rounded-full"></div>
+          <!-- أيقونة ظل الطبق داخل الفقاعة -->
+          <span id="bubbleSilhouetteEmoji" class="text-6xl opacity-75 drop-shadow">🍲</span>
+          <span class="mt-2 text-[11px] font-black text-[#4a2c18] bg-white/80 px-3 py-0.5 rounded-full">انقر لتفجير الفقاعة! 🫧</span>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           10. فكّ حزام أو رباط الهدية (Gift Ribbon Untie)
+           ========================================================= -->
+      <div id="scene-ribbon" class="mode-scene hidden relative z-20 flex items-center justify-center">
+        <div id="giftBoxStage" onclick="untieGiftRibbon()" class="relative w-64 h-56 rounded-[1.8rem] bg-[#fffbeb] border-4 border-[#f59e0b] shadow-xl overflow-hidden flex items-center justify-center cursor-pointer">
+          <!-- الغلاف العلوي والسفلي -->
+          <div id="giftPanelTop" class="absolute top-0 inset-x-0 h-1/2 bg-gradient-to-b from-[#fef3c7] to-[#fde68a] border-b-2 border-amber-300 transition-transform duration-700"></div>
+          <div id="giftPanelBottom" class="absolute bottom-0 inset-x-0 h-1/2 bg-gradient-to-t from-[#fef3c7] to-[#fde68a] border-t-2 border-amber-300 transition-transform duration-700"></div>
+
+          <!-- الشريط العمودي والأفقي -->
+          <div id="ribbonVert" class="absolute inset-y-0 w-9 bg-gradient-to-r from-red-700 via-red-600 to-red-700 border-x-2 border-amber-300 transition-all duration-500"></div>
+          <div id="ribbonHoriz" class="absolute inset-x-0 h-9 bg-gradient-to-b from-red-700 via-red-600 to-red-700 border-y-2 border-amber-300 transition-all duration-500"></div>
+
+          <!-- عقدة الفيونكة الذهبية والحمراء في المنتصف -->
+          <div id="ribbonBow" class="relative z-10 flex flex-col items-center">
+            <div class="w-16 h-16 rounded-full bg-red-600 border-4 border-amber-300 shadow-lg flex items-center justify-center text-3xl">
+              🎀
+            </div>
+            <span class="mt-1.5 text-[10px] font-black text-white bg-red-700/90 px-2.5 py-0.5 rounded-full shadow">اسحب لفك الرباط!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           11. تجميع المكونات السريع (Ingredient Snap Assembly)
+           ========================================================= -->
+      <div id="scene-snap" class="mode-scene hidden relative z-20 w-full h-full flex items-center justify-center">
+        <div id="snapTargetRing" class="w-28 h-28 rounded-full border-4 border-dashed border-amber-500/80 bg-white/60 flex items-center justify-center shadow-inner transition-transform duration-200">
+          <span class="text-3xl">🍽️</span>
+        </div>
+        <div id="snapIngredientsLayer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+      </div>
+
+      <!-- =========================================================
+           12. مغناطيس المكونات (Ingredient Magnet)
+           ========================================================= -->
+      <div id="scene-magnet" class="mode-scene hidden relative z-20 w-full h-full flex items-center justify-center">
+        <div id="magnetCore" class="relative z-10 w-20 h-20 rounded-full bg-white border-4 border-red-500 shadow-lg flex items-center justify-center text-4xl transition-transform duration-200">
+          🧲
+        </div>
+        <div id="magnetParticlesLayer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+      </div>
+
+      <!-- =========================================================
+           13. ستارة الضوء / عدسة الكاميرا (Iris Spotlight Aperture)
+           ========================================================= -->
+      <div id="scene-iris" class="mode-scene hidden absolute inset-0 z-20 flex items-center justify-center bg-[#1c130d] transition-all duration-700">
+        <div id="irisApertureCircle" class="w-16 h-16 rounded-full border-4 border-amber-400/80 bg-amber-200/10 flex items-center justify-center shadow-[0_0_50px_rgba(251,191,36,0.4)] transition-all duration-700">
+          <span class="text-2xl text-amber-300">📷</span>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           14. فقاعات الطهي / الغليان المتصاعد (Rising Simmer Bubbles)
+           ========================================================= -->
+      <div id="scene-rising" class="mode-scene hidden absolute inset-0 z-20 flex items-center justify-center">
+        <div id="risingMaskBox" class="relative w-64 h-56 rounded-[1.8rem] bg-[#fffbeb] border-4 border-amber-300 overflow-hidden flex items-center justify-center">
+          <div id="risingBubblesLayer" class="absolute inset-0"></div>
+          <span class="relative z-10 text-xs font-black text-amber-800 bg-white/85 px-3 py-1 rounded-full shadow">تصاعد فقاعات الطهي... 🫧</span>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           15. البطاقة المقلوبة ثلاثية الأبعاد (3D Heritage Card Flip)
+           ========================================================= -->
+      <div id="scene-card3d" class="mode-scene hidden relative z-20 flex items-center justify-center perspective-1000">
+        <div id="card3dInner" onclick="flip3DCardNow()" class="preserve-3d relative w-64 h-56 cursor-pointer">
+          <!-- الوجه الخلفي التراثي -->
+          <div class="backface-hidden absolute inset-0 rounded-[1.8rem] bg-gradient-to-br from-[#78350f] via-[#92400e] to-[#451a03] border-4 border-[#fbbf24] shadow-2xl p-4 flex flex-col items-center justify-center text-amber-100">
+            <div class="w-full h-full border-2 border-dashed border-amber-300/60 rounded-2xl flex flex-col items-center justify-center p-3">
+              <span class="text-4xl mb-2">🕌</span>
+              <span class="text-sm font-black text-amber-200">وصفة اليوم السرية</span>
+              <span class="text-[10px] font-bold text-amber-300/90 mt-1">انقر لقلب البطاقة 180°</span>
+            </div>
+          </div>
+          <!-- الوجه الأمامي (سيتم عرض النتيجة عليه) -->
+          <div id="card3dFrontSlot" class="backface-hidden rotate-y-180 absolute inset-0 flex items-center justify-center"></div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           16. الميزان أو عدّاد الشهية (Appetite Meter Gauge)
+           ========================================================= -->
+      <div id="scene-gauge" class="mode-scene hidden relative z-20 flex flex-col items-center justify-center">
+        <svg width="240" height="160" viewBox="0 0 240 160" class="overflow-visible">
+          <!-- قوس العداد بأربعة ألوان -->
+          <path d="M 30 130 A 90 90 0 0 1 75 52" fill="none" stroke="#22c55e" stroke-width="20" stroke-linecap="round"/>
+          <path d="M 75 52 A 90 90 0 0 1 120 40" fill="none" stroke="#f59e0b" stroke-width="20"/>
+          <path d="M 120 40 A 90 90 0 0 1 165 52" fill="none" stroke="#ef4444" stroke-width="20"/>
+          <path d="M 165 52 A 90 90 0 0 1 210 130" fill="none" stroke="#ec4899" stroke-width="20" stroke-linecap="round"/>
+
+          <!-- تسميات المستويات -->
+          <text x="24" y="150" font-size="11" font-weight="900" fill="#15803d">خفيف 🥗</text>
+          <text x="72" y="32" font-size="11" font-weight="900" fill="#b45309">دسم 🍖</text>
+          <text x="148" y="32" font-size="11" font-weight="900" fill="#b91c1c">حار 🌶️</text>
+          <text x="184" y="150" font-size="11" font-weight="900" fill="#be185d">حلو 🍯</text>
+
+          <!-- إبرة المؤشر المتحركة -->
+          <g id="gaugeNeedleGroup" style="transform-origin: 120px 130px; transform: rotate(-75deg); transition: transform 0.15s ease-out;">
+            <polygon points="116,130 120,52 124,130" fill="#4a2c18"/>
+            <circle cx="120" cy="130" r="11" fill="#f59e0b" stroke="#4a2c18" stroke-width="3.5"/>
+          </g>
+        </svg>
+        <span id="gaugeStatusLabel" class="text-xs font-black text-[#4a2c18] bg-white/90 px-3.5 py-1 rounded-full border border-amber-300 shadow-sm mt-1">
+          عدّاد الشهية جاهز للقياس! 🧭
+        </span>
+      </div>
+
+      <!-- =========================================================
+           17. المرآة السحرية / انعكاس القهوة والشاي (Coffee & Tea Ripples)
+           ========================================================= -->
+      <div id="scene-coffee" class="mode-scene hidden relative z-20 flex items-center justify-center">
+        <div class="relative w-52 h-52 rounded-full bg-white border-4 border-[#d97706] shadow-2xl flex items-center justify-center">
+          <!-- يد الفنجان -->
+          <div class="absolute -left-6 w-8 h-12 rounded-l-full border-4 border-[#d97706] bg-white -z-10"></div>
+          <!-- سطح القهوة العربية الذهبية / الشاي -->
+          <div class="relative w-44 h-44 rounded-full bg-gradient-to-br from-[#78350f] via-[#451a03] to-[#270e02] overflow-hidden flex items-center justify-center shadow-inner">
+            <!-- دوائر التموج السحرية -->
+            <div class="ripple-ring absolute w-24 h-24 rounded-full border border-amber-300/70"></div>
+            <div class="ripple-ring absolute w-24 h-24 rounded-full border border-amber-200/60" style="animation-delay: 0.45s;"></div>
+            <div class="ripple-ring absolute w-24 h-24 rounded-full border border-amber-100/50" style="animation-delay: 0.9s;"></div>
+            <span id="coffeeReflectionIcon" class="text-5xl opacity-35 transition-all duration-700 scale-75">☕</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           18. تقطيع الشرائح بالسكين (Chef Knife Slice Fan)
+           ========================================================= -->
+      <div id="scene-knife" class="mode-scene hidden relative z-20 flex items-center justify-center">
+        <div id="knifeCoverBox" class="relative w-64 h-56 rounded-[1.8rem] overflow-hidden border-4 border-[#94a3b8] shadow-xl flex">
+          <!-- 6 شرائح تنفتح كالمروحة -->
+          <div class="knife-slice flex-1 h-full bg-gradient-to-b from-slate-200 to-slate-300 border-l border-slate-400/50 transition-transform duration-700 origin-bottom"></div>
+          <div class="knife-slice flex-1 h-full bg-gradient-to-b from-slate-100 to-slate-300 border-l border-slate-400/50 transition-transform duration-700 origin-bottom"></div>
+          <div class="knife-slice flex-1 h-full bg-gradient-to-b from-slate-200 to-slate-300 border-l border-slate-400/50 transition-transform duration-700 origin-bottom"></div>
+          <div class="knife-slice flex-1 h-full bg-gradient-to-b from-slate-100 to-slate-300 border-l border-slate-400/50 transition-transform duration-700 origin-bottom"></div>
+          <div class="knife-slice flex-1 h-full bg-gradient-to-b from-slate-200 to-slate-300 border-l border-slate-400/50 transition-transform duration-700 origin-bottom"></div>
+          <div class="knife-slice flex-1 h-full bg-gradient-to-b from-slate-100 to-slate-300 transition-transform duration-700 origin-bottom"></div>
+
+          <!-- خط السكين الضوئي -->
+          <div id="knifeBeam" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-72 h-2 bg-white shadow-[0_0_18px_#fff,0_0_30px_#38bdf8] rounded-full"></div>
+          </div>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span class="text-4xl">🔪</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           19. موجة التوابل والزعفران (Saffron & Sumac Wave)
+           ========================================================= -->
+      <div id="scene-spice" class="mode-scene hidden absolute inset-0 z-20 overflow-hidden flex items-center justify-center">
+        <div class="text-center">
+          <span class="text-5xl">🌶️</span>
+          <p class="text-xs font-black text-[#78350f] mt-1">موجات الزعفران والسماق الدافئة</p>
+        </div>
+        <!-- 3 موجات لونية حريرية متتالية -->
+        <div id="spiceWave1" class="hidden absolute inset-0 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 opacity-95"></div>
+        <div id="spiceWave2" class="hidden absolute inset-0 bg-gradient-to-r from-rose-800 via-red-600 to-rose-800 opacity-95"></div>
+        <div id="spiceWave3" class="hidden absolute inset-0 bg-gradient-to-r from-amber-700 via-orange-500 to-amber-700 opacity-95"></div>
+      </div>
+
+      <!-- =========================================================
+           20. رفع السفرة / الغطاء القماشي (Embroidered Cloth Lift)
+           ========================================================= -->
+      <div id="scene-cloth" class="mode-scene hidden relative z-20 flex items-center justify-center">
+        <div id="embroideredCloth" onclick="liftEmbroideredCloth()" class="relative w-64 h-56 rounded-[1.8rem] bg-[#fffdf8] border-4 border-[#dc2626] shadow-2xl p-4 flex flex-col items-center justify-center cursor-pointer overflow-hidden">
+          <!-- نقوش تطريز تراثية على حواف المنديل -->
+          <div class="absolute inset-2 border-4 border-dashed border-[#dc2626] rounded-2xl pointer-events-none"></div>
+          <div class="absolute inset-4 border-2 border-[#16a34a] rounded-xl pointer-events-none"></div>
+          <span class="text-4xl mb-1">🪡</span>
+          <span class="text-sm font-black text-[#991b1b]">منديل السفرة المطرّز</span>
+          <span class="text-[10px] font-bold text-[#78350f] mt-0.5">ارفع الغطاء من الزاوية ✨</span>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           21. المفاجأة من تحت القبة / الفانوس (Lantern Glow Reveal)
+           ========================================================= -->
+      <div id="scene-lantern" class="mode-scene hidden relative z-20 flex flex-col items-center justify-center">
+        <div id="lanternGlowHalo" class="w-44 h-44 rounded-full bg-amber-400/20 flex items-center justify-center transition-all duration-700">
+          <svg width="130" height="160" viewBox="0 0 130 160" class="overflow-visible">
+            <!-- حلقة الفانوس -->
+            <circle cx="65" cy="16" r="8" fill="none" stroke="#b45309" stroke-width="4"/>
+            <!-- قبة الفانوس -->
+            <path d="M40 46 C45 24, 85 24, 90 46 Z" fill="#d97706" stroke="#4a2c18" stroke-width="3.5"/>
+            <!-- جسم الفانوس الزجاجي المتوهج -->
+            <polygon points="36,46 94,46 84,124 46,124" fill="#fef08a" stroke="#4a2c18" stroke-width="4"/>
+            <!-- شعلة الشمعة داخل الفانوس -->
+            <path d="M65 68 C55 84, 55 102, 65 106 C75 102, 75 84, 65 68 Z" fill="#f97316" class="flame-dance"/>
+            <!-- قاعدة الفانوس -->
+            <rect x="40" y="124" width="50" height="12" rx="4" fill="#b45309" stroke="#4a2c18" stroke-width="3.5"/>
+          </svg>
+        </div>
+      </div>
+
+    </section>
