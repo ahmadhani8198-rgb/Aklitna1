@@ -150,7 +150,7 @@ let goT = null;
 function later(fn, ms) { clearTimeout(goT); goT = setTimeout(() => { close(); fn(); }, ms || 1700); }
 
 /* ---------- listening: keeps going while you talk, sends one second after you stop ---------- */
-const SILENCE = 1100, LONGER = 2600, NOTHING = 7000, FOLLOW = 2600;
+const SILENCE = 5000, LONGER = 5000, NOTHING = 8000, FOLLOW = 2600;   /* you stop talking → 5 seconds → everything you said gets done */
 let Ls = null, lastTap = 0, nativeHooked = false, pendingNav = null, fromVoice = false;
 /* "…و" / "كمان" / "بعدين" at the end = you're not done yet */
 const CONT = /(^|\s)(و|وكمان|كمان|بعدين|وبعدين|ومن|يعني|وكذا)$/;
@@ -162,6 +162,7 @@ function heard(s) {
   arm(s);
   const t = textOf(s); if (!t) return;
   if (s.follow && !s.started) { s.started = true; clearTimeout(s.none); }
+  status('عم بسمعك… خلصت؟ اكبس المايك 🎤', true);
   if (!s.bub) s.bub = bubble('', 'me', 'live'); s.bub.textContent = t + ' …'; build().log.scrollTop = 1e6;
 }
 function finish(cancel) {
@@ -418,7 +419,7 @@ function exec(acts, msg) {
   say(msg || 'تمام ✅');
   if (cards.length) card(cards.slice(0, 8));
   const nav = () => { if (after) { after(); return; } if (view) show(view, flash); };
-  if (fromVoice && !after) {
+  if (false && fromVoice && !after) {
     /* keep listening a moment: if you carry on talking, the next request is caught too */
     const prev = pendingNav; pendingNav = view ? nav : (prev || null);
     setTimeout(() => { if (UI && !UI.w.hidden) listen({follow: true}); else goNow(); }, 450);
