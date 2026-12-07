@@ -4,6 +4,11 @@
 const A = window.App, el = A.el, S = () => A.S;
 const T = () => window.Together, E = () => window.Extras, X = () => (window.Together && Together.X) || {};
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* inside the real Android app (Capacitor) we use the phone's own microphone + a truly pinned notification */
+const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+const NPC = {};
+const NP = n => { if (!NATIVE) return null; if (NPC[n]) return NPC[n]; try { NPC[n] = (CAP.Plugins && CAP.Plugins[n]) || (CAP.registerPlugin ? CAP.registerPlugin(n) : null); } catch (e) { NPC[n] = null; } return NPC[n]; };
+const CAN_HEAR = () => !!(SR || NP('SpeechRecognition'));
 const COOKS = ['wife', 'daughter'];
 const isCook = () => !A.eater();
 
@@ -37,7 +42,7 @@ function findNames(text, names) {
   }
   return {found: out, rest: t};
 }
-const STOP = new Set('زيدي ضيفي حطي اكتبي سجل سجلي جيبي بدك بدها و في ما من على عال على ع ال هو هي انا احنا اليوم كمان شوي بدي بدنا خلص خلصت خلصو خلصوا قرب يخلص بدو ما في ضل الطلبيه للطلبيه عالطلبيه زيد ضيف حط اكتب جيب جيبلنا جيبلي المخزن للمخزن عندنا عنا كله الكل كل اشي شي يا اللي هاد هدا هاي هذا هذه منه منها و كمان لازم'.split(' '));
+const STOP = new Set('خالص خالصه خلصان خلصانه مافيش مافش موجود مش ضايل فاضي فضي اعمل اعملي لي الي فش عنا طلبيه اطلب اطلبي اطلبلي زيدي ضيفي حطي اكتبي سجل سجلي جيبي بدك بدها و في ما من على عال على ع ال هو هي انا احنا اليوم كمان شوي بدي بدنا خلص خلصت خلصو خلصوا قرب يخلص بدو ما في ضل الطلبيه للطلبيه عالطلبيه زيد ضيف حط اكتب جيب جيبلنا جيبلي المخزن للمخزن عندنا عنا كله الكل كل اشي شي يا اللي هاد هدا هاي هذا هذه منه منها و كمان لازم'.split(' '));
 let RAWMAP = {};
 function leftovers(rest) {
   return rest.replace(/#+/g, '|').split(/\s+و\s*|\||،|\s+كمان\s+/).map(x => x.trim().split(' ').map(w => w.replace(/^و(?=..)/, '')).filter(w => w && !STOP.has(w) && !/^#/.test(w)).map(w => (RAWMAP[w] || w).replace(/^و(?=...)/, '').replace(/^ال(?=..)/, '')).join(' ')).filter(x => x.length > 1 && x.split(' ').length <= 3);
@@ -160,8 +165,24 @@ let goT = null;
 function later(fn, ms) { clearTimeout(goT); goT = setTimeout(() => { close(); fn(); }, ms || 1700); }
 
 /* ---------- listening ---------- */
+async function listenNative() {
+  const u = build(), R = NP('SpeechRecognition');
+  try {
+    const p = await R.requestPermissions(); if (p && p.speechRecognition && p.speechRecognition !== 'granted') { status('اسمح للتطبيق يستعمل المايك 🎤'); return; }
+    try { speechSynthesis.cancel(); } catch (e) {}
+    listening = true; u.w.classList.add('on'); status('عم بسمعك… احكي', true); if (window.Home && Home.tick) Home.tick();
+    const r = await R.start({language: 'ar-JO', maxResults: 3, partialResults: false, popup: false});
+    listening = false; u.w.classList.remove('on');
+    const m = (r && r.matches) || [];
+    if (m.length) handle(m[0], m.slice(1)); else status('ما سمعت إشي، اضغط وجرّب كمان مرة 🎤');
+  } catch (e) {
+    listening = false; u.w.classList.remove('on');
+    status(/permission/i.test(String(e && e.message)) ? 'اسمح للتطبيق يستعمل المايك 🎤' : 'ما سمعت منيح، اضغط وجرّب كمان مرة 🎤');
+  }
+}
 function listen() {
   const u = build();
+  if (NP('SpeechRecognition')) { listenNative(); return; }
   if (!SR) { status('الجهاز ما بيدعم الحكي هون، اكتب تحت ⌨️'); u.w.querySelector('.vtype').hidden = false; return; }
   if (!navigator.onLine) { status('بدّه نت حتى يفهم الصوت، بتقدر تكتب ⌨️'); u.w.querySelector('.vtype').hidden = false; return; }
   try { speechSynthesis.cancel(); } catch (e) {}
@@ -185,7 +206,7 @@ function listen() {
   rec.onend = () => { listening = false; u.w.classList.remove('on'); if (live) { const t = live.textContent; live.remove(); if (t && t !== '…' && !gotFinal) handle(t); } if (!gotFinal && u.stat.textContent === 'عم بسمعك… احكي') status('اضغط على المايك واحكي'); };
   try { rec.start(); } catch (e) { status('اضغط على المايك وبلّش احكي 🎤'); }
 }
-function stopListen() { try { rec && rec.stop(); } catch (e) {} }
+function stopListen() { try { rec && rec.stop(); } catch (e) {} try { const R = NP('SpeechRecognition'); if (R && listening) R.stop(); } catch (e) {} }
 
 /* ---------- understanding & doing ---------- */
 const REASONS = [[/راحه|تعبان|تعبانه|مرتاح|ارتاح/, '😴 راحة'], [/ضيوف|زوار|معزومين عنا|جايين/, '👨‍👩‍👧 ضيوف عندنا'], [/طلبنا|دليفري|توصيل|من برا|مطعم/, '🛵 طلبنا من برّا'], [/سندويش|ساندويش|خفيف|سندويشات/, '🥪 سندويش خفيف']];
@@ -228,13 +249,13 @@ function run(t, raw) {
     later(() => A.showView('shop'), 2600); return true;
   }
   /* something ran out / is running low */
-  const outW = /(خلص|خلصت|خلصو|خلصوا|ما ?في|ما ?ضل|ما ?عاد في|نفذ|نفد|فضي|فاضي)/, lowW = /(قرب يخلص|قربت تخلص|قرب|بدو يخلص|قليل|ضل شوي|شوي)/;
+  const outW = /(خلص|خلصت|خلصو|خلصوا|خالص|خالصه|خلصان|خلصانه|ما ?في|مافيش|ما ?فش| فش |ما ?ضل|مش ضايل|ما ?عاد في|نفذ|نفد|فضي|فاضي|مش موجود)/, lowW = /(قرب يخلص|قربت تخلص|قرب|بدو يخلص|قليل|ضل شوي|شوي)/;
   if ((has(t, outW) || has(t, lowW)) && !has(t, / (شو|ايش|وين)( |$)/) && !has(t, /(الطبخ|خلصت الطبخ)/)) {
     const pn = pantryNames(), r = findNames(t, pn);
     const extra = leftovers(r.rest).filter(x => !foodNames().some(f => norm(f).trim() === x));
     const items = r.found.concat(extra);
     if (!items.length) return false;
-    const status = has(t, lowW) && !has(t, /( خلص | خلصت | خلصو | خلصوا | ما ?في | ما ?ضل )/) ? 'low' : 'out';
+    const status = has(t, lowW) && !has(t, /( خلص | خلصت | خلصو | خلصوا | ما ?في | فش | ما ?ضل | خالص )/) ? 'low' : 'out';
     if (!E() || !E().setStatus) return false;
     items.forEach(n => { const it = E().items().find(x => x.n === n); E().setStatus(n, status, it ? it.c : '➕ أصنافنا', !it); });
     const word = status === 'out' ? 'خلص' : 'قرّب يخلص';
@@ -243,7 +264,7 @@ function run(t, raw) {
     return true;
   }
   /* add to the shopping list */
-  if (has(t, /(زيد|زيدي|ضيف|ضيفي|حط|حطي|اكتب|اكتبي|سجل|سجلي|جيبلنا|جيبلي|جيب|بدنا)/) && (has(t, /(طلبيه|مشتريات|لستة|ليسته|السوق|الدكانه)/) || has(t, /^ (جيب|جيبلنا|جيبلي|بدنا)/))) {
+  if ((has(t, /(زيد|زيدي|ضيف|ضيفي|حط|حطي|اكتب|اكتبي|سجل|سجلي|جيبلنا|جيبلي|جيب|بدنا|اعمل|اعملي|اعملي لي|اعمل لي)/) && has(t, /(طلبيه|مشتريات|لستة|ليسته|السوق|الدكانه)/)) || has(t, /^ (جيب|جيبلنا|جيبلي|بدنا|اطلب|اطلبي|اطلبلي|اطلبيلي)/)) {
     const pn = pantryNames(), r = findNames(t, pn), items = r.found.concat(leftovers(r.rest).filter(x => !/(طلبيه|مشتريات|ليسته|لستة|السوق|الدكانه)/.test(x)));
     if (!items.length) return false;
     const s = S(); s.shop = s.shop && s.shop.items ? s.shop : {items: [], note: ''};
@@ -354,9 +375,9 @@ function open(o) {
   u.hs.textContent = (S().link && X().houseLabel) ? X().houseLabel(S().link.house_id) : '';
   if (u.w.hidden) hello();
   u.w.hidden = false; document.body.classList.add('voice-open');
-  status(SR ? 'اضغط على المايك واحكي' : 'اكتب طلبك تحت ⌨️');
-  if (!SR) u.w.querySelector('.vtype').hidden = false;
-  if (o.listen !== false && SR) listen();
+  status(CAN_HEAR() ? 'اضغط على المايك واحكي' : 'اكتب طلبك تحت ⌨️');
+  if (!CAN_HEAR()) u.w.querySelector('.vtype').hidden = false;
+  if (o.listen !== false && CAN_HEAR()) listen();
 }
 function close() { if (!UI) return; clearTimeout(goT); stopListen(); try { speechSynthesis.cancel(); } catch (e) {} UI.w.hidden = true; document.body.classList.remove('voice-open'); }
 
@@ -366,7 +387,9 @@ document.body.append(fab);
 
 /* the always-there notification: one tap → app opens and starts listening */
 const noteOn = () => { try { return localStorage.getItem('aklatna-micnote') !== 'off'; } catch (e) { return true; } };
+const PIN = NP('Pinned');
 async function pinNote() {
+  if (PIN) { try { if (noteOn()) await PIN.show(); } catch (e) {} return; }
   try {
     if (!noteOn() || !('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
     const reg = await navigator.serviceWorker.ready, ex = await reg.getNotifications({tag: 'mic'});
@@ -374,12 +397,15 @@ async function pinNote() {
     await reg.showNotification('🎤 مساعد أكلتنا', {body: 'اضغط واحكي: «خلص الكمون» · «شو الغدا اليوم؟»', tag: 'mic', requireInteraction: true, silent: true, renotify: false, icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar', data: {url: '#voice', mic: 1}});
   } catch (e) {}
 }
-async function unpinNote() { try { const reg = await navigator.serviceWorker.ready; (await reg.getNotifications({tag: 'mic'})).forEach(n => n.close()); } catch (e) {} }
+async function unpinNote() { if (PIN) { try { await PIN.hide(); } catch (e) {} return; } try { const reg = await navigator.serviceWorker.ready; (await reg.getNotifications({tag: 'mic'})).forEach(n => n.close()); } catch (e) {} }
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.type === 'voice') open({listen: true}); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pinNote(); });
 setTimeout(pinNote, 1500);
 let go = ''; try { go = sessionStorage.getItem('aklatna-go') || ''; } catch (e) {}
 if (go === 'voice' || location.hash === '#voice') { try { sessionStorage.removeItem('aklatna-go'); } catch (e) {} if (location.hash === '#voice') try { history.replaceState(null, '', location.pathname + '#home'); } catch (e) {} setTimeout(() => open({listen: true}), 300); }
 
-window.Voice = {open, close, handle, run: t => run(norm(t), t), norm, findNames, pinNote, unpinNote, noteOn};
+/* opened from the pinned notification's buttons (native app) */
+const goTo = g => { if (g === 'voice') open({listen: true}); else if (g === 'shop') { close(); A.showView('shop'); } else if (g === 'home') { close(); A.showView('home'); } };
+if (PIN) { try { PIN.addListener('open', d => goTo(d && d.go)); PIN.pending().then(d => { if (d && d.go) setTimeout(() => goTo(d.go), 400); }); } catch (e) {} }
+window.Voice = {NATIVE, NP, open, close, handle, run: t => run(norm(t), t), norm, findNames, pinNote, unpinNote, noteOn};
 })();

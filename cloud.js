@@ -193,6 +193,21 @@ async function enablePush(silent) {
   return true;
 }
 
+/* the real Android app gets its notifications through Google (Firebase): save its address for each of my houses */
+async function enablePushNative(fcmToken) {
+  if (!fcmToken) throw new Error('no token');
+  const s = await token(), ep = 'fcm:' + fcmToken;
+  for (const h of await houses())
+    await queue({key: 'push:' + h.house_id, method: 'POST', path: '/rest/v1/push_subs?on_conflict=endpoint,house_id', prefer: 'resolution=merge-duplicates,return=minimal',
+      body: {endpoint: ep, house_id: h.house_id, user_id: s.uid, role: h.role, sub: {fcm: fcmToken, platform: 'android'}}});
+  await set('push', true); await set('pushEndpoint', ep);
+  return true;
+}
+async function nativePushSaved() {
+  const ep = await get('pushEndpoint'); if (!ep || !/^fcm:/.test(ep)) return false;
+  try { const rows = await req('GET', '/rest/v1/push_subs?select=endpoint&endpoint=eq.' + encodeURIComponent(ep)); return !!(rows && rows.length); } catch (e) { return false; }
+}
+
 /* ---------- live updates (Supabase Realtime over a websocket) ---------- */
 let ws = null, wsTimer = null, hb = null, liveState = 'off', liveCb = null, wsTries = 0;
 function live(onChange) {
@@ -252,5 +267,5 @@ async function testPush(house_id) {
 }
 
 const uid = async () => (await token()).uid;
-G.Cloud = {uid, req, ready, get, set, queue, flush, pending, createHouse, joinHouse, leaveHouse, info, pull, enablePush, me: () => get('me'), live, liveStop, liveState: () => liveState, check, testPush, houses, setActive, setName, link, unlink, rpc};
+G.Cloud = {uid, req, ready, get, set, queue, flush, pending, createHouse, joinHouse, leaveHouse, info, pull, enablePush, me: () => get('me'), live, liveStop, liveState: () => liveState, check, testPush, enablePushNative, nativePushSaved, houses, setActive, setName, link, unlink, rpc};
 })(self);

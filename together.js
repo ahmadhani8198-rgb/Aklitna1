@@ -293,9 +293,23 @@ async function runCheck(res) {
   L.push(line(hasCook && hasMan, c.info ? 'البيت ' + c.info.code + ': ' + ms.map(m => (ROLE[m.role] || ROLE.wife).e + ' ' + (m.name || (ROLE[m.role] || ROLE.wife).n)).join(' · ') : 'ما قدرنا نجيب معلومات البيت: ' + (c.infoErr || '')));
   L.push(line(!c.pending, c.pending ? c.pending + ' أشياء عالقة ما انرفعت' : 'كل إشي مرفوع · آخر رفع ' + ago(c.lastOk), c.pending && navigator.onLine === false));
   if (c.lastErr && Date.now() - c.lastErr.at < 864e5) L.push(line(false, 'آخر خطأ رفع (' + ago(c.lastErr.at) + '): ' + c.lastErr.status + ' ' + c.lastErr.msg + ' ← ' + (c.lastErr.path || '').split('?')[0], true));
-  L.push(line(c.perm === 'granted', c.perm === 'granted' ? 'إذن الإشعارات مسموح' : c.perm === 'denied' ? 'الإشعارات ممنوعة من المتصفح: Chrome ← ⋮ ← معلومات الموقع ← الإشعارات ← سماح' : c.perm === 'unsupported' ? 'هالمتصفح ما بيدعم الإشعارات، افتحه من Chrome المثبّت' : 'لسا ما سمحت بالإشعارات'));
-  L.push(line(c.sw, c.sw ? 'الـ Service Worker شغّال' : 'الـ Service Worker مش شغّال: سكّر التطبيق وافتحه مرة ثانية'));
-  L.push(line(c.sub && c.subSaved, !c.sub ? 'هالجوال مش مشترك بالإشعارات: اضغط 🔔 فعّل الإشعارات' : c.subSaved ? 'اشتراك الإشعارات محفوظ عالسيرفر' : 'الاشتراك موجود بس مش محفوظ عالسيرفر' + (c.subErr ? ': ' + c.subErr : '')));
+  const NV = window.Voice && Voice.NATIVE;
+  if (NV) {
+    const mic = Voice.NP('SpeechRecognition'), pin = Voice.NP('Pinned');
+    let micOk = false, pinOk = false;
+    try { micOk = !!(mic && (await mic.available()).available); } catch (e) {}
+    try { pinOk = !!(pin && (await pin.state()).on !== undefined); } catch (e) {}
+    L.push(line(true, '📱 هاد التطبيق الحقيقي (APK)'));
+    L.push(line(micOk, micOk ? 'مايك الجوال جاهز 🎤' : 'مايك الجوال مش واصل'));
+    L.push(line(pinOk, pinOk ? 'الإشعار الثابت جاهز 📌' : 'الإشعار الثابت مش واصل'));
+    const np = window.NativePush ? NativePush.state() : {}, saved = await Cloud.nativePushSaved();
+    if (!window.NativePush) L.push(line(false, 'إشعارات البيت: لازم APK جديد فيه Firebase', true));
+    else if (saved) L.push(line(true, 'إشعارات البيت مسجّلة عند جوجل 🔔'));
+    else L.push(line(false, np.err ? 'إشعارات البيت ما تسجّلت: ' + np.err + (/google|firebase|FIS|SERVICE_NOT/i.test(np.err) ? ' ← تأكد من ملف google-services.json' : '') : 'إشعارات البيت لسا مش مسجّلة: اضغط 🔔 فعّل الإشعارات'));
+  }
+  if (!NV) L.push(line(c.perm === 'granted', c.perm === 'granted' ? 'إذن الإشعارات مسموح' : c.perm === 'denied' ? 'الإشعارات ممنوعة من المتصفح: Chrome ← ⋮ ← معلومات الموقع ← الإشعارات ← سماح' : c.perm === 'unsupported' ? 'هالمتصفح ما بيدعم الإشعارات، افتحه من Chrome المثبّت' : 'لسا ما سمحت بالإشعارات'));
+  if (!NV) L.push(line(c.sw, c.sw ? 'الـ Service Worker شغّال' : 'الـ Service Worker مش شغّال: سكّر التطبيق وافتحه مرة ثانية'));
+  if (!NV) L.push(line(c.sub && c.subSaved, !c.sub ? 'هالجوال مش مشترك بالإشعارات: اضغط 🔔 فعّل الإشعارات' : c.subSaved ? 'اشتراك الإشعارات محفوظ عالسيرفر' : 'الاشتراك موجود بس مش محفوظ عالسيرفر' + (c.subErr ? ': ' + c.subErr : '')));
   const n = c.lastNotify;
   if (n) L.push(line(n.ok && n.res && n.res.sent > 0, n.ok ? 'آخر إشعار (' + ago(n.at) + '): انبعت لـ ' + ((n.res && n.res.sent) || 0) + ' جوال' + (!(n.res && n.res.sent) ? ' ← الجوال التاني مش مسجّل للإشعارات' : '') : 'آخر إشعار فشل (' + ago(n.at) + '): ' + notifyHelp(n), n.ok));
   L.push(line(c.live === 'on', c.live === 'on' ? 'التحديث الفوري شغّال ⚡' : 'التحديث الفوري مش شغّال' + (c.liveErr ? ' (' + c.liveErr + ')' : '') + ' ← شغّل ملف aklatna-realtime.sql مرة وحدة. لحد هداك بيتحدث كل ١٥ ثانية.', true));
@@ -310,17 +324,25 @@ function errText(e) {
   return 'صار خطأ: ' + m;
 }
 async function askPush(force) {
+  if (window.NativePush) {
+    try { await NativePush.enable(true); if (force) toast('الإشعارات مفعّلة 🔔'); }
+    catch (e) { if (force) toast(String(e && e.message) === 'denied' ? 'ما انسمحت الإشعارات: الإعدادات ← التطبيقات ← أكلتنا ← الإشعارات' : 'ما قدرنا نفعّل الإشعارات'); }
+    if (A.view() === 'house') renderHouse(); return;
+  }
   try { await Cloud.enablePush(); if (force) toast('الإشعارات مفعّلة 🔔'); }
   catch (e) { if (force) toast(e.message === 'denied' ? 'ما انسمحت الإشعارات' : 'ما قدرنا نفعّل الإشعارات هون'); }
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v28';
+const APP_VER = 'v31';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
   try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
   try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+  /* GitHub Pages lets phones keep files for ~10 minutes: ask for every file again, past the phone's own cache */
+  const files = ['index.html', 'app.js', 'together.js', 'cloud.js', 'extras.js', 'houses.js', 'home.js', 'voice.js', 'native.js', 'capacitor.js', 'icons.js', 'v25.css', 'warm.css', 'sw.js', 'manifest.json', 'engine.js', 'engine.css', 'gestures.js', 'kitchen.js', 'reveal.css', 'ingr.js', 'tw.css'];
+  try { await Promise.all(files.map(f => fetch(f + '?u=' + Date.now(), {cache: 'reload'}).then(() => fetch(f, {cache: 'reload'})).catch(() => {}))); } catch (e) {}
   location.replace(location.pathname + '?u=' + Date.now() + '#house');
 }
 
@@ -1063,6 +1085,7 @@ window.Together = {mealCooked, nudge, shopSent, shopChanged, husbandHome, reveal
 let liveT = null;
 function goLive() { if (Cloud.ready() && linked() && Cloud.live) Cloud.live(() => { clearTimeout(liveT); liveT = setTimeout(() => sync(), 400); }); }
 async function repairPush() {
+  if (window.NativePush) { try { await NativePush.enable(false); } catch (e) {} return; }
   try { if (linked() && 'Notification' in window && Notification.permission === 'granted') await Cloud.enablePush(true); } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Cloud.flush(); sync(); goLive(); } });
