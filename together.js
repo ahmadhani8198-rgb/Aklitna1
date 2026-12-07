@@ -312,8 +312,8 @@ async function runCheck(res) {
   if (!NV) L.push(line(c.sub && c.subSaved, !c.sub ? 'هالجوال مش مشترك بالإشعارات: اضغط 🔔 فعّل الإشعارات' : c.subSaved ? 'اشتراك الإشعارات محفوظ عالسيرفر' : 'الاشتراك موجود بس مش محفوظ عالسيرفر' + (c.subErr ? ': ' + c.subErr : '')));
   if (c.session) {
     let ai = null; try { ai = await Promise.race([Cloud.req('POST', '/functions/v1/notify', {ai: true, ping: true}), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 15000))]); } catch (e) { ai = {ok: false, err: e.status === 404 ? 'old_fn' : 'net', detail: e.message}; }
-    const why = {no_key: 'المفتاح GEMINI_API_KEY مش محطوط بـ Supabase ← Edge Functions ← Secrets', bad_key: 'المفتاح GEMINI_API_KEY غلط، انسخه من جديد', busy: 'جوجل مشغول هلأ، جرّب بعد دقيقة', limit: 'وصلنا الحد اليومي', old_fn: 'الدالة smart-service لسا قديمة، حط notify.ts الجديد', ai_failed: 'جوجل ما ردّ: ' + ((ai && ai.detail) || ''), bad_json: 'جوجل ردّ بشكل غريب', net: 'ما وصلنا للدالة'};
-    L.push(line(ai && ai.ok, ai && ai.ok ? 'المساعد الذكي جاهز 🧠' : 'المساعد الذكي مش شغّال: ' + (why[ai && ai.err] || (ai && (ai.err || ai.error)) || 'الدالة قديمة، حط notify.ts الجديد') + ' (بيشتغل المساعد البسيط بداله)', true));
+    const why = {no_key: 'المفتاح GEMINI_API_KEY مش محطوط بـ Supabase ← Edge Functions ← Secrets', bad_key: 'المفتاح GEMINI_API_KEY غلط، انسخه من جديد', busy: 'جوجل رافض: خلص المسموح المجاني (' + String((ai && ai.detail) || '').slice(0, 70) + ')', limit: 'وصلنا الحد اليومي', old_fn: 'الدالة smart-service لسا قديمة، حط notify.ts الجديد', ai_failed: 'جوجل ما ردّ: ' + ((ai && ai.detail) || ''), bad_json: 'جوجل ردّ بشكل غريب', net: 'ما وصلنا للدالة'};
+    L.push(line(ai && ai.ok, ai && ai.ok ? 'المساعد الذكي جاهز 🧠' + (ai.model ? ' · ' + ai.model + (ai.ms ? ' · ' + (ai.ms / 1000).toFixed(1) + ' ثانية' : '') : '') : 'المساعد الذكي مش شغّال: ' + (why[ai && ai.err] || (ai && (ai.err || ai.error)) || 'الدالة قديمة، حط notify.ts الجديد') + ' (بيشتغل المساعد البسيط بداله)', true));
   }
   const n = c.lastNotify;
   if (n) L.push(line(n.ok && n.res && n.res.sent > 0, n.ok ? 'آخر إشعار (' + ago(n.at) + '): انبعت لـ ' + ((n.res && n.res.sent) || 0) + ' جوال' + (!(n.res && n.res.sent) ? ' ← الجوال التاني مش مسجّل للإشعارات' : '') : 'آخر إشعار فشل (' + ago(n.at) + '): ' + notifyHelp(n), n.ok));
@@ -339,7 +339,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v33';
+const APP_VER = 'v34';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');

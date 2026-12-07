@@ -193,8 +193,9 @@ async function listenNative() {
       });
     } catch (e) {}
   }
-  try { await R.stop(); } catch (e) {}
-  const s = begin('n', () => R.stop());
+  /* stop() of this plugin never answers, so never wait for it */
+  try { const st = R.stop(); if (st && st.catch) st.catch(() => {}); } catch (e) {}
+  const s = begin('n', () => { const st = R.stop(); if (st && st.catch) st.catch(() => {}); });
   nStart(s);
 }
 async function nStart(s, retry) {
