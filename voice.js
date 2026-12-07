@@ -150,13 +150,18 @@ let goT = null;
 function later(fn, ms) { clearTimeout(goT); goT = setTimeout(() => { close(); fn(); }, ms || 1700); }
 
 /* ---------- listening: keeps going while you talk, sends one second after you stop ---------- */
-const SILENCE = 1000, NOTHING = 7000;
-let Ls = null, lastTap = 0, nativeHooked = false;
+const SILENCE = 1100, LONGER = 2600, NOTHING = 7000, FOLLOW = 2600;
+let Ls = null, lastTap = 0, nativeHooked = false, pendingNav = null, fromVoice = false;
+/* "…و" / "كمان" / "بعدين" at the end = you're not done yet */
+const CONT = /(^|\s)(و|وكمان|كمان|بعدين|وبعدين|ومن|يعني|وكذا)$/;
+const waitFor = t => CONT.test(norm(t).trim()) ? LONGER : SILENCE;
+function arm(s) { clearTimeout(s.sil); if (s.paused || !textOf(s)) return; s.sil = setTimeout(() => finish(), waitFor(textOf(s))); }
 const textOf = s => s.done.concat(s.cur ? [s.cur] : []).join(' ').replace(/\s+/g, ' ').trim();
 function startUI() { const u = build(); listening = true; u.w.classList.add('on'); status('عم بسمعك… احكي', true); if (window.Home && Home.tick) Home.tick(); }
 function heard(s) {
-  clearTimeout(s.sil); s.sil = setTimeout(() => finish(), SILENCE);
+  arm(s);
   const t = textOf(s); if (!t) return;
+  if (s.follow && !s.started) { s.started = true; clearTimeout(s.none); }
   if (!s.bub) s.bub = bubble('', 'me', 'live'); s.bub.textContent = t + ' …'; build().log.scrollTop = 1e6;
 }
 function finish(cancel) {
@@ -165,14 +170,18 @@ function finish(cancel) {
   listening = false; build().w.classList.remove('on');
   try { s.stop(); } catch (e) {}
   const t = textOf(s); if (s.bub) s.bub.remove();
+  if (s.follow && (cancel || !t)) { goNow(); return; }     /* nothing more to say: off to the screen that changed */
   if (cancel) { status(CAN_HEAR() ? 'اضغط على المايك واحكي' : ''); return; }
-  if (t) handle(t, s.alts || []); else status('ما سمعت إشي، اضغط على المايك واحكي 🎤');
+  if (t) handle(t, s.alts || [], true); else status('ما سمعت إشي، اضغط على المايك واحكي 🎤');
 }
+function goNow() { const f = pendingNav; pendingNav = null; if (UI && !UI.w.hidden) { clearTimeout(goT); stopListenQuiet(); UI.w.hidden = true; document.body.classList.remove('voice-open'); } if (f) f(); }
 function begin(kind, stop) {
-  const s = Ls = {kind, done: [], cur: '', alts: [], base: [], stop};
-  startUI(); s.none = setTimeout(() => { if (Ls === s && !textOf(s)) finish(); }, NOTHING);
+  const s = Ls = {kind, done: [], cur: '', alts: [], base: [], stop, follow: !!listenOpts.follow};
+  startUI(); if (s.follow) status('في كمان إشي؟ احكي… 👂', true);
+  s.none = setTimeout(() => { if (Ls === s && !textOf(s)) finish(); }, s.follow ? FOLLOW : NOTHING);
   return s;
 }
+let listenOpts = {};
 /* the phone's own recognizer (real app). Android stops at every little pause, so we quietly start it again
    and glue the pieces together until you've been quiet for a second. */
 async function listenNative() {
@@ -189,6 +198,7 @@ async function listenNative() {
       });
       R.addListener('listeningState', d => {
         const s = Ls; if (!s || s.over || s.kind !== 'n' || !d || d.status !== 'stopped') return;
+        s.paused = true; clearTimeout(s.sil);                                 /* don't count the restart as silence */
         setTimeout(() => { if (Ls !== s || s.over) return; if (s.cur) { s.done.push(s.cur); s.cur = ''; } nStart(s); }, 220);
       });
     } catch (e) {}
@@ -200,7 +210,7 @@ async function listenNative() {
 }
 async function nStart(s, retry) {
   const R = NP('SpeechRecognition'); if (Ls !== s || s.over) return;
-  try { await R.start({language: 'ar-JO', maxResults: 3, partialResults: true, popup: false}); }
+  try { await R.start({language: 'ar-JO', maxResults: 3, partialResults: true, popup: false}); s.paused = false; arm(s); }
   catch (e) {
     if (Ls !== s || s.over) return;
     if (!retry) { setTimeout(() => nStart(s, true), 400); return; }
@@ -225,12 +235,16 @@ function listenWeb() {
   r.onend = () => {
     if (s.over || Ls !== s) return;
     s.base = s.done.slice(); if (s.cur) { s.base.push(s.cur); s.done = s.base.slice(); s.cur = ''; }
-    try { r.start(); } catch (e) { finish(); }
+    s.paused = true; clearTimeout(s.sil);
+    try { r.start(); } catch (e) { s.paused = false; finish(); }
   };
+  r.onstart = () => { s.paused = false; arm(s); };
   try { r.start(); } catch (e) { finish(true); status('اضغط على المايك وبلّش احكي 🎤'); }
 }
-function listen() {
+function listen(o) {
   if (Ls && !Ls.over) return;                                   /* already listening: a second tap does nothing */
+  listenOpts = o || {};
+  if (!listenOpts.follow) pendingNav = null;
   const u = build();
   try { speechSynthesis.cancel(); } catch (e) {}
   if (NP('SpeechRecognition')) { listenNative(); return; }
@@ -239,10 +253,12 @@ function listen() {
   listenWeb();
 }
 function stopListen() { finish(true); }
+function stopListenQuiet() { const s = Ls; if (!s || s.over) return; s.over = true; Ls = null; clearTimeout(s.sil); clearTimeout(s.none); listening = false; build().w.classList.remove('on'); try { s.stop(); } catch (e) {} if (s.bub) s.bub.remove(); }
 
 /* ---------- understanding & doing: everything goes to the smart brain ---------- */
-function handle(raw, alts) {
+function handle(raw, alts, voice) {
   raw = String(raw || '').trim(); if (!raw) return;
+  fromVoice = !!voice && CAN_HEAR();
   bubble(raw, 'me'); status('');
   if (!navigator.onLine) { say('بدّه نت حتى يفهم عليك 📶', {err: true}); return; }
   if (!(window.Cloud && Cloud.ready && Cloud.ready() && S().link)) { say('المساعد بيشتغل بعد ما تربط البيت ⚙️', {err: true}); return; }
@@ -401,7 +417,14 @@ function exec(acts, msg) {
   if (shopTouched) { A.save(); A.render(); if (T()) { if (isCook()) T().shopSent(); else T().shopChanged(curHid()); } }
   say(msg || 'تمام ✅');
   if (cards.length) card(cards.slice(0, 8));
-  later(() => { if (after) { after(); return; } if (view) show(view, flash); }, cards.length ? 1400 : 1000);
+  const nav = () => { if (after) { after(); return; } if (view) show(view, flash); };
+  if (fromVoice && !after) {
+    /* keep listening a moment: if you carry on talking, the next request is caught too */
+    const prev = pendingNav; pendingNav = view ? nav : (prev || null);
+    setTimeout(() => { if (UI && !UI.w.hidden) listen({follow: true}); else goNow(); }, 450);
+    return;
+  }
+  later(nav, cards.length ? 1400 : 1000);
 }
 function show(view, flash) {
   if (view === 'pantry') { if (E()) E().openPantry(); } else A.showView(view);
