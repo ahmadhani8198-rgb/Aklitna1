@@ -256,6 +256,9 @@ async function renderHouse() {
   }));
   dg.append(r2);
   const ver = card(); ver.append(el('h3', null, '📦 النسخة'), el('p', 'mnote', 'هالجوال شغّال على: ' + APP_VER));
+  const sOn = () => { try { return localStorage.getItem('aklatna-tapsound') !== 'off'; } catch (e) { return true; } };
+  const sb = btn(sOn() ? '🔊 صوت الضغطات: شغّال' : '🔇 صوت الضغطات: مطفي', 'lnk', () => { try { localStorage.setItem('aklatna-tapsound', sOn() ? 'off' : 'on'); } catch (e) {} sb.textContent = sOn() ? '🔊 صوت الضغطات: شغّال' : '🔇 صوت الضغطات: مطفي'; });
+  sb.id = 'tapSound'; ver.append(sb);
   ver.append(btn('🔄 حدّث التطبيق لآخر نسخة', 'lnk', hardUpdate));
   const out = card('danger'); let sure = false;
   const lvT = 'اطلع من ' + (s.hname || 'هالبيت') + ' على هالجوال';
@@ -311,7 +314,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v26';
+const APP_VER = 'v27';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');

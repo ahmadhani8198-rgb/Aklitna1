@@ -157,6 +157,26 @@ function head() {
   const h = new Date().getHours(), hi = h < 12 ? 'صباح الخير' : 'مسا الخير', nm = (X().myName && X().myName()) || '';
   return {t: 'أكلتنا', s: hi + (nm ? ' يا ' + nm : '') + ' · ' + (A.eater() ? 'شو في أكل اليوم؟' : (h < 15 ? 'شو طابخين اليوم؟' : 'شو طابخين الليلة؟'))};
 }
-window.Home = {render, head, focus};
+
+/* v26: a soft "tick" and a tiny buzz on every tap, so the app feels alive */
+let actx = null;
+function tick() {
+  try {
+    if (localStorage.getItem('aklatna-tapsound') === 'off') return;
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1250, t); o.frequency.exponentialRampToValueAtTime(620, t + .05);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + .07);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .08);
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(7); } catch (e) {}
+}
+document.addEventListener('pointerdown', e => {
+  const t = e.target.closest && e.target.closest('button,a,label,summary,[role=tab],.chip,.tile,input[type=checkbox]');
+  if (!t || t.disabled || t.closest('#stage')) return;
+  tick();
+}, {passive: true, capture: true});
+window.Home = {render, head, focus, tick};
 try { const m = document.getElementById('meals'), ib = document.getElementById('inbox'); if (m && ib) m.after(ib); A.render(); A.showView(A.view()); } catch (e) {}
 })();
