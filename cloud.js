@@ -23,7 +23,32 @@ async function signIn() {
   if (!r.ok) { const e = new Error(j.msg || j.error_description || 'signup failed'); e.status = r.status; throw e; }
   s = pack(j); await set('sess', s); return s;
 }
+/* inside the real Android app the login lives in one place (Android), so the app, the widgets and the
+   home-screen mic never refresh it at the same time and knock each other out */
+let NA = undefined;
+function nativeAuth() {
+  if (NA !== undefined) return NA;
+  NA = null;
+  try { const C = G.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) NA = (C.Plugins && C.Plugins.Aklatna) || (C.registerPlugin ? C.registerPlugin('Aklatna') : null); } catch (e) {}
+  return NA;
+}
+const handOver = s => nativeAuth().setSession({url: CFG().url, key: CFG().key, fn: CFG().notifyFn || 'notify', at: s.at, rt: s.rt, exp: s.exp, uid: s.uid || ''});
 async function token() {
+  const N = nativeAuth();
+  if (N) {
+    try {
+      const h = await N.hasSession();
+      if (!h || !h.has) { let s0 = await get('sess'); if (!s0) s0 = await signIn(); await handOver(s0); }
+      const t = await N.token();
+      const s = {at: t.at, rt: t.rt, exp: t.exp, uid: t.uid || ((await get('sess')) || {}).uid};
+      await set('sess', s); return s;
+    } catch (e) {
+      const code = String((e && (e.code || e.message)) || '');
+      if (code === 'dead') { const s = await relogin(); await handOver(s); return s; }
+      if (code === 'net') { const er = new Error('session refresh (network)'); er.status = 0; throw er; }
+      NA = null;                                  /* an older app without the bridge: do it the web way */
+    }
+  }
   let s = await get('sess'); if (!s) s = await signIn();
   if (s.exp - Date.now() < 60000) {
     const r = await fetch(CFG().url + '/auth/v1/token?grant_type=refresh_token', {method: 'POST', headers: {apikey: CFG().key, 'Content-Type': 'application/json'}, body: JSON.stringify({refresh_token: s.rt})});

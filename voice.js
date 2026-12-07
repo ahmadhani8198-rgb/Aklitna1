@@ -3,50 +3,23 @@
 'use strict';
 const A = window.App, el = A.el, S = () => A.S;
 const T = () => window.Together, E = () => window.Extras, X = () => (window.Together && Together.X) || {};
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SRC = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 /* inside the real Android app (Capacitor) we use the phone's own microphone + a truly pinned notification */
 const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
 const NPC = {};
 const NP = n => { if (!NATIVE) return null; if (NPC[n]) return NPC[n]; try { NPC[n] = (CAP.Plugins && CAP.Plugins[n]) || (CAP.registerPlugin ? CAP.registerPlugin(n) : null); } catch (e) { NPC[n] = null; } return NPC[n]; };
-const CAN_HEAR = () => !!(SR || NP('SpeechRecognition'));
+const CAN_HEAR = () => !!(SRC() || NP('SpeechRecognition'));
 const COOKS = ['wife', 'daughter'];
 const isCook = () => !A.eater();
 
 /* ---------- Arabic text helpers ---------- */
 const norm = s => (' ' + String(s || '') + ' ').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
   .replace(/[.,،؛;:!?؟"'()\-]/g, ' ').replace(/\s+/g, ' ');
-const has = (t, re) => re.test(t);
-const TYPE_WORDS = [['lunch', /(غدا|غداء|الغدا|غدانا|الظهر)/], ['dinner', /(عشا|عشاء|العشا|عشانا|الليله|المسا)/], ['sweet', /(حلو|الحلو|حلويات|تحليه|تحلايه)/]];
-const typeIn = t => { for (const [k, re] of TYPE_WORDS) if (re.test(t)) return k; return null; };
 const nowType = () => (window.Home && Home.nowType) ? Home.nowType() : (new Date().getHours() < 15 ? 'lunch' : 'dinner');
 const TN = k => A.TYPES[k].n;
 const day = () => A.keyOf(A.mealDate());
 const entry = k => (S().plan[day()] || {})[k];
 
-/* find known names inside a sentence: longest first, no overlaps */
-function findNames(text, names) {
-  let t = text; const out = [];
-  const cands = [];
-  names.forEach(n => {
-    const b = norm(n).trim(); if (!b) return;
-    const w = b.split(' ').map(x => x.replace(/^ال(?=..)/, '')), v = new Set([b]);
-    /* every word may come with or without "ال": رز بسمتي = الرز البسمتي, زيت زيتون = زيت الزيتون */
-    if (w.length <= 3) for (let m = 0; m < (1 << w.length); m++) v.add(w.map((x, i) => (m >> i) & 1 ? 'ال' + x : x).join(' '));
-    v.forEach(x => cands.push([x, n]));
-  });
-  cands.sort((a, b) => b[0].length - a[0].length);
-  for (const [v, n] of cands) {
-    const re = new RegExp('(^|\\s)(و|ب|ل|عال|عل|لل)?' + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=\\s|$)');
-    const m = re.exec(t);
-    if (m && !out.includes(n)) { out.push(n); t = t.slice(0, m.index) + ' ' + '#'.repeat(m[0].length) + ' ' + t.slice(m.index + m[0].length); }
-  }
-  return {found: out, rest: t};
-}
-const STOP = new Set('ناقص ناقصنا نقص ليهم الهم لهم عليهم طلب الطلب عالطلب للطلب ضيفلي ضيفيلي زيدلي حطلي خالص خالصه خلصان خلصانه مافيش مافش موجود مش ضايل فاضي فضي اعمل اعملي لي الي فش عنا طلبيه اطلب اطلبي اطلبلي زيدي ضيفي حطي اكتبي سجل سجلي جيبي بدك بدها و في ما من على عال على ع ال هو هي انا احنا اليوم كمان شوي بدي بدنا خلص خلصت خلصو خلصوا قرب يخلص بدو ما في ضل الطلبيه للطلبيه عالطلبيه زيد ضيف حط اكتب جيب جيبلنا جيبلي المخزن للمخزن عندنا عنا كله الكل كل اشي شي يا اللي هاد هدا هاي هذا هذه منه منها و كمان لازم'.split(' '));
-let RAWMAP = {};
-function leftovers(rest) {
-  return rest.replace(/#+/g, '|').split(/\s+و\s*|\||،|\s+كمان\s+/).map(x => x.trim().split(' ').map(w => w.replace(/^و(?=..)/, '')).filter(w => w && !STOP.has(w) && !/^#/.test(w)).map(w => (RAWMAP[w] || w).replace(/^و(?=...)/, '').replace(/^ال(?=..)/, '')).join(' ')).filter(x => x.length > 1 && x.split(' ').length <= 3);
-}
 const pantryNames = () => (E() && E().items ? E().items().map(x => x.n) : []);
 const foodNames = () => S().foods.map(f => f.name);
 const emo = n => (E() && E().itemEmo ? E().itemEmo(n) : '🛒');
@@ -103,7 +76,7 @@ body.sheet-open #vFab,body:has(dialog[open]) #vFab,body:has(.fsheet:not([hidden]
 document.head.append(st);
 const micSvg = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.innerHTML = '<path d="M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M8 21l8 0"/><path d="M12 17l0 4"/>'; return s; };
 
-let UI = null, rec = null, listening = false, gotFinal = false;
+let UI = null, rec = null, listening = false;
 function build() {
   if (UI) return UI;
   const w = el('div'); w.id = 'voiceUI'; w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'مساعد أكلتنا');
@@ -118,7 +91,7 @@ function build() {
   const sug = el('div', 'vsug');
   const bot = el('div', 'vbot'), stat = el('div', 'vstat', ''), ow = el('div', 'vorbw');
   const orb = el('button', 'vorb'); orb.type = 'button'; orb.setAttribute('aria-label', 'احكي'); orb.append(micSvg());
-  orb.onclick = () => listening ? stopListen() : listen();
+  orb.onclick = () => { const t = Date.now(); if (t - lastTap < 600) return; lastTap = t; if (Ls && !Ls.over) finish(); else listen(); };
   ow.append(el('i'), el('i'), el('i'), orb);
   const kb = el('button', 'vkb', '⌨️ اكتب بدل ما تحكي'); kb.type = 'button';
   const tp = el('form', 'vtype'); tp.hidden = true;
@@ -176,108 +149,159 @@ function status(t, live) { const u = build(); u.stat.textContent = t; u.stat.cla
 let goT = null;
 function later(fn, ms) { clearTimeout(goT); goT = setTimeout(() => { close(); fn(); }, ms || 1700); }
 
-/* ---------- listening ---------- */
+/* ---------- listening: keeps going while you talk, sends one second after you stop ---------- */
+const SILENCE = 1000, NOTHING = 7000;
+let Ls = null, lastTap = 0, nativeHooked = false;
+const textOf = s => s.done.concat(s.cur ? [s.cur] : []).join(' ').replace(/\s+/g, ' ').trim();
+function startUI() { const u = build(); listening = true; u.w.classList.add('on'); status('عم بسمعك… احكي', true); if (window.Home && Home.tick) Home.tick(); }
+function heard(s) {
+  clearTimeout(s.sil); s.sil = setTimeout(() => finish(), SILENCE);
+  const t = textOf(s); if (!t) return;
+  if (!s.bub) s.bub = bubble('', 'me', 'live'); s.bub.textContent = t + ' …'; build().log.scrollTop = 1e6;
+}
+function finish(cancel) {
+  const s = Ls; if (!s || s.over) return; s.over = true; Ls = null;
+  clearTimeout(s.sil); clearTimeout(s.none);
+  listening = false; build().w.classList.remove('on');
+  try { s.stop(); } catch (e) {}
+  const t = textOf(s); if (s.bub) s.bub.remove();
+  if (cancel) { status(CAN_HEAR() ? 'اضغط على المايك واحكي' : ''); return; }
+  if (t) handle(t, s.alts || []); else status('ما سمعت إشي، اضغط على المايك واحكي 🎤');
+}
+function begin(kind, stop) {
+  const s = Ls = {kind, done: [], cur: '', alts: [], base: [], stop};
+  startUI(); s.none = setTimeout(() => { if (Ls === s && !textOf(s)) finish(); }, NOTHING);
+  return s;
+}
+/* the phone's own recognizer (real app). Android stops at every little pause, so we quietly start it again
+   and glue the pieces together until you've been quiet for a second. */
 async function listenNative() {
-  const u = build(), R = NP('SpeechRecognition');
-  try {
-    const p = await R.requestPermissions(); if (p && p.speechRecognition && p.speechRecognition !== 'granted') { status('اسمح للتطبيق يستعمل المايك 🎤'); return; }
-    try { speechSynthesis.cancel(); } catch (e) {}
-    listening = true; u.w.classList.add('on'); status('عم بسمعك… احكي', true); if (window.Home && Home.tick) Home.tick();
-    const r = await R.start({language: 'ar-JO', maxResults: 3, partialResults: false, popup: false});
-    listening = false; u.w.classList.remove('on');
-    const m = (r && r.matches) || [];
-    if (m.length) handle(m[0], m.slice(1)); else status('ما سمعت إشي، اضغط وجرّب كمان مرة 🎤');
-  } catch (e) {
-    listening = false; u.w.classList.remove('on');
-    status(/permission/i.test(String(e && e.message)) ? 'اسمح للتطبيق يستعمل المايك 🎤' : 'ما سمعت منيح، اضغط وجرّب كمان مرة 🎤');
+  const R = NP('SpeechRecognition');
+  try { const p = await R.requestPermissions(); if (p && p.speechRecognition && p.speechRecognition !== 'granted') { status('اسمح للتطبيق يستعمل المايك 🎤'); return; } } catch (e) {}
+  if (!nativeHooked) {
+    nativeHooked = true;
+    try {
+      R.addListener('partialResults', d => {
+        const s = Ls; if (!s || s.over || s.kind !== 'n') return;
+        const m = ((d && d.matches) || []).filter(Boolean); if (!m.length) return;
+        if (s.done.length && m[0] === s.done[s.done.length - 1]) return;      /* late final copy of the last piece */
+        s.cur = m[0]; s.alts = m.slice(1); heard(s);
+      });
+      R.addListener('listeningState', d => {
+        const s = Ls; if (!s || s.over || s.kind !== 'n' || !d || d.status !== 'stopped') return;
+        setTimeout(() => { if (Ls !== s || s.over) return; if (s.cur) { s.done.push(s.cur); s.cur = ''; } nStart(s); }, 220);
+      });
+    } catch (e) {}
+  }
+  try { await R.stop(); } catch (e) {}
+  const s = begin('n', () => R.stop());
+  nStart(s);
+}
+async function nStart(s, retry) {
+  const R = NP('SpeechRecognition'); if (Ls !== s || s.over) return;
+  try { await R.start({language: 'ar-JO', maxResults: 3, partialResults: true, popup: false}); }
+  catch (e) {
+    if (Ls !== s || s.over) return;
+    if (!retry) { setTimeout(() => nStart(s, true), 400); return; }
+    if (textOf(s)) finish(); else { finish(true); status(/permission/i.test(String(e && e.message)) ? 'اسمح للتطبيق يستعمل المايك 🎤' : 'المايك مش جاهز، اضغط كمان مرة 🎤'); }
   }
 }
-function listen() {
-  const u = build();
-  if (NP('SpeechRecognition')) { listenNative(); return; }
-  if (!SR) { status('الجهاز ما بيدعم الحكي هون، اكتب تحت ⌨️'); u.w.querySelector('.vtype').hidden = false; return; }
-  if (!navigator.onLine) { status('بدّه نت حتى يفهم الصوت، بتقدر تكتب ⌨️'); u.w.querySelector('.vtype').hidden = false; return; }
-  try { speechSynthesis.cancel(); } catch (e) {}
+/* the browser's recognizer */
+function listenWeb() {
   try { rec && rec.abort(); } catch (e) {}
-  rec = new SR(); rec.lang = 'ar-JO'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
-  gotFinal = false; let live = null;
-  rec.onstart = () => { listening = true; u.w.classList.add('on'); status('عم بسمعك… احكي', true); if (window.Home && Home.tick) Home.tick(); };
-  rec.onresult = ev => {
-    let txt = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
-    if (!live) live = bubble('…', 'me'); live.textContent = txt;
-    const last = ev.results[ev.results.length - 1];
-    if (last.isFinal) { gotFinal = true; const alts = [...last].map(a => a.transcript); live.remove(); live = null; handle(alts[0], alts.slice(1)); }
+  rec = new (SRC())(); rec.lang = 'ar-JO'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = true;
+  const r = rec, s = begin('w', () => { try { r.stop(); } catch (e) {} });
+  r.onresult = ev => {
+    if (s.over) return; const fin = []; let interim = '', alts = [];
+    for (let i = 0; i < ev.results.length; i++) { const x = ev.results[i]; if (x.isFinal) { fin.push(x[0].transcript); alts = [...x].slice(1).map(a => a.transcript); } else interim += x[0].transcript; }
+    s.done = s.base.concat(fin); s.cur = interim; s.alts = alts; heard(s);
   };
-  rec.onerror = e => {
-    listening = false; u.w.classList.remove('on');
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') status('اضغط على المايك وبلّش احكي 🎤');
-    else if (e.error === 'no-speech') status('ما سمعت إشي، جرّب كمان مرة 🎤');
-    else if (e.error === 'network') status('في مشكلة بالنت، جرّب تكتب ⌨️');
-    else if (e.error !== 'aborted') status('صار إشي غلط، اضغط وجرّب كمان مرة');
+  r.onerror = e => {
+    if (s.over) return;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { finish(true); status('اسمح للمايك بالمتصفح 🎤'); }
+    else if (e.error === 'network') { if (textOf(s)) finish(); else { finish(true); status('في مشكلة بالنت 📶'); } }
   };
-  rec.onend = () => { listening = false; u.w.classList.remove('on'); if (live) { const t = live.textContent; live.remove(); if (t && t !== '…' && !gotFinal) handle(t); } if (!gotFinal && u.stat.textContent === 'عم بسمعك… احكي') status('اضغط على المايك واحكي'); };
-  try { rec.start(); } catch (e) { status('اضغط على المايك وبلّش احكي 🎤'); }
+  r.onend = () => {
+    if (s.over || Ls !== s) return;
+    s.base = s.done.slice(); if (s.cur) { s.base.push(s.cur); s.done = s.base.slice(); s.cur = ''; }
+    try { r.start(); } catch (e) { finish(); }
+  };
+  try { r.start(); } catch (e) { finish(true); status('اضغط على المايك وبلّش احكي 🎤'); }
 }
-function stopListen() { try { rec && rec.stop(); } catch (e) {} try { const R = NP('SpeechRecognition'); if (R && listening) R.stop(); } catch (e) {} }
+function listen() {
+  if (Ls && !Ls.over) return;                                   /* already listening: a second tap does nothing */
+  const u = build();
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (NP('SpeechRecognition')) { listenNative(); return; }
+  if (!SRC()) { status('الجهاز ما بيدعم الحكي هون، اكتب تحت ⌨️'); u.w.querySelector('.vtype').hidden = false; return; }
+  if (!navigator.onLine) { status('بدّه نت 📶'); return; }
+  listenWeb();
+}
+function stopListen() { finish(true); }
 
-/* ---------- understanding & doing ---------- */
-const REASONS = [[/راحه|تعبان|تعبانه|مرتاح|ارتاح/, '😴 راحة'], [/ضيوف|زوار|معزومين عنا|جايين/, '👨‍👩‍👧 ضيوف عندنا'], [/طلبنا|دليفري|توصيل|من برا|مطعم/, '🛵 طلبنا من برّا'], [/سندويش|ساندويش|خفيف|سندويشات/, '🥪 سندويش خفيف']];
+/* ---------- understanding & doing: everything goes to the smart brain ---------- */
 function handle(raw, alts) {
-  bubble(raw, 'me');
-  status('');
-  if (aiReady()) { brain(raw, alts || []); return; }
-  rules(raw, alts);
-}
-function rules(raw, alts) {
-  const tries = [raw].concat(alts || []);
-  for (const r of tries) { if (run(norm(r), r)) return true; }
-  say('ما فهمت عليك 🙈 عيدها بطريقة تانية', {err: true});
-  return false;
+  raw = String(raw || '').trim(); if (!raw) return;
+  bubble(raw, 'me'); status('');
+  if (!navigator.onLine) { say('بدّه نت حتى يفهم عليك 📶', {err: true}); return; }
+  if (!(window.Cloud && Cloud.ready && Cloud.ready() && S().link)) { say('المساعد بيشتغل بعد ما تربط البيت ⚙️', {err: true}); return; }
+  brain(raw, alts || []);
 }
 
 /* ================= the smart brain (Gemini through our Supabase function) ================= */
-const aiReady = () => !!(window.Cloud && Cloud.ready && Cloud.ready() && S().link && navigator.onLine && aiOff < Date.now());
-let aiOff = 0, HIST = [], UNDO = null;
+let HIST = [], UNDO = null;
 const P = () => (X().prof ? X().prof() : {map: {}, roles: {}, names: {}});
 const curHid = () => S().link && S().link.house_id;
+const mealTxt = e => !e ? null : e.how === 'closed' ? 'المطبخ مسكّر' + (e.meta && e.meta.reason ? ' (' + e.meta.reason + ')' : '') : e.how === 'invite' ? 'معزومين' : e.food + (e.sides && e.sides.length ? ' + ' + e.sides.join(' و') : '');
 function ctx() {
-  const s = S(), pf = P(), p = s.pantry || {};
+  const s = S(), pf = P(), p = s.pantry || {}, plan = s.plan || {};
   const today = {};
-  A.TYPE_KEYS.forEach(k => { const e = entry(k); if (!e) return; today[k] = e.how === 'closed' ? 'المطبخ مسكّر' : e.how === 'invite' ? 'معزومين' : (A.eater() ? !e.hRevealed : (e.cooked === false && e.how === 'random')) ? 'secret' : e.food + (e.sides && e.sides.length ? ' + ' + e.sides.join(' و') : ''); });
-  const foods = {}; (s.foods || []).forEach(f => { (foods[f.type] = foods[f.type] || []).push(f.name); });
+  A.TYPE_KEYS.forEach(k => { const e = entry(k); if (!e) return; today[k] = (A.eater() ? (!e.hRevealed && !['closed', 'invite', 'treat'].includes(e.how)) : (e.cooked === false && e.how === 'random')) ? 'secret' : mealTxt(e); });
+  /* when each dish was last cooked, so "something nice" can mean "something we haven't had in a while" */
+  const last = {}; Object.keys(plan).forEach(d => A.TYPE_KEYS.forEach(k => { const e = plan[d][k]; if (e && e.food && (!last[e.food] || last[e.food] < d)) last[e.food] = d; }));
+  const now = A.mealDate(), ago = d => d ? Math.round((now - new Date(d + 'T12:00')) / 864e5) : null;
+  const foods = {}; (s.foods || []).forEach(f => { (foods[f.type] = foods[f.type] || []).push(f.name + (last[f.name] ? ' (' + ago(last[f.name]) + 'ي)' : '')); });
+  const days = []; for (let i = 1; i <= 7; i++) { const k = A.keyOf(A.addDays(now, -i)), e = plan[k]; if (e) days.push({day: i === 1 ? 'امبارح' : 'قبل ' + i + ' أيام', lunch: mealTxt(e.lunch), dinner: mealTxt(e.dinner), sweet: mealTxt(e.sweet)}); }
+  const count = {}; Object.keys(plan).forEach(d => A.TYPE_KEYS.forEach(k => { const e = plan[d][k]; if (e && e.food && e.how !== 'closed') count[e.food] = (count[e.food] || 0) + 1; }));
   const d = new Date();
   return {
-    now_meal: nowType(), time: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'),
+    now_meal: nowType(), time: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'), screen: A.view && A.view(),
     me: {role: s.role, name: (X().myName && X().myName()) || ''},
     houses: Object.keys(pf.map || {}).map(id => ({id, name: X().houseLabel ? X().houseLabel(id) : id, my_role: pf.roles[id], current: id === curHid()})),
-    shop_list: ((s.shop && s.shop.items) || []).map(i => ({n: i.t, q: i.q || null, u: i.u || null, done: !!i.done})),
+    shop_list: ((s.shop && s.shop.items) || []).map(i => i.t + (i.q || i.u ? ' (' + (E() && E().qtyLabel ? E().qtyLabel(i) : '') + ')' : '') + (i.done ? ' ✓' : '')),
+    shop_note: (s.shop && s.shop.note) || '',
     pantry_out: Object.keys(p).filter(k => p[k].s === 'out'), pantry_low: Object.keys(p).filter(k => p[k].s === 'low'),
-    catalog: pantryNames().join('،'), foods, today, can_undo: !!UNDO
+    catalog: pantryNames().join('،'), foods_days_since_cooked: foods, today, last_days: days,
+    most_cooked: Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0] + ' ' + x[1]),
+    tap_sound: (() => { try { return localStorage.getItem('aklatna-tapsound') !== 'off'; } catch (e) { return true; } })(), can_undo: !!UNDO
   };
+}
+const MODEL = () => { try { return localStorage.getItem('aklatna-ai-model') || ''; } catch (e) { return ''; } };
+async function ask1(body, ms) {
+  return Promise.race([Cloud.req('POST', '/functions/v1/notify', body), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 }
 async function brain(raw, alts) {
   const u = build(); u.w.classList.add('busy'); status('ثانية… 🤔', true);
   const think = bubble('…', 'ai', 'think');
+  const body = {ai: true, text: raw, alts, ctx: ctx(), model: MODEL(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))};
   let res = null;
-  try {
-    res = await Promise.race([
-      Cloud.req('POST', '/functions/v1/notify', {ai: true, text: raw, alts, ctx: ctx(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))}),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
-  } catch (e) { res = {ok: false, err: 'net'}; }
+  for (let i = 0; i < 2 && !(res && !res.err); i++) {
+    try { res = await ask1(body, i ? 12000 : 9000); } catch (e) { res = {ok: false, err: 'net'}; }
+    if (res && res.err && !['busy', 'net', 'ai_failed', 'bad_json'].includes(res.err)) break;   /* no key / bad key / limit: no point retrying */
+    if (res && res.err === 'busy') await new Promise(r => setTimeout(r, 700));
+  }
   think.remove(); u.w.classList.remove('busy'); status('');
   if (!res || res.err) {
-    if (['no_key', 'bad_key', 'limit'].includes(res && res.err)) aiOff = Date.now() + 10 * 60e3;   /* brain not set up: use the simple one for a while */
-    rules(raw, alts); return;
+    const why = {no_key: 'المساعد مش مربوط بجوجل لسا (المفتاح) ⚙️', bad_key: 'مفتاح جوجل غلط ⚙️', limit: 'خلص الحد اليومي للمساعد', busy: 'جوجل مشغول هلأ، عيدها بعد شوي'};
+    say(why[res && res.err] || 'النت بطيء أو جوجل ما ردّ، عيدها 📶', {err: true}); return;
   }
+  if (res.model) try { localStorage.setItem('aklatna-ai-model', res.model); } catch (e) {}
   HIST.push({u: raw, a: JSON.stringify({msg: res.msg, actions: res.actions}), at: Date.now()}); HIST = HIST.slice(-4);
   const acts = Array.isArray(res.actions) ? res.actions : [];
-  if (res.ok === false || (!acts.length && !res.msg)) {
-    /* the brain didn't get it: maybe the simple rules do */
-    for (const r of [raw].concat(alts)) if (run(norm(r), r)) return;
-    say(res.msg || 'ما فهمت عليك 🙈 عيدها', {err: true}); return;
-  }
+  if (res.ok === false) { say(res.msg || 'ما فهمت عليك 🙈 عيدها', {err: true}); return; }
+  if (!acts.length) { say(res.msg || 'أهلين 👋 احكيلي شو بدك'); return; }
   const pf = P(), ids = Object.keys(pf.map || {});
-  const changes = acts.some(a => !['go', 'switch', 'undo'].includes(a.do));
+  const changes = acts.some(a => !['go', 'switch', 'undo', 'setting', 'add_food', 'remove_food'].includes(a.do));
   let hid = res.house && pf.map[res.house] ? res.house : null;
   if (!hid && changes && ids.length > 1 && res.ask_house) { askHouse(ids, h => doAll(acts, h, res.msg)); return; }
   doAll(acts, hid, res.msg);
@@ -357,7 +381,18 @@ function exec(acts, msg) {
       case 'nudge': { const k = meal(a); if (T()) T().nudge(k); break; }
       case 'wish': after = () => T() && T().openWish && T().openWish(); break;
       case 'treat': after = () => T() && T().openTreat && T().openTreat(); break;
-      case 'go': view = ['home', 'shop', 'days', 'foods', 'house', 'pantry'].includes(a.to) ? a.to : 'home'; break;
+      case 'go': view = a.to === 'stats' ? 'foods' : ['home', 'shop', 'days', 'foods', 'house', 'pantry'].includes(a.to) ? a.to : 'home'; break;
+      case 'clear_bought': { const sh = shopOf(); sh.items = sh.items.filter(i => !i.done); sh.updated = Date.now(); shopTouched = true; view = 'shop'; break; }
+      case 'clear_list': { const sh = shopOf(); sh.items = []; sh.updated = Date.now(); shopTouched = true; view = 'shop'; break; }
+      case 'react': { const k = meal(a); after = () => T() && T().openReact && T().openReact(k); break; }
+      case 'add_food': {
+        const name = String(a.food || '').trim(); if (!name) break;
+        const c0 = A.BY_NAME && A.BY_NAME[name], k = A.TYPES[a.meal] ? a.meal : (c0 ? c0.type : nowType());
+        if (!S().foods.some(f => sameName(f.name, name))) { S().foods.push({name: c0 ? c0.name : name, type: k}); A.save(); A.render(); }
+        cards.push({e: '➕', t: name}); view = 'foods'; flash.push(name); break;
+      }
+      case 'remove_food': { const n0 = S().foods.length; S().foods = S().foods.filter(f => !sameName(f.name, a.food || '')); if (S().foods.length !== n0) { A.save(); A.render(); } cards.push({e: '✖', t: a.food}); view = 'foods'; break; }
+      case 'setting': if (a.key === 'tap_sound') { try { localStorage.setItem('aklatna-tapsound', a.on ? 'on' : 'off'); } catch (e) {} cards.push({e: a.on ? '🔊' : '🔇', t: 'صوت الضغطات'}); } break;
       case 'switch': { const h = a.house || a.id; if (h && P().map[h] && h !== curHid()) after = () => T().switchTo(h, '#home'); break; }
       case 'undo': if (!undo()) { say('ما في إشي أرجّعه', {err: true}); return; } view = 'shop'; break;
     }
@@ -371,7 +406,7 @@ function show(view, flash) {
   if (view === 'pantry') { if (E()) E().openPantry(); } else A.showView(view);
   if (!flash || !flash.length) return;
   setTimeout(() => {
-    const nodes = [...document.querySelectorAll('#shopList li, .rlist li, .jar, .receipt li')].filter(n => n.offsetParent);
+    const nodes = [...document.querySelectorAll('#shopList li, .rlist li, .jar, .receipt li, #foodList li, .flist li, .food, .fcard')].filter(n => n.offsetParent);
     let first = null;
     flash.forEach(f => { const n = nodes.find(x => (x.dataset.n && sameName(x.dataset.n, f)) || (x.textContent || '').includes(f)); if (n) { n.classList.remove('vflash'); void n.offsetWidth; n.classList.add('vflash'); first = first || n; } });
     if (first) first.scrollIntoView({block: 'center', behavior: 'smooth'});
@@ -398,158 +433,6 @@ function pendingJob() {
   if (!j || Date.now() - j.at > 90e3 || j.hid !== curHid()) return;
   open({listen: false}); exec(j.acts, j.msg);
 }
-function run(t, raw) {
-  RAWMAP = {}; String(raw || '').replace(/[\u064B-\u0652\u0640]/g, '').split(/[\s،,.!?؟]+/).forEach(w => { if (w) { const k = norm(w).trim(); RAWMAP[k] = w; RAWMAP[k.replace(/^و/, '')] = w.replace(/^و/, ''); } });
-  const type = typeIn(t);
-  /* help */
-  if (has(t, /(شو بتقدر|شو بتعمل|ساعدني|كيف بستعمل|مساعده)/)) {
-    say(isCook() ? 'بقدر أختارلك أكلة، أسكّر المطبخ، أفتح العجلة، أزيد عالطلبية، أعلّم شو خلص بالمطبخ، وأحكيلك شو ناقص. احكي طبيعي.' : 'بقدر أحكيلك شو في أكل، أكشفلك الأكلة، أقرالك الطلبية، وأعلّم شو جبت. احكي طبيعي.');
-    return true;
-  }
-  /* switch house */
-  if (has(t, /(بيت (ال)?اهل|بيت اهلي|عند اهلي|بيت ابوي|بيتي|بيتنا)/) && has(t, /(روح|افتح|حولني|انقلني|خدني|ودّيني|وديني|بدي)/)) {
-    const P = X().prof ? X().prof() : {map: {}, roles: {}}, ids = Object.keys(P.map || {});
-    if (ids.length < 2) { say('في بيت واحد بس على هالجوال 🏠'); return true; }
-    const fam = has(t, /اهل|ابوي/), hid = ids.find(h => fam ? ['son', 'daughter'].includes(P.roles[h]) : !['son', 'daughter'].includes(P.roles[h]));
-    if (!hid) { say('ما لقيت هالبيت على الجوال'); return true; }
-    say('رايحين على ' + X().houseLabel(hid) + ' 🏠'); later(() => T().switchTo(hid, '#home'), 1200); return true;
-  }
-  /* bought (the one who shops) */
-  if (has(t, /(جبت|اشتريت|جبتهم|جبتها)/)) {
-    const sh = S().shop || {items: []}, left = (sh.items || []).filter(i => !i.done);
-    if (!left.length) { say('ما في طلبية مفتوحة هلأ 👌'); return true; }
-    let got = [];
-    if (has(t, /(كل اشي|كلهم|كلها|الكل|كل الطلبيه|كل الاغراض)/)) got = left;
-    else { const f = findNames(t, left.map(i => i.t)).found; got = left.filter(i => f.includes(i.t)); }
-    if (!got.length) { say('ما لقيت هالأغراض بالطلبية. الباقي: ' + listTxt(left.map(i => i.t))); return true; }
-    got.forEach(i => { i.done = true; delete i.st; });
-    A.save(); if (T()) T().shopChanged(S().link && S().link.house_id); A.render();
-    const rest = left.length - got.length;
-    say('تمام ✅ علّمت ' + listTxt(got.map(i => i.t)) + (rest ? '. ضل ' + rest : '. خلصت الطلبية كلها، يسلمو إيديك'));
-    card(got.map(i => ({e: emo(i.t), t: i.t})), () => A.showView('shop'), 'الطلبية ←');
-    later(() => A.showView('shop'), 2600); return true;
-  }
-  /* something ran out / is running low */
-  const outW = /(خلص|خلصت|خلصو|خلصوا|خالص|خالصه|خلصان|خلصانه|ما ?في|مافيش|ما ?فش| فش |ما ?ضل|مش ضايل|ما ?عاد في|نفذ|نفد|فضي|فاضي|مش موجود|ناقص|ناقصنا|نقص)/, lowW = /(قرب يخلص|قربت تخلص|قرب|بدو يخلص|قليل|ضل شوي|شوي)/;
-  if ((has(t, outW) || has(t, lowW)) && !has(t, / (شو|ايش|وين)( |$)/) && !has(t, /(الطبخ|خلصت الطبخ)/)) {
-    const pn = pantryNames(), r = findNames(t, pn);
-    const extra = leftovers(r.rest).filter(x => !foodNames().some(f => norm(f).trim() === x));
-    const items = r.found.concat(extra);
-    if (!items.length) return false;
-    const status = has(t, lowW) && !has(t, /( خلص | خلصت | خلصو | خلصوا | ما ?في | فش | ما ?ضل | خالص )/) ? 'low' : 'out';
-    if (!E() || !E().setStatus) return false;
-    items.forEach(n => { const it = E().items().find(x => x.n === n); E().setStatus(n, status, it ? it.c : '➕ أصنافنا', !it); });
-    const word = status === 'out' ? 'خلص' : 'قرّب يخلص';
-    say('سجّلت إنه ' + word + ': ' + listTxt(items) + '، وراحوا عالطلبية 🛒' + (X().linked && X().linked() ? ' وبيوصل الخبر لحاله.' : ''));
-    card(items.map(n => ({e: emo(n), t: n})), () => A.showView('shop'), 'الطلبية ←');
-    return true;
-  }
-  /* add to the shopping list */
-  if ((has(t, /(زيد|زيدي|ضيف|ضيفي|حط|حطي|اكتب|اكتبي|سجل|سجلي|جيبلنا|جيبلي|جيب|بدنا|اعمل|اعملي|اعملي لي|اعمل لي)/) && has(t, /(طلبيه|مشتريات|لستة|ليسته|السوق|الدكانه| الطلب | عالطلب | للطلب )/)) || has(t, /^ (جيب|جيبلنا|جيبلي|بدنا|اطلب|اطلبي|اطلبلي|اطلبيلي)/) || (has(t, /^ (بدي|ناقصنا|ناقص)/) && findNames(t, pantryNames()).found.length && !findNames(t, foodNames()).found.length)) {
-    const pn = pantryNames(), r = findNames(t, pn), items = r.found.concat(leftovers(r.rest).filter(x => !/(طلبيه|مشتريات|ليسته|لستة|السوق|الدكانه)/.test(x)));
-    if (!items.length) return false;
-    const s = S(); s.shop = s.shop && s.shop.items ? s.shop : {items: [], note: ''};
-    items.forEach(n => { if (!s.shop.items.some(i => i.t === n && !i.done)) s.shop.items.push({t: n, done: false, at: Date.now(), n: s.shop.notifiedAt ? 1 : 0}); });
-    s.shop.updated = Date.now(); A.save(); A.render();
-    if (T() && isCook()) T().shopSent();
-    say('زدت عالطلبية: ' + listTxt(items) + ' 🛒');
-    card(items.map(n => ({e: emo(n), t: n})), () => A.showView('shop'), 'الطلبية ←');
-    later(() => A.showView('shop'), 2600); return true;
-  }
-  /* send the list */
-  if (has(t, /(ابعت|ابعتي|ارسل|ارسلي|بعتها|ابعتها)/) && has(t, /(طلبيه|مشتريات|ليسته)/)) {
-    if (!isCook()) { say('الطلبية بتبعتها ست الكل 😉'); return true; }
-    if (T()) T().shopSent(); say('بعتت الطلبية 🛒'); later(() => A.showView('shop'), 1800); return true;
-  }
-  /* questions */
-  if (has(t, / (شو|ايش|ايه|وش|قديش|شوه|شو في|في اشي)( |$)/) || has(t, /[؟?]/.test(raw) ? /./ : /^$/)) {
-    if (has(t, /(ناقص|خالص|خلص|بدنا من|مش موجود)/)) {
-      const p = S().pantry || {}, out = Object.keys(p).filter(k => p[k].s === 'out'), low = Object.keys(p).filter(k => p[k].s === 'low');
-      if (!out.length && !low.length) { say('كل إشي موجود بالمطبخ 👌'); return true; }
-      say((out.length ? 'خلص: ' + listTxt(out) + '. ' : '') + (low.length ? 'قرّب يخلص: ' + listTxt(low) + '.' : ''));
-      card(out.concat(low).map(n => ({e: emo(n), t: n})), () => E() && E().openPantry(), 'رفّ المطبخ ←');
-      return true;
-    }
-    if (has(t, /(طلبيه|بالطلبيه|مشتريات|اجيب|بدي اجيب|من السوق|الدكانه)/)) {
-      const left = ((S().shop && S().shop.items) || []).filter(i => !i.done);
-      if (!left.length) { say('ما في طلبية هلأ 👌'); return true; }
-      say('بالطلبية ' + left.length + ': ' + listTxt(left.map(i => i.t)));
-      card(left.map(i => ({e: emo(i.t), t: i.t})), () => A.showView('shop'), 'الطلبية ←');
-      return true;
-    }
-    if (has(t, /(اكل|غدا|عشا|حلو|طابخ|طابخين|طبخ|طبختي|نوكل|ناكل|السفره)/)) {
-      const ks = type ? [type] : A.TYPE_KEYS, parts = [], cards = [];
-      ks.forEach(k => {
-        const e = entry(k);
-        if (!e) { parts.push(TN(k) + ': لسا ما انختار'); return; }
-        if (e.how === 'closed') { parts.push(TN(k) + ': المطبخ مسكّر' + (e.meta && e.meta.reason ? ' (' + e.meta.reason + ')' : '')); return; }
-        if (e.how === 'invite') { parts.push(TN(k) + ': معزومين عند ' + ((e.meta && e.meta.host) || 'الأهل')); return; }
-        const secret = A.eater() ? !e.hRevealed : (e.cooked === false && e.how === 'random');
-        if (secret) { parts.push(TN(k) + ': مفاجأة 🤫'); return; }
-        parts.push(TN(k) + ': ' + e.food); const f = A.findFood(e.food), src = f && A.imgOf(f); if (src) cards.push({img: src});
-      });
-      say(parts.join('. '));
-      const gift = ks.find(k => { const e = entry(k); return e && A.eater() && !e.hRevealed && !['closed', 'invite', 'treat'].includes(e.how); });
-      if (gift) card([{e: '🎁', t: 'في مفاجأة بال' + TN(gift)}], () => A.cook(gift), 'اكشفها ←');
-      else if (cards.length) card(cards, () => A.showView('home'), 'اليوم ←');
-      return true;
-    }
-  }
-  /* reveal */
-  if (has(t, /(اكشف|اكشفها|اكشفلي|فرجيني الاكله|شو طبختلي)/)) {
-    const ks = type ? [type] : A.TYPE_KEYS;
-    const k = ks.find(x => { const e = entry(x); return e && (A.eater() ? !e.hRevealed : e.cooked === false && e.how === 'random') && !['closed', 'invite', 'treat'].includes(e.how); });
-    if (!k) { say('ما في إشي مخبّى هلأ 👀'); return true; }
-    say('يلا نكشف ال' + TN(k) + ' 🎉'); later(() => A.cook(k), 900); return true;
-  }
-  if (isCook()) {
-    /* kitchen closed */
-    if (has(t, /(مسكر|مسكره|سكري المطبخ|سكر المطبخ|مش طابخه|مش طابخ|ما رح اطبخ|مش رح اطبخ|ما بدي اطبخ|بلا طبخ|ما في طبخ)/)) {
-      const k = type || nowType(); if (entry(k) && !['closed'].includes(entry(k).how) && !has(t, /(غير|بدل)/)) { /* still allowed: overwrite */ }
-      const rs = REASONS.find(([re]) => re.test(t));
-      if (!rs) { say('ليش المطبخ مسكّر؟ اختار السبب 👇'); later(() => E().openClosed(k), 1400); return true; }
-      E().closeKitchen(k, rs[1]); say('سكّرت المطبخ لل' + TN(k) + ' (' + rs[1] + ') وبلّغت البيت 🚫'); later(() => A.showView('home'), 2000); return true;
-    }
-    /* family wheel */
-    if (has(t, /(عجله|العجله|الدولاب)/)) {
-      const k = type || nowType(); say('فاتحين عجلة ال' + TN(k) + ' 🎡'); later(() => E().openWheel(k), 1100); return true;
-    }
-    /* nudge */
-    if (has(t, /(ذكر|ذكري|ذكّريه|نبهه|نبهيه)/)) {
-      const k = type || A.TYPE_KEYS.find(x => entry(x)) || nowType();
-      if (T()) T().nudge(k); say('ذكّرته 🔔'); return true;
-    }
-    /* random pick */
-    if (has(t, /(عشوائي|عشوائيه|فاجئيني|فاجئني|اي اشي|اختاري انتي|اختاري لحالك|اختار انت|اختر|اختاري|اختار|نختار|سحب)/) && !findNames(t, foodNames()).found.length) {
-      const k = type || nowType();
-      if (!S().foods.some(f => f.type === k)) { say('ما في أكلات ' + TN(k) + ' بالقائمة لسا. زيدي من أكلاتنا.'); return true; }
-      say('يلا نختار ' + TN(k) + ' عشوائي 🎲'); later(() => A.randomPick(k), 900); return true;
-    }
-    /* a specific dish */
-    const fd = findNames(t, foodNames()).found;
-    if (fd.length) {
-      const name = fd[0], f = A.findFood(name), k = type || (f && f.type) || nowType();
-      const sides = k === 'dinner' ? fd.slice(1) : [];
-      A.commitMeal(k, {food: name, sides, how: 'hand'});
-      say(TN(k) + ' اليوم ' + name + (sides.length ? ' ومعه ' + listTxt(sides) : '') + ' 😋' + (X().linked && X().linked() ? ' وبيوصل الخبر.' : ''));
-      const src = f && A.imgOf(f); if (src) card([{img: src}, {e: '✅', t: name}]);
-      later(() => A.showView('home'), 2200); return true;
-    }
-  } else if (findNames(t, foodNames()).found.length && has(t, /(بدي|نفسي|بشتهي|اشتهيت)/)) {
-    if (T() && T().openWish) { say('بعتلها إنه نفسك ب' + findNames(t, foodNames()).found[0] + ' 😋'); later(() => T().openWish(), 1200); return true; }
-  }
-  /* treat */
-  if (has(t, /(عزومه|اعزم|اعزمها|نطلع ناكل)/) && !isCook()) { say('يلا عزومة 🎁'); later(() => T().openTreat(), 1100); return true; }
-  /* navigation */
-  if (has(t, /(افتح|افتحي|روح|روحي|خدني|خديني|فرجيني|ورجيني|وديني|اعرض|اعرضي|بدي اشوف|شوفني)/) || t.trim().split(' ').length <= 2) {
-    const nav = [[/(مخزن|رف|المطبخ|البهارات)/, () => E().openPantry(), 'رفّ المطبخ'], [/(طلبيه|مشتريات|ليسته)/, () => A.showView('shop'), 'الطلبية'],
-      [/(ايام|دفتر|امبارح|الاسبوع)/, () => A.showView('days'), 'الأيام'], [/(اكلات|اكلاتنا|منيو|القائمه)/, () => A.showView('foods'), 'أكلاتنا'],
-      [/(اعدادات|الاعدادات|البيت|العيله)/, () => A.showView('house'), 'الإعدادات'], [/(الرئيسيه|اليوم|البدايه)/, () => A.showView('home'), 'اليوم']];
-    for (const [re, fn, n] of nav) if (re.test(t)) { say('فاتحين ' + n + ' 👇'); later(fn, 900); return true; }
-  }
-  return false;
-}
-
 /* ---------- open / close ---------- */
 function open(o) {
   o = o || {}; const u = build();
@@ -558,36 +441,34 @@ function open(o) {
   u.w.hidden = false; document.body.classList.add('voice-open');
   status(CAN_HEAR() ? 'اضغط على المايك واحكي' : 'اكتب طلبك تحت ⌨️');
   if (!CAN_HEAR()) u.w.querySelector('.vtype').hidden = false;
-  if (o.listen !== false && CAN_HEAR()) listen();
+  if (o.listen !== false && CAN_HEAR() && !(Ls && !Ls.over)) listen();
 }
 function close() { if (!UI) return; clearTimeout(goT); stopListen(); try { speechSynthesis.cancel(); } catch (e) {} UI.w.hidden = true; document.body.classList.remove('voice-open'); }
 
-/* floating mic on every screen */
-const fab = el('button'); fab.id = 'vFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'مساعد أكلتنا'); fab.append(micSvg()); fab.onclick = () => open({listen: true});
+/* floating mic on every screen: one tap opens and starts listening; a quick second tap is ignored */
+const fab = el('button'); fab.id = 'vFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'مساعد أكلتنا'); fab.append(micSvg());
+fab.addEventListener('click', e => { e.preventDefault(); const t = Date.now(); if (t - lastTap < 900) return; lastTap = t; open({listen: true}); });
 document.body.append(fab);
 
-/* the always-there notification: one tap → app opens and starts listening */
-const noteOn = () => { try { return localStorage.getItem('aklatna-micnote') !== 'off'; } catch (e) { return true; } };
-const PIN = NP('Pinned');
-async function pinNote() {
-  if (PIN) { try { if (noteOn()) await PIN.show(); } catch (e) {} return; }
-  try {
-    if (!noteOn() || !('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
-    const reg = await navigator.serviceWorker.ready, ex = await reg.getNotifications({tag: 'mic'});
-    if (ex.length) return;
-    await reg.showNotification('🎤 مساعد أكلتنا', {body: 'اضغط واحكي: «خلص الكمون» · «شو الغدا اليوم؟»', tag: 'mic', requireInteraction: true, silent: true, renotify: false, icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar', data: {url: '#voice', mic: 1}});
-  } catch (e) {}
-}
-async function unpinNote() { if (PIN) { try { await PIN.hide(); } catch (e) {} return; } try { const reg = await navigator.serviceWorker.ready; (await reg.getNotifications({tag: 'mic'})).forEach(n => n.close()); } catch (e) {} }
+/* the old always-on notification is gone: clear any that an older version left behind */
+(async () => { try { const reg = await navigator.serviceWorker.ready; (await reg.getNotifications({tag: 'mic'})).forEach(n => n.close()); } catch (e) {} })();
+try { localStorage.removeItem('aklatna-micnote'); } catch (e) {}
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.type === 'voice') open({listen: true}); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pinNote(); });
-setTimeout(pinNote, 1500);
 let go = ''; try { go = sessionStorage.getItem('aklatna-go') || ''; } catch (e) {}
 if (go === 'voice' || location.hash === '#voice') { try { sessionStorage.removeItem('aklatna-go'); } catch (e) {} if (location.hash === '#voice') try { history.replaceState(null, '', location.pathname + '#home'); } catch (e) {} setTimeout(() => open({listen: true}), 300); }
 
-/* opened from the pinned notification's buttons (native app) */
-const goTo = g => { if (g === 'voice') open({listen: true}); else if (g === 'shop') { close(); A.showView('shop'); } else if (g === 'home') { close(); A.showView('home'); } };
-if (PIN) { try { PIN.addListener('open', d => goTo(d && d.go)); PIN.pending().then(d => { if (d && d.go) setTimeout(() => goTo(d.go), 400); }); } catch (e) {} }
+/* opened from a home-screen widget or the shopping-list notification (real app) */
+const goTo = g => {
+  g = String(g || ''); if (!g) return;
+  if (g === 'voice') { open({listen: true}); return; }
+  close();
+  const [v, h] = g.split(':');
+  if (h && T() && T().goHouse) { T().goHouse(h, '#' + v); return; }
+  A.showView(['home', 'shop', 'days', 'foods', 'house'].includes(v) ? v : v === 'pantry' ? 'shop' : 'home');
+  if (v === 'pantry' && E()) E().openPantry();
+};
+const NAK = NP('Aklatna');
+if (NAK) { try { NAK.addListener('open', d => goTo(d && d.go)); NAK.pending().then(d => { if (d && d.go) setTimeout(() => goTo(d.go), 400); }).catch(() => {}); } catch (e) {} }
 setTimeout(pendingJob, 900);
-window.Voice = {NATIVE, NP, open, close, handle, run: t => run(norm(t), t), norm, findNames, pinNote, unpinNote, noteOn, exec, ctx, chime};
+window.Voice = {NATIVE, NP, open, close, handle, norm, exec, ctx, chime, listen, finish: () => finish()};
 })();

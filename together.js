@@ -259,7 +259,6 @@ async function renderHouse() {
   const sOn = () => { try { return localStorage.getItem('aklatna-tapsound') !== 'off'; } catch (e) { return true; } };
   const sb = btn(sOn() ? '🔊 صوت الضغطات: شغّال' : '🔇 صوت الضغطات: مطفي', 'lnk', () => { try { localStorage.setItem('aklatna-tapsound', sOn() ? 'off' : 'on'); } catch (e) {} sb.textContent = sOn() ? '🔊 صوت الضغطات: شغّال' : '🔇 صوت الضغطات: مطفي'; });
   sb.id = 'tapSound'; ver.append(sb);
-  if (window.Voice) { const mOn = () => Voice.noteOn(); const mb = btn(mOn() ? '🎤 إشعار المساعد الثابت: شغّال' : '🎤 إشعار المساعد الثابت: مطفي', 'lnk', () => { try { localStorage.setItem('aklatna-micnote', mOn() ? 'off' : 'on'); } catch (e) {} if (mOn()) Voice.pinNote(); else Voice.unpinNote(); mb.textContent = mOn() ? '🎤 إشعار المساعد الثابت: شغّال' : '🎤 إشعار المساعد الثابت: مطفي'; }); mb.id = 'micNote'; ver.append(mb); }
   ver.append(btn('🔄 حدّث التطبيق لآخر نسخة', 'lnk', hardUpdate));
   const out = card('danger'); let sure = false;
   const lvT = 'اطلع من ' + (s.hname || 'هالبيت') + ' على هالجوال';
@@ -295,13 +294,14 @@ async function runCheck(res) {
   if (c.lastErr && Date.now() - c.lastErr.at < 864e5) L.push(line(false, 'آخر خطأ رفع (' + ago(c.lastErr.at) + '): ' + c.lastErr.status + ' ' + c.lastErr.msg + ' ← ' + (c.lastErr.path || '').split('?')[0], true));
   const NV = window.Voice && Voice.NATIVE;
   if (NV) {
-    const mic = Voice.NP('SpeechRecognition'), pin = Voice.NP('Pinned');
-    let micOk = false, pinOk = false;
+    const mic = Voice.NP('SpeechRecognition');
+    let micOk = false, wg = null;
     try { micOk = !!(mic && (await mic.available()).available); } catch (e) {}
-    try { pinOk = !!(pin && (await pin.state()).on !== undefined); } catch (e) {}
+    try { wg = window.NativeWidgets ? await NativeWidgets.state() : null; } catch (e) {}
     L.push(line(true, '📱 هاد التطبيق الحقيقي (APK)'));
     L.push(line(micOk, micOk ? 'مايك الجوال جاهز 🎤' : 'مايك الجوال مش واصل'));
-    L.push(line(pinOk, pinOk ? 'الإشعار الثابت جاهز 📌' : 'الإشعار الثابت مش واصل'));
+    if (!wg) L.push(line(false, 'الويدجتس بدها APK جديد', true));
+    else L.push(line(wg.session, wg.session ? 'الويدجتس جاهزة' + ((wg.mic + wg.shop + wg.today) ? ' · على الشاشة: ' + [wg.mic ? '🎤' : '', wg.shop ? '🛒' : '', wg.today ? '🍽️' : ''].join('') : ' · اضغط مطوّل عالشاشة الرئيسية ← ويدجت ← أكلتنا') : 'الويدجتس لسا مش مربوطة، سكّر التطبيق وافتحه', true));
     const np = window.NativePush ? NativePush.state() : {}, saved = await Cloud.nativePushSaved();
     if (!window.NativePush) L.push(line(false, 'إشعارات البيت: لازم APK جديد فيه Firebase', true));
     else if (saved) L.push(line(true, 'إشعارات البيت مسجّلة عند جوجل 🔔'));
@@ -339,7 +339,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v32';
+const APP_VER = 'v33';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');

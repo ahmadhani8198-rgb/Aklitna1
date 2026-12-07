@@ -1,4 +1,4 @@
-/* أكلتنا v31 — inside the real Android app: notifications from the house arrive through Google (Firebase) */
+/* أكلتنا v33 — inside the real Android app: notifications through Google (Firebase) + home-screen widgets */
 (function () {
 'use strict';
 const CAP = window.Capacitor;
@@ -30,6 +30,7 @@ P.addListener('registrationError', e => { lastErr = String((e && e.error) || e);
 /* a notification arrived while the app is open: just refresh and show a short line */
 P.addListener('pushNotificationReceived', n => {
   try { T().sync(true); } catch (e) {}
+  if (n && n.data && n.data.refresh === '1') return;          /* silent "something changed" for the widgets */
   try { const X = T().X; if (X && X.toast) X.toast((n.title || '') + (n.body ? ' · ' + n.body : '')); } catch (e) {}
   try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) {}
 });
@@ -42,4 +43,52 @@ P.addListener('pushNotificationActionPerformed', a => {
 setTimeout(() => { enable(false).catch(() => {}); }, 1800);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !lastToken) enable(false).catch(() => {}); });
 window.NativePush = {enable, state: () => ({token: lastToken, err: lastErr})};
+})();
+
+/* ---------- home-screen widgets + the little voice window ---------- */
+(function () {
+'use strict';
+const CAP = window.Capacitor;
+if (!(CAP && CAP.isNativePlatform && CAP.isNativePlatform())) return;
+let N = null; try { N = (CAP.Plugins && CAP.Plugins.Aklatna) || CAP.registerPlugin('Aklatna'); } catch (e) {}
+if (!N) return;
+const A = window.App, X = () => (window.Together && Together.X) || {}, E = () => window.Extras;
+const COLORS = ['#4C8A2B', '#F08A24', '#2B7A8A', '#8A2B6E'];
+const EATERS = ['husband', 'son'];
+function stateOf(hid) {
+  const s = A.S; if (s.link && s.link.house_id === hid) return s;
+  const P = X().prof ? X().prof() : {map: {}}; try { return JSON.parse(localStorage.getItem(P.map[hid])) || {}; } catch (e) { return {}; }
+}
+function base() {
+  const P = X().prof ? X().prof() : {map: {}}, order = Object.keys(P.map || {}), day = A.keyOf(A.mealDate()), houses = {};
+  order.forEach((id, i) => {
+    const s = stateOf(id), foods = {}, plan = (s.plan || {})[day] || {};
+    (s.foods || []).forEach(f => { (foods[f.type] = foods[f.type] || []).push(f.name); });
+    houses[id] = {name: X().houseLabel ? X().houseLabel(id) : '', color: COLORS[i % COLORS.length], foods, revealed: Object.keys(plan).filter(k => plan[k] && plan[k].hRevealed).map(k => day + ':' + k)};
+  });
+  return {name: (X().myName && X().myName()) || '', catalog: E() && E().items ? E().items().map(x => x.n) : [], order, houses};
+}
+/* what the active house looks like right now (straight from the phone, before the server even knows) */
+function local() {
+  const s = A.S, hid = s.link && s.link.house_id; if (!hid) return null;
+  const day = A.keyOf(A.mealDate()), plan = (s.plan || {})[day] || {}, eater = EATERS.includes(s.role), meals = {};
+  A.TYPE_KEYS.forEach(k => {
+    const e = plan[k]; if (!e) return;
+    meals[k] = e.how === 'closed' ? '🚫 المطبخ مسكّر' : (eater ? (!e.hRevealed && !['invite', 'treat'].includes(e.how)) : (e.cooked === false && e.how === 'random')) ? 'secret'
+      : e.food + (e.sides && e.sides.length ? ' + ' + e.sides.join(' و') : '');
+  });
+  const items = ((s.shop && s.shop.items) || []).map(i => ({t: i.t, done: !!i.done, q: E() && E().qtyLabel ? E().qtyLabel(i) : ''}));
+  return {id: hid, role: s.role, items, note: (s.shop && s.shop.note) || '', meals};
+}
+let lastB = '', lastL = '';
+function push(force) {
+  try {
+    const b = base(), bj = JSON.stringify(b); if (force || bj !== lastB) { lastB = bj; N.setBase({base: b}).catch(() => {}); }
+    const l = local(); if (!l) return; const lj = JSON.stringify(l); if (force || lj !== lastL) { lastL = lj; N.setWidgets({houses: [l]}).catch(() => {}); }
+  } catch (e) {}
+}
+setTimeout(() => { push(true); N.refreshWidgets().catch(() => {}); }, 2500);
+setInterval(() => { if (document.visibilityState === 'visible') push(false); }, 2500);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(true); });
+window.NativeWidgets = {push, base, local, state: () => N.state()};
 })();
