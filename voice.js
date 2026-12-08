@@ -8,7 +8,7 @@ const SRC = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
 const NPC = {};
 const NP = n => { if (!NATIVE) return null; if (NPC[n]) return NPC[n]; try { NPC[n] = (CAP.Plugins && CAP.Plugins[n]) || (CAP.registerPlugin ? CAP.registerPlugin(n) : null); } catch (e) { NPC[n] = null; } return NPC[n]; };
-const CAN_HEAR = () => !!(SRC() || NP('SpeechRecognition'));
+const CAN_HEAR = () => !!(SRC() || NP('SpeechRecognition') || (navigator.mediaDevices && window.MediaRecorder));
 const COOKS = ['wife', 'daughter'];
 const isCook = () => !A.eater();
 
@@ -168,6 +168,7 @@ function heard(s) {
 function finish(cancel) {
   const s = Ls; if (!s || s.over) return; s.over = true; Ls = null;
   clearTimeout(s.sil); clearTimeout(s.none);
+  if (s.kind === 'r') { recDone(s, cancel); return; }
   listening = false; build().w.classList.remove('on');
   try { s.stop(); } catch (e) {}
   const t = textOf(s); if (s.bub) s.bub.remove();
@@ -242,12 +243,71 @@ function listenWeb() {
   r.onstart = () => { s.paused = false; arm(s); };
   try { r.start(); } catch (e) { finish(true); status('اضغط على المايك وبلّش احكي 🎤'); }
 }
+/* ---------- the new ears: record, then Whisper (on our server) writes it down ----------
+   Much better with dialect and noise than the phone's recognizer. We only decide here when you're done:
+   a little level meter watches the sound, and 5 seconds after your voice stops, the recording goes. */
+const earsOff = () => { try { return sessionStorage.getItem('aklatna-ears') === 'off' || localStorage.getItem('aklatna-ears') === 'off'; } catch (e) { return false; } };
+const CAN_REC = () => !earsOff() && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const recMime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
+async function listenRec() {
+  const s = begin('r', () => {}); s.chunks = []; s.started = false;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}); }
+  catch (e) {
+    if (Ls === s) { s.over = true; Ls = null; clearTimeout(s.none); listening = false; build().w.classList.remove('on'); }
+    if (e && /NotAllowed|Permission/i.test(e.name + e.message)) { status('اسمح للتطبيق يستعمل المايك 🎤'); return; }
+    try { sessionStorage.setItem('aklatna-ears', 'off'); } catch (x) {}
+    listen(listenOpts); return;                                    /* this phone can't record here: the old way */
+  }
+  if (Ls !== s || s.over) { stream.getTracks().forEach(t => t.stop()); return; }
+  const mime = recMime(); let rec;
+  try { rec = new MediaRecorder(stream, mime ? {mimeType: mime, audioBitsPerSecond: 32000} : undefined); } catch (e) { rec = new MediaRecorder(stream); }
+  s.rec = rec; s.mime = rec.mimeType || mime || 'audio/webm';
+  rec.ondataavailable = ev => { if (ev.data && ev.data.size) s.chunks.push(ev.data); };
+  rec.start(250);
+  /* the level meter: knows when you're talking without understanding a word */
+  let ctx = null, an = null, buf = null, floor = 0.01;
+  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); const src = ctx.createMediaStreamSource(stream); an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an); buf = new Float32Array(an.fftSize); } catch (e) {}
+  const t0 = Date.now(); let last = Date.now(), loud = 0;
+  if (!s.bub) s.bub = bubble('', 'me', 'live');
+  s.meter = setInterval(() => {
+    if (s.over) return;
+    let rms = 0.05;
+    if (an) { an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]; rms = Math.sqrt(sum / buf.length); }
+    if (Date.now() - t0 < 400) floor = Math.max(floor, rms * 0.9);           /* the room's own noise */
+    else if (rms < floor) floor = floor * 0.95 + rms * 0.05;
+    const talking = an ? rms > Math.max(0.018, floor * 2.6) : true;
+    if (talking) { loud++; if (loud >= 2) { last = Date.now(); if (!s.started) { s.started = true; clearTimeout(s.none); status('عم بسمعك… خلصت؟ اكبس المايك 🎤', true); } } } else loud = 0;
+    const lv = Math.min(1, rms / Math.max(0.05, floor * 6)), bars = '▁▂▃▄▅▆▇'.slice(0, 1 + Math.round(lv * 6));
+    s.bub.textContent = (s.started ? '🎙️ ' : '🎙️ احكي… ') + bars;
+    if (s.started && Date.now() - last > SILENCE) finish();
+    if (Date.now() - t0 > 90000) finish();                                  /* a minute and a half is plenty */
+  }, 100);
+  s.stop = () => { clearInterval(s.meter); try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); try { ctx && ctx.close(); } catch (e) {} };
+}
+function recDone(s, cancel) {
+  listening = false; build().w.classList.remove('on');
+  const rec = s.rec;
+  const go = () => {
+    try { s.stop(); } catch (e) {}
+    if (s.bub) s.bub.remove();
+    if (s.follow && (cancel || !s.started)) { goNow(); return; }
+    if (cancel) { status('اضغط على المايك واحكي'); return; }
+    if (!s.started) { status('ما سمعت إشي، اضغط على المايك واحكي 🎤'); return; }
+    const blob = new Blob(s.chunks, {type: s.mime});
+    const fr = new FileReader();
+    fr.onload = () => brain('', [], {audio: String(fr.result).split(',')[1] || '', mime: s.mime});
+    fr.readAsDataURL(blob);
+  };
+  if (rec && rec.state !== 'inactive') { rec.onstop = go; try { rec.requestData(); } catch (e) {} try { rec.stop(); } catch (e) { go(); } } else go();
+}
 function listen(o) {
   if (Ls && !Ls.over) return;                                   /* already listening: a second tap does nothing */
   listenOpts = o || {};
   if (!listenOpts.follow) pendingNav = null;
   const u = build();
   try { speechSynthesis.cancel(); } catch (e) {}
+  if (CAN_REC() && navigator.onLine) { listenRec(); return; }
   if (NP('SpeechRecognition')) { listenNative(); return; }
   if (!SRC()) { status('الجهاز ما بيدعم الحكي هون، اكتب تحت ⌨️'); u.w.querySelector('.vtype').hidden = false; return; }
   if (!navigator.onLine) { status('بدّه نت 📶'); return; }
@@ -298,17 +358,27 @@ const MODEL = () => { try { return localStorage.getItem('aklatna-ai-model') || '
 async function ask1(body, ms) {
   return Promise.race([Cloud.req('POST', '/functions/v1/notify', body), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 }
-async function brain(raw, alts) {
-  const u = build(); u.w.classList.add('busy'); status('ثانية… 🤔', true);
+async function brain(raw, alts, voice) {
+  const u = build(); u.w.classList.add('busy'); status(voice ? 'عم بكتب اللي حكيته… ✍️' : 'ثانية… 🤔', true);
   const think = bubble('…', 'ai', 'think');
   const body = {ai: true, text: raw, alts, ctx: ctx(), model: MODEL(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))};
+  if (voice) { body.audio = voice.audio; body.mime = voice.mime; body.vocab = foodNames().concat(X().houseLabel && P().map ? Object.keys(P().map).map(id => X().houseLabel(id)) : [], pantryNames()).slice(0, 70); }
   let res = null;
   for (let i = 0; i < 2 && !(res && !res.err); i++) {
-    try { res = await ask1(body, i ? 12000 : 9000); } catch (e) { res = {ok: false, err: 'net'}; }
+    try { res = await ask1(body, voice ? 25000 : i ? 12000 : 9000); } catch (e) { res = {ok: false, err: 'net'}; }
     if (res && res.err && !['busy', 'net', 'ai_failed', 'bad_json'].includes(res.err)) break;   /* no key / bad key / limit: no point retrying */
     if (res && res.err === 'busy') await new Promise(r => setTimeout(r, 700));
   }
   think.remove(); u.w.classList.remove('busy'); status('');
+  if (voice) {
+    if (res && !res.err && res.heard === undefined) {           /* the server file is still the old one */
+      try { sessionStorage.setItem('aklatna-ears', 'off'); } catch (e) {}
+      say('السمع الجديد بدّه تحديث ملف السيرفر (notify.ts). هلأ رجعت للطريقة القديمة، اكبس المايك وعيدها 🎤', {err: true}); return;
+    }
+    if (res && res.err === 'empty') { status('ما سمعت إشي واضح، اكبس المايك وعيدها 🎤'); return; }
+    if (res && res.err === 'stt') { try { sessionStorage.setItem('aklatna-ears', 'off'); } catch (e) {} say('ما قدرت أكتب الصوت هالمرة، اكبس المايك وعيدها 🎤', {err: true}); return; }
+    if (res && res.heard) { raw = res.heard; bubble(raw, 'me'); fromVoice = true; }
+  }
   if (!res || res.err) {
     const why = {no_key: 'المساعد مش مربوط بجوجل لسا (المفتاح) ⚙️', bad_key: 'مفتاح جوجل غلط ⚙️', limit: 'خلص الحد اليومي للمساعد', busy: 'جوجل مشغول هلأ، عيدها بعد شوي'};
     say(why[res && res.err] || 'النت بطيء أو جوجل ما ردّ، عيدها 📶', {err: true}); return;

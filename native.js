@@ -107,5 +107,5 @@ function push(force) {
 setTimeout(() => { push(true); N.refreshWidgets().catch(() => {}); }, 2500);
 setInterval(() => { if (document.visibilityState === 'visible') push(false); }, 2500);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(true); });
-window.NativeWidgets = {push, base, local, state: () => N.state(), floatState: () => N.floatState(), setFloat: on => N.setFloat({on})};
+window.NativeWidgets = {push, base, local, state: () => N.state(), floatState: () => N.floatState(), setFloat: on => N.setFloat({on}), showFloat: () => N.showFloat()};
 })();

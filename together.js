@@ -262,8 +262,11 @@ async function renderHouse() {
   if (window.NativeWidgets && NativeWidgets.floatState) {
     /* 🛍️ the side tab: a little tongue at the screen edge while there's shopping to do */
     const fb = btn('🛍️ الزر العايم: …', 'lnk', async () => { try { const st = await NativeWidgets.floatState(); const r = await NativeWidgets.setFloat(!st.on); paint(r); if (r.on && !r.allowed) toast('فعّل «الظهور فوق التطبيقات» لأكلتنا، وارجع 👈'); } catch (e) { toast('بدها APK جديد'); } });
-    const paint = st => { fb.textContent = st && st.on ? (st.allowed ? '🛍️ الزر العايم: شغّال' : '🛍️ الزر العايم: بستنى الإذن ⚠️') : '🛍️ الزر العايم: مطفي'; };
-    fb.id = 'floatTab'; ver.append(fb); NativeWidgets.floatState().then(paint).catch(() => fb.remove());
+    /* thrown on ✕ earlier: a button to bring it back now instead of waiting for a new item */
+    const back = btn('↩️ رجّع الزر العايم', 'lnk', async () => { try { paint(await NativeWidgets.showFloat()); toast('رجع 👍'); } catch (e) { toast('بدها APK جديد'); } });
+    back.id = 'floatBack'; back.hidden = true;
+    const paint = st => { fb.textContent = st && st.on ? (st.allowed ? '🛍️ الزر العايم: شغّال' : '🛍️ الزر العايم: بستنى الإذن ⚠️') : '🛍️ الزر العايم: مطفي'; back.hidden = !(st && st.on && st.hidden); };
+    fb.id = 'floatTab'; ver.append(fb, back); NativeWidgets.floatState().then(paint).catch(() => { fb.remove(); back.remove(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.body.contains(fb)) NativeWidgets.floatState().then(paint).catch(() => {}); });
   }
   ver.append(btn('🔄 حدّث التطبيق لآخر نسخة', 'lnk', hardUpdate));
@@ -346,7 +349,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v37';
+const APP_VER = 'v39';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
