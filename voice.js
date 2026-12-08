@@ -247,7 +247,8 @@ function listenWeb() {
    Much better with dialect and noise than the phone's recognizer. We only decide here when you're done:
    a little level meter watches the sound, and 5 seconds after your voice stops, the recording goes. */
 const earsOff = () => { try { return sessionStorage.getItem('aklatna-ears') === 'off' || localStorage.getItem('aklatna-ears') === 'off'; } catch (e) { return false; } };
-const CAN_REC = () => !earsOff() && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+/* recording + Whisper is kept only as an option (localStorage aklatna-ears = whisper): by default the phone writes your words live while you talk */
+const CAN_REC = () => !earsOff() && (() => { try { return localStorage.getItem('aklatna-ears') === 'whisper'; } catch (e) { return false; } })() && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 const recMime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
 async function listenRec() {
   const s = begin('r', () => {}); s.chunks = []; s.started = false;
