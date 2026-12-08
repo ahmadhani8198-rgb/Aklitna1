@@ -259,6 +259,13 @@ async function renderHouse() {
   const sOn = () => { try { return localStorage.getItem('aklatna-tapsound') !== 'off'; } catch (e) { return true; } };
   const sb = btn(sOn() ? '🔊 صوت الضغطات: شغّال' : '🔇 صوت الضغطات: مطفي', 'lnk', () => { try { localStorage.setItem('aklatna-tapsound', sOn() ? 'off' : 'on'); } catch (e) {} sb.textContent = sOn() ? '🔊 صوت الضغطات: شغّال' : '🔇 صوت الضغطات: مطفي'; });
   sb.id = 'tapSound'; ver.append(sb);
+  if (window.NativeWidgets && NativeWidgets.floatState) {
+    /* 🛍️ the side tab: a little tongue at the screen edge while there's shopping to do */
+    const fb = btn('🛍️ الزر العايم: …', 'lnk', async () => { try { const st = await NativeWidgets.floatState(); const r = await NativeWidgets.setFloat(!st.on); paint(r); if (r.on && !r.allowed) toast('فعّل «الظهور فوق التطبيقات» لأكلتنا، وارجع 👈'); } catch (e) { toast('بدها APK جديد'); } });
+    const paint = st => { fb.textContent = st && st.on ? (st.allowed ? '🛍️ الزر العايم: شغّال' : '🛍️ الزر العايم: بستنى الإذن ⚠️') : '🛍️ الزر العايم: مطفي'; };
+    fb.id = 'floatTab'; ver.append(fb); NativeWidgets.floatState().then(paint).catch(() => fb.remove());
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.body.contains(fb)) NativeWidgets.floatState().then(paint).catch(() => {}); });
+  }
   ver.append(btn('🔄 حدّث التطبيق لآخر نسخة', 'lnk', hardUpdate));
   const out = card('danger'); let sure = false;
   const lvT = 'اطلع من ' + (s.hname || 'هالبيت') + ' على هالجوال';
@@ -301,7 +308,7 @@ async function runCheck(res) {
     L.push(line(true, '📱 هاد التطبيق الحقيقي (APK)'));
     L.push(line(micOk, micOk ? 'مايك الجوال جاهز 🎤' : 'مايك الجوال مش واصل'));
     if (!wg) L.push(line(false, 'الويدجتس بدها APK جديد', true));
-    else L.push(line(wg.session, wg.session ? 'الويدجتس جاهزة' + ((wg.mic + wg.shop + wg.today) ? ' · على الشاشة: ' + [wg.mic ? '🎤' : '', wg.shop ? '🛒' : '', wg.today ? '🍽️' : ''].join('') : ' · اضغط مطوّل عالشاشة الرئيسية ← ويدجت ← أكلتنا') : 'الويدجتس لسا مش مربوطة، سكّر التطبيق وافتحه', true));
+    else L.push(line(wg.session, wg.session ? 'الويدجتس جاهزة' + ((wg.mic + wg.shop + wg.today + (wg.cards || 0)) ? ' · على الشاشة: ' + [wg.mic ? '🍲' : '', wg.cards ? '🃏' : '', wg.shop ? '🛒' : '', wg.today ? '🍽️' : ''].join('') : ' · اضغط مطوّل عالشاشة الرئيسية ← ويدجت ← أكلتنا') + (wg.float ? ' · 🛍️ الزر العايم شغّال' : '') : 'الويدجتس لسا مش مربوطة، سكّر التطبيق وافتحه', true));
     const np = window.NativePush ? NativePush.state() : {}, saved = await Cloud.nativePushSaved();
     if (!window.NativePush) L.push(line(false, 'إشعارات البيت: لازم APK جديد فيه Firebase', true));
     else if (saved) L.push(line(true, 'إشعارات البيت مسجّلة عند جوجل 🔔'));
@@ -339,7 +346,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v36';
+const APP_VER = 'v37';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');

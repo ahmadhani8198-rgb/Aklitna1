@@ -77,8 +77,25 @@ function local() {
     meals[k] = e.how === 'closed' ? '🚫 المطبخ مسكّر' : (eater ? (!e.hRevealed && !['invite', 'treat'].includes(e.how)) : (e.cooked === false && e.how === 'random')) ? 'secret'
       : e.food + (e.sides && e.sides.length ? ' + ' + e.sides.join(' و') : '');
   });
-  const items = ((s.shop && s.shop.items) || []).map(i => ({t: i.t, done: !!i.done, q: E() && E().qtyLabel ? E().qtyLabel(i) : ''}));
-  return {id: hid, role: s.role, items, note: (s.shop && s.shop.note) || '', meals};
+  const items = ((s.shop && s.shop.items) || []).map(i => ({t: i.t, done: !!i.done, q: E() && E().qtyLabel ? E().qtyLabel(i) : '', e: E() && E().itemEmo ? E().itemEmo(i.t) || '' : ''}));
+  /* the pantry jars on the card: what ran out before first, then the everyday basics */
+  const p = s.pantry || {}, seen = new Set(), top = [];
+  Object.keys(p).sort((a, b) => (p[a].s === 'out' ? 0 : p[a].s === 'low' ? 1 : 2) - (p[b].s === 'out' ? 0 : p[b].s === 'low' ? 1 : 2))
+    .concat(['خبز', 'ملح', 'زيت زيتون', 'رز', 'سكر', 'حليب', 'بيض', 'بصل', 'بندورة'])
+    .forEach(n => { if (!seen.has(n) && top.length < 6) { seen.add(n); top.push({n, e: (E() && E().itemEmo && E().itemEmo(n)) || '🫙'}); } });
+  /* the last 7 days, for the "our week" card */
+  const DN = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], week = [], now = A.mealDate();
+  const fe = f => !f ? '·' : /مسكّر/.test(f) ? '🚫' : /دجاج|جاج/.test(f) ? '🍗' : /سمك/.test(f) ? '🐟' : /معكرونة|باستا|معكرون/.test(f) ? '🍝' : /شوربة/.test(f) ? '🥣' : /بيتزا/.test(f) ? '🍕' : /سلطة/.test(f) ? '🥗' : /فلافل|حمص|فول/.test(f) ? '🧆' : /منسف|مقلوبة|كبسة|رز|مجدرة/.test(f) ? '🍛' : /لحم|كفتة|شاورما/.test(f) ? '🥩' : '🍲';
+  for (let i = 6; i >= 0; i--) {
+    const d = A.addDays(now, -i), e = ((s.plan || {})[A.keyOf(d)]) || {}, m = e.lunch || e.dinner;
+    const f = m ? (m.how === 'closed' ? 'المطبخ مسكّر' : (i === 0 && meals.lunch === 'secret' ? 'secret' : m.food)) : '';
+    week.push({d: i === 0 ? 'اليوم' : DN[d.getDay()], e: f === 'secret' ? '🎁' : fe(f), f: f === 'secret' ? '🎁' : f});
+  }
+  let wish = null;
+  const w = (s.inbox || []).filter(m => m.kind === 'wish' && Date.now() - Date.parse(m.created_at) < 3 * 864e5)[0];
+  if (w && w.body) wish = {from: w.body.from || 'البيت', food: w.body.food || '', at: Date.parse(w.created_at)};
+  return {id: hid, role: s.role, items, note: (s.shop && s.shop.note) || '', meals, top, week, wish,
+    pantry_out: Object.keys(p).filter(k => p[k].s === 'out'), pantry_low: Object.keys(p).filter(k => p[k].s === 'low')};
 }
 let lastB = '', lastL = '';
 function push(force) {
@@ -90,5 +107,5 @@ function push(force) {
 setTimeout(() => { push(true); N.refreshWidgets().catch(() => {}); }, 2500);
 setInterval(() => { if (document.visibilityState === 'visible') push(false); }, 2500);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(true); });
-window.NativeWidgets = {push, base, local, state: () => N.state()};
+window.NativeWidgets = {push, base, local, state: () => N.state(), floatState: () => N.floatState(), setFloat: on => N.setFloat({on})};
 })();

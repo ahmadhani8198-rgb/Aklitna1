@@ -1,0 +1,62 @@
+/* أكلتنا v37 — هوية الطنجرة: نحاس، تطريز، رقعة، ورق، لوح طبشورة. فوق warm.css */
+:root{--pot:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIwIiB4Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOEUzQTE3Ii8+PHN0b3Agb2Zmc2V0PSIuMzUiIHN0b3AtY29sb3I9IiNEOTczM0IiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iI0YzQTA2NiIvPjxzdG9wIG9mZnNldD0iLjgiIHN0b3AtY29sb3I9IiNCOTUzMUYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3QTJFMTAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9IjAiIHgyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3QTJFMTAiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjQzg2NDJDIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNkUyODBEIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImMiIGN4PSIuMzUiIGN5PSIuMyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN0NDMjUzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMkY1QTE5Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHBhdGggZD0iTTYwIDQ2Yy03LTExIDctMTcgMC0yOU05MCA0MmMtNy0xMSA3LTE3IDAtMjlNMTIwIDQ2Yy03LTExIDctMTcgMC0yOSIgc3Ryb2tlPSIjRTlDOUE4IiBzdHJva2Utd2lkdGg9IjYiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zNCA4NmgxMTJ2NDRxMCAyNi0yNiAyNkg2MHEtMjYgMC0yNi0yNnoiIGZpbGw9InVybCgjYSkiLz48cmVjdCB4PSIzNCIgeT0iMTA0IiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjYiIGZpbGw9IiM2RTI4MEQiIG9wYWNpdHk9Ii4zNSIvPjxwYXRoIGQ9Ik0yMCA5NnEtOCAwLTggN3Q4IDdoMTR2LTE0ek0xNjAgOTZxOCAwIDggN3QtOCA3aC0xNHYtMTR6IiBmaWxsPSIjNkUyODBEIi8+PHBhdGggZD0iTTI2IDg0cTY0LTI2IDEyOCAwdjhIMjZ6IiBmaWxsPSJ1cmwoI2IpIi8+PHBhdGggZD0iTTQ0IDEyMHE0IDE4IDE4IDI0IiBzdHJva2U9IiNGRkQyQTgiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjkwIiBjeT0iNjQiIHI9IjIyIiBmaWxsPSJ1cmwoI2MpIiBzdHJva2U9IiNGRkYzRTMiIHN0cm9rZS13aWR0aD0iNCIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc4IDUyKSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDE0YTMgMyAwIDAgMCAzLTNWNWEzIDMgMCAwIDAtNiAwdjZhMyAzIDAgMCAwIDMgM3ptNS4zLTNjMCAzLTIuNSA1LjEtNS4zIDUuMVM2LjcgMTQgNi43IDExSDVjMCAzLjQgMi43IDYuMiA2IDYuN1YyMWgydi0zLjNjMy4zLS41IDYtMy4zIDYtNi43eiIvPjwvZz48L3N2Zz4=");--pot0:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIwIiB4Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOEUzQTE3Ii8+PHN0b3Agb2Zmc2V0PSIuMzUiIHN0b3AtY29sb3I9IiNEOTczM0IiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iI0YzQTA2NiIvPjxzdG9wIG9mZnNldD0iLjgiIHN0b3AtY29sb3I9IiNCOTUzMUYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3QTJFMTAiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9IjAiIHgyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3QTJFMTAiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjQzg2NDJDIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNkUyODBEIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImMiIGN4PSIuMzUiIGN5PSIuMyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN0NDMjUzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMkY1QTE5Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHBhdGggZD0iTTM0IDg2aDExMnY0NHEwIDI2LTI2IDI2SDYwcS0yNiAwLTI2LTI2eiIgZmlsbD0idXJsKCNhKSIvPjxyZWN0IHg9IjM0IiB5PSIxMDQiIHdpZHRoPSIxMTIiIGhlaWdodD0iNiIgZmlsbD0iIzZFMjgwRCIgb3BhY2l0eT0iLjM1Ii8+PHBhdGggZD0iTTIwIDk2cS04IDAtOCA3dDggN2gxNHYtMTR6TTE2MCA5NnE4IDAgOCA3dC04IDdoLTE0di0xNHoiIGZpbGw9IiM2RTI4MEQiLz48cGF0aCBkPSJNMjYgODRxNjQtMjYgMTI4IDB2OEgyNnoiIGZpbGw9InVybCgjYikiLz48cGF0aCBkPSJNNDQgMTIwcTQgMTggMTggMjQiIHN0cm9rZT0iI0ZGRDJBOCIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii42Ii8+PGNpcmNsZSBjeD0iOTAiIGN5PSI2NCIgcj0iMjIiIGZpbGw9InVybCgjYykiIHN0cm9rZT0iI0ZGRjNFMyIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzggNTIpIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTIgMTRhMyAzIDAgMCAwIDMtM1Y1YTMgMyAwIDAgMC02IDB2NmEzIDMgMCAwIDAgMyAzem01LjMtM2MwIDMtMi41IDUuMS01LjMgNS4xUzYuNyAxNCA2LjcgMTFINWMwIDMuNCAyLjcgNi4yIDYgNi43VjIxaDJ2LTMuM2MzLjMtLjUgNi0zLjMgNi02Ljd6Ii8+PC9nPjwvc3ZnPg==");--tat:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxMiI+PHBhdGggZD0iTTAgMEwxMiAxMk0xMiAwTDAgMTJNMTYgMEwxNiAwIiBzdHJva2U9IiNCMjNBMkUiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==");--olive:#2F4A1F;--copper:#B5461F;--paper:#FFFDF7}
+body{background:#FBF3E8 radial-gradient(rgba(180,120,70,.09) 1px,transparent 1px) 0 0/14px 14px!important}
+body:before,body:after{display:none!important}
+/* header: title in Ruqaa + embroidery band under it */
+.top h1{font-family:'Aref Ruqaa',var(--dish)!important;color:var(--olive)!important;font-weight:700}
+body[data-v=home] .top h1:before{content:""!important;display:inline-block!important;width:46px;height:46px;background:var(--pot) center/contain no-repeat!important;vertical-align:-8px;margin-left:6px;-webkit-mask:none!important;mask:none!important}
+header.top{position:relative;padding-bottom:14px!important;margin-bottom:6px}
+header.top:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:9px;background:var(--tat) repeat-x center/12px 9px;opacity:.5}
+/* houses: olive pill */
+/* cook hero = chalkboard on a wooden frame */
+.meal.hero:not(.gift):not(.closed){background:radial-gradient(120% 90% at 30% 20%,#3a4a40,#232e28)!important;border:9px solid #8B5A35!important;box-shadow:0 12px 26px rgba(60,30,10,.3),inset 0 0 30px rgba(0,0,0,.45)!important;color:#F4EFE6!important}
+.meal.hero:not(.gift):not(.closed) .mname{font-family:'Aref Ruqaa',var(--dish)!important;color:#fff!important}
+.meal.hero:not(.gift):not(.closed) .hkick{background:rgba(255,255,255,.12)!important;color:#F7E7B6!important}
+.meal.hero:not(.gift):not(.closed) .hsub,.meal.hero:not(.gift):not(.closed) .hsides{color:#F7E7B6!important}
+.meal.hero:not(.gift):not(.closed) .hring{border:2px dashed rgba(255,255,255,.5)!important;background:rgba(255,255,255,.06)!important}
+.meal.hero .hblob{display:none!important}
+/* the husband's surprise = a gift box with a ribbon */
+.meal.hero.gift{background:linear-gradient(160deg,#C8362B,#8E1F18)!important;position:relative;overflow:hidden;color:#fff!important;border:0!important}
+.meal.hero.gift:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:26px;margin-left:-13px;background:#F6C453;opacity:.95}
+.meal.hero.gift:after{content:"🎀";position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:46px}
+.meal.hero.gift>*{position:relative;z-index:1}
+.meal.hero.gift .htx{background:rgba(142,31,24,.75);border-radius:16px;padding:8px 12px}
+.meal.hero.gift .mname{font-family:'Aref Ruqaa',var(--dish)!important;color:#fff!important}
+.meal.hero.gift .go{background:#F6C453!important;color:#6E280D!important;box-shadow:0 5px 0 #C9962E!important}
+/* main buttons: copper */
+.go,.q.main{background:linear-gradient(180deg,#D9733B,#A63E1E)!important;box-shadow:0 5px 0 #7A2E10,0 10px 20px rgba(166,62,30,.25)!important;color:#fff!important}
+.q:not(.main),.tiles .tile{background:var(--paper)!important;border:2px dashed #E1CDB3!important;box-shadow:none!important}
+/* shopping list = a paper receipt with tape and a torn edge */
+#shopBody,#receiptBox .receipt{background:var(--paper)!important;border-radius:6px!important;position:relative;box-shadow:0 12px 26px rgba(120,70,30,.18)!important;border:0!important;margin-bottom:22px!important;overflow:visible!important}
+#shopBody:before,#receiptBox .receipt:before{content:"";display:block!important;border:0!important;border-radius:0!important;position:absolute;top:-11px;left:50%;width:92px;height:24px;margin-left:-46px;background:rgba(255,226,160,.8);transform:rotate(-4deg)}
+#shopBody:after,#receiptBox .receipt:after{content:"";display:block!important;position:absolute;left:0;right:0;bottom:-9px;height:10px;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxMCI+PHBhdGggZD0iTTAgMEgxNlYyTDggMTBMMCAyWiIgZmlsbD0iI0ZGRkRGNyIvPjwvc3ZnPg==") repeat-x 0 0/16px 10px}
+#shopBody h2.sec,#receiptBox .receipt h3{font-family:'Aref Ruqaa',var(--dish)!important;color:var(--olive)!important}
+#shopList li,#receiptBox .rlist li{border-bottom:1px dotted #E8DCCB!important}
+#shopList li label .got,#receiptBox .rlist .got{text-decoration:line-through;text-decoration-color:#B23A2E!important;text-decoration-thickness:2px!important}
+#receiptBox .rlist input,#shopList input{border-color:#3a2a1e!important;border-radius:6px!important;transform:rotate(-3deg)}
+.qty{background:none!important;color:var(--copper)!important;font-weight:900!important;padding:0 4px!important}
+button.qty.add{background:#F4EBDF!important;color:#9A7B5A!important}
+.rnote,.rnote.pin{font-family:'Aref Ruqaa',var(--dish)!important;color:var(--copper)!important;background:none!important;border:0!important;font-size:18px}
+/* pantry = jars with wooden lids on a shelf */
+.jar .j{border-radius:14px 14px 8px 8px!important;position:relative;background:linear-gradient(90deg,rgba(255,255,255,.65),rgba(255,255,255,.2) 40%,rgba(255,255,255,.5))!important;border:2px solid #E3D3BE!important}
+.jar .j:before{content:""!important;position:absolute!important;top:-9px!important;left:6px!important;right:6px!important;height:9px!important;border-radius:3px!important;background:#6B4A2E!important;display:block!important}
+.jar[data-s=out] .j{border:2.5px dashed #B23A2E!important;background:#FCE3E3!important}
+.jar[data-s=low] .j{border:2.5px dashed #F08A24!important;background:#FFF1D6!important}
+.shelf{border-bottom:10px solid #A9774C!important;border-radius:0 0 4px 4px}
+#xPantry .shtop b,.fsheet .shtop b{font-family:'Aref Ruqaa',var(--dish)!important;color:var(--olive)!important;font-weight:700}
+/* the pot is the mic, everywhere */
+#vFab{background:#FFF3E3 var(--pot0) center 58%/64px no-repeat!important;box-shadow:0 8px 20px rgba(120,60,20,.35)!important;border:0!important}
+#vFab svg{opacity:0}
+#voiceUI .vorb{background:#FFF3E3 var(--pot) center/86% no-repeat!important;box-shadow:0 8px 22px rgba(120,60,20,.35)!important}
+#voiceUI .vorb svg{opacity:0}
+#voiceUI .vorbw i{background:rgba(201,81,43,.18)!important}
+#voiceUI.on .vorb{animation:potboil 1.2s ease-in-out infinite}
+@keyframes potboil{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(-1deg)}}
+#voiceUI h2,#voiceUI .vtop b{font-family:'Aref Ruqaa',var(--dish)!important;color:#8E3A17!important}
+#voiceUI .vtop{position:relative}
+#voiceUI .vtop:after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:9px;background:var(--tat) repeat-x center/12px 9px;opacity:.45}
+/* bottom bar */
+nav.bar button[aria-current="page"] span{background:#E6EFD9!important;color:var(--olive)!important}
+nav.bar button[aria-current="page"]{color:var(--olive)!important}
+/* days + food book get the Ruqaa titles too */
+.log .dd,.week .day b{font-family:'Aref Ruqaa',var(--dish)}

@@ -482,16 +482,28 @@ if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',
 let go = ''; try { go = sessionStorage.getItem('aklatna-go') || ''; } catch (e) {}
 if (go === 'voice' || location.hash === '#voice') { try { sessionStorage.removeItem('aklatna-go'); } catch (e) {} if (location.hash === '#voice') try { history.replaceState(null, '', location.pathname + '#home'); } catch (e) {} setTimeout(() => open({listen: true}), 300); }
 
-/* opened from a home-screen widget or the shopping-list notification (real app) */
+/* opened from a home-screen widget, a card, the side tab or the list notification (real app).
+   format: "what[:meal][@house]" — e.g. "shop@123", "random:lunch", "reveal:dinner@123" */
 const goTo = g => {
   g = String(g || ''); if (!g) return;
-  if (g === 'voice') { open({listen: true}); return; }
+  const [cmd0, hid] = g.split('@'), [v, k0] = cmd0.split(':');
+  if (hid && hid !== curHid() && T() && T().goHouse) { try { sessionStorage.setItem('aklatna-go2', cmd0); } catch (e) {} T().goHouse(hid, '#home'); return; }
+  const k = A.TYPES[k0] ? k0 : nowType();
+  if (v === 'voice') { open({listen: true}); return; }
   close();
-  const [v, h] = g.split(':');
-  if (h && T() && T().goHouse) { T().goHouse(h, '#' + v); return; }
-  A.showView(['home', 'shop', 'days', 'foods', 'house'].includes(v) ? v : v === 'pantry' ? 'shop' : 'home');
-  if (v === 'pantry' && E()) E().openPantry();
+  switch (v) {
+    case 'random': A.showView('home'); A.randomPick(k); return;
+    case 'wheel': A.showView('home'); if (E()) E().openWheel(k); return;
+    case 'hand': A.showView('home'); A.openChoose(k); return;
+    case 'closed': A.showView('home'); if (E()) E().openClosed(k); return;
+    case 'reveal': A.showView('home'); setTimeout(() => A.cook(k), 300); return;
+    case 'react': A.showView('home'); if (T() && T().openReact) T().openReact(k, true); return;
+    case 'wish': A.showView('home'); if (T() && T().openWish) T().openWish(); return;
+    case 'pantry': A.showView('shop'); if (E()) E().openPantry(); return;
+  }
+  A.showView(['home', 'shop', 'days', 'foods', 'house'].includes(v) ? v : 'home');
 };
+try { const g2 = sessionStorage.getItem('aklatna-go2'); if (g2) { sessionStorage.removeItem('aklatna-go2'); setTimeout(() => goTo(g2), 800); } } catch (e) {}
 const NAK = NP('Aklatna');
 if (NAK) { try { NAK.addListener('open', d => goTo(d && d.go)); NAK.pending().then(d => { if (d && d.go) setTimeout(() => goTo(d.go), 400); }).catch(() => {}); } catch (e) {} }
 setTimeout(pendingJob, 900);
