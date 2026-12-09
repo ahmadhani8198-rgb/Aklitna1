@@ -194,10 +194,17 @@ async function pull(fromDay) {
     soft(req('GET', '/rest/v1/wheels?select=*&house_id=eq.' + h + '&day=gte.' + fromDay)),
     soft(req('GET', '/rest/v1/wheel_picks?select=*&house_id=eq.' + h + '&day=gte.' + fromDay))
   ]);
+  /* 📒 دفتر البيت (v41): only the couple can read it; a database without the table, or a son's phone, just gets null */
+  const [wtx, wset] = await Promise.all([
+    req('GET', '/rest/v1/wallet_tx?select=*&house_id=eq.' + h + '&order=day.desc&limit=3000').catch(() => null),
+    req('GET', '/rest/v1/wallet_set?select=*&house_id=eq.' + h).catch(() => null)
+  ]);
+  if (wtx && !(await get('walletOk'))) { await set('walletOk', true); if (ws) { liveStop(); live(); } }
   if (extraOk && !(await get('extraOk'))) { await set('extraOk', true); if (ws) { liveStop(); live(); } }
   const shops = shop || [];
   return {meals: meals || [], shop: shops.find(x => x.house_id === h) || null, shops, messages: messages || [], ratings: ratings || [], invites: invites || [],
-    pantry: pantry || [], wheels: wheels || [], wpicks: wpicks || [], extra: extraOk};
+    pantry: pantry || [], wheels: wheels || [], wpicks: wpicks || [], extra: extraOk,
+    wallet: wtx ? {tx: wtx, set: (wset && wset[0]) || null} : null};
 }
 
 /* ---------- push ---------- */
@@ -246,12 +253,13 @@ function live(onChange) {
     const url = CFG().url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(CFG().key) + '&vsn=1.0.0';
     try { ws = new WebSocket(url); } catch (e) { liveState = 'error'; return retry(); }
     liveState = 'connecting';
-    const topic = 'realtime:aklatna-' + me.house_id, list = await houses(), extra = !!(await get('extraOk'));
+    const topic = 'realtime:aklatna-' + me.house_id, list = await houses(), extra = !!(await get('extraOk')), wal = !!(await get('walletOk'));
     const shopIds = [...new Set([me.house_id].concat(list.filter(x => x.role === 'husband' || x.role === 'son').map(x => x.house_id)))];
     ws.onopen = () => {
       const tables = ['meals', 'messages', 'ratings'].map(table => ({event: '*', schema: 'public', table, filter: 'house_id=eq.' + me.house_id}));
       tables.push({event: '*', schema: 'public', table: 'shop', filter: shopIds.length > 1 ? 'house_id=in.(' + shopIds.join(',') + ')' : 'house_id=eq.' + me.house_id});
       tables.push({event: '*', schema: 'public', table: 'invites'});
+      if (wal) ['wallet_tx', 'wallet_set'].forEach(table => tables.push({event: '*', schema: 'public', table, filter: 'house_id=eq.' + me.house_id}));
       if (extra) ['pantry', 'wheels', 'wheel_picks'].forEach(table => tables.push({event: '*', schema: 'public', table, filter: 'house_id=eq.' + me.house_id}));
       ws.send(JSON.stringify({topic, event: 'phx_join', ref: '1', payload: {config: {broadcast: {self: false}, presence: {key: ''}, postgres_changes: tables}, access_token: s.at}}));
       clearInterval(hb); hb = setInterval(() => { try { ws.send(JSON.stringify({topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb'})); } catch (e) {} }, 25000);

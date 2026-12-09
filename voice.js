@@ -147,7 +147,15 @@ function chime(ok) {
 }
 function status(t, live) { const u = build(); u.stat.textContent = t; u.stat.classList.toggle('live', !!live); }
 let goT = null;
-function later(fn, ms) { clearTimeout(goT); goT = setTimeout(() => { close(); fn(); }, ms || 1700); }
+let laterTap = null;
+function dropTap() { if (laterTap) { document.removeEventListener('pointerdown', laterTap, true); laterTap = null; } }
+function later(fn, ms, tapToGo) {
+  clearTimeout(goT); dropTap();
+  const go = () => { dropTap(); clearTimeout(goT); close(); fn(); };
+  goT = setTimeout(go, ms || 1700);
+  /* the result stays a few seconds; any touch on the screen ends it right away */
+  if (tapToGo) setTimeout(() => { laterTap = e => { if (e.target && e.target.closest && e.target.closest('button')) { dropTap(); return; } go(); }; document.addEventListener('pointerdown', laterTap, true); }, 0);
+}
 
 /* ---------- listening: keeps going while you talk, sends one second after you stop ---------- */
 const SILENCE = 5000, LONGER = 5000, NOTHING = 8000, FOLLOW = 2600;   /* you stop talking → 5 seconds → everything you said gets done */
@@ -352,6 +360,7 @@ function ctx() {
     pantry_out: Object.keys(p).filter(k => p[k].s === 'out'), pantry_low: Object.keys(p).filter(k => p[k].s === 'low'),
     catalog: pantryNames().join('،'), foods_days_since_cooked: foods, today, last_days: days,
     most_cooked: Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0] + ' ' + x[1]),
+    wallet: window.Wallet ? Wallet.summary() : 'مش مفعّل',
     tap_sound: (() => { try { return localStorage.getItem('aklatna-tapsound') !== 'off'; } catch (e) { return true; } })(), can_undo: !!UNDO
   };
 }
@@ -426,7 +435,7 @@ function shopOf() { const s = S(); s.shop = s.shop && s.shop.items ? s.shop : {i
 function setQ(it, x) { const c = cleanQty(x); if (c.q || c.u) { if (c.q) it.q = c.q; else delete it.q; it.u = c.u || (c.q && E() && E().defUnit ? E().defUnit(it.t) : it.u); if (!it.u) delete it.u; } }
 function exec(acts, msg) {
   const s = S(), dk = day();
-  UNDO = acts.some(a => a.do === 'undo') ? UNDO : {shop: clone(s.shop), pantry: clone(s.pantry || {}), plan: clone(s.plan[dk] || {}), dk, hid: curHid()};
+  UNDO = acts.some(a => a.do === 'undo') ? UNDO : {shop: clone(s.shop), pantry: clone(s.pantry || {}), plan: clone(s.plan[dk] || {}), dk, hid: curHid(), wallet: []};
   let view = null, flash = [], shopTouched = false, cards = [], after = null;
   const meal = a => (A.TYPES[a.meal] ? a.meal : null) || nowType();
   for (const a of acts) {
@@ -470,7 +479,14 @@ function exec(acts, msg) {
       case 'nudge': { const k = meal(a); if (T()) T().nudge(k); break; }
       case 'wish': after = () => T() && T().openWish && T().openWish(); break;
       case 'treat': after = () => T() && T().openTreat && T().openTreat(); break;
-      case 'go': view = a.to === 'stats' ? 'foods' : ['home', 'shop', 'days', 'foods', 'house', 'pantry'].includes(a.to) ? a.to : 'home'; break;
+      case 'go': view = a.to === 'stats' ? 'foods' : ['home', 'shop', 'wallet', 'days', 'foods', 'house', 'pantry'].includes(a.to) ? a.to : 'home'; break;
+      case 'spend': case 'deposit': {
+        const w = window.Wallet ? Wallet.voiceAdd(a) : null;
+        if (!w) { cards.push({e: '🔒', t: 'الدفتر بس للزوج والزوجة'}); break; }
+        if (w.err) { cards.push({e: '📒', t: w.err}); break; }
+        (UNDO.wallet = UNDO.wallet || []).push(w.id);
+        cards.push({e: '📒', t: (w.kind === 'in' ? '+' : '-') + w.amount + ' · ضايل ' + Math.round(w.left * 100) / 100}); view = view || 'wallet'; break;
+      }
       case 'clear_bought': { const sh = shopOf(); sh.items = sh.items.filter(i => !i.done); sh.updated = Date.now(); shopTouched = true; view = 'shop'; break; }
       case 'clear_list': { const sh = shopOf(); sh.items = []; sh.updated = Date.now(); shopTouched = true; view = 'shop'; break; }
       case 'react': { const k = meal(a); after = () => T() && T().openReact && T().openReact(k); break; }
@@ -496,7 +512,7 @@ function exec(acts, msg) {
     setTimeout(() => { if (UI && !UI.w.hidden) listen({follow: true}); else goNow(); }, 450);
     return;
   }
-  later(nav, cards.length ? 1400 : 1000);
+  later(nav, 5000, true);
 }
 function show(view, flash) {
   if (view === 'pantry') { if (E()) E().openPantry(); } else A.showView(view);
@@ -512,6 +528,7 @@ function undo() {
   const u = UNDO; if (!u || u.hid !== curHid()) return false;
   const s = S(), cur = s.pantry || {}, old = u.pantry || {};
   if (E() && E().setStatus) new Set(Object.keys(cur).concat(Object.keys(old))).forEach(k => { const a = (old[k] || {}).s || 'ok', b = (cur[k] || {}).s || 'ok'; if (a !== b) E().setStatus(k, a); });
+  if ((u.wallet || []).length && window.Wallet) Wallet.voiceUndo(u.wallet);
   s.shop = u.shop || {items: [], note: ''}; s.shop.updated = Date.now();
   const now = s.plan[u.dk] || {};
   A.TYPE_KEYS.forEach(k => {
@@ -539,7 +556,7 @@ function open(o) {
   if (!CAN_HEAR()) u.w.querySelector('.vtype').hidden = false;
   if (o.listen !== false && CAN_HEAR() && !(Ls && !Ls.over)) listen();
 }
-function close() { if (!UI) return; clearTimeout(goT); stopListen(); try { speechSynthesis.cancel(); } catch (e) {} UI.w.hidden = true; document.body.classList.remove('voice-open'); }
+function close() { dropTap(); if (!UI) return; clearTimeout(goT); stopListen(); try { speechSynthesis.cancel(); } catch (e) {} UI.w.hidden = true; document.body.classList.remove('voice-open'); }
 
 /* floating mic on every screen: one tap opens and starts listening; a quick second tap is ignored */
 const fab = el('button'); fab.id = 'vFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'مساعد أكلتنا'); fab.append(micSvg());

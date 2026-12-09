@@ -145,6 +145,7 @@ async function sync(quiet) {
       if (fresh.length && !quiet && before.size) toast('💌 وصلتك رسالة من ' + ((fresh[0].body && fresh[0].body.from) || 'البيت'));
     }
     if (window.Extras) { try { Extras.onPull(d); } catch (e) {} }
+    if (window.Wallet) { try { Wallet.onPull(d); } catch (e) {} }
     if (!s.infoAt || Date.now() - s.infoAt > 5 * 60000) loadInfo();
     A.save(); A.render();
   } catch (e) { /* offline or not set up: stay quiet */ }
@@ -349,7 +350,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v40';
+const APP_VER = 'v41';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');

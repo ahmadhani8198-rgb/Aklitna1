@@ -387,6 +387,8 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
     </div>
   </section>
 
+  <section id="wallet" data-view="wallet" hidden><div id="walletBody"></div></section>
+
   <section id="house" data-view="house" hidden><div id="houseBody"></div></section>
 
   <section id="days" data-view="days" hidden>
@@ -406,6 +408,7 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 <nav class="bar">
   <button type="button" data-v="home"><span>🍽️</span>اليوم</button>
   <button type="button" data-v="shop"><span>🛒<b id="navShopN" class="nbadge" hidden></b></span>المشتريات</button>
+  <button type="button" data-v="wallet" hidden><span>📒</span>الدفتر</button>
   <button type="button" data-v="days"><span>📅</span>الأيام</button>
   <button type="button" data-v="foods"><span>🍲</span>أكلاتنا</button>
 </nav>
@@ -1069,6 +1072,7 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 <script src="houses.js"></script>
 <script src="home.js"></script>
 <script src="voice.js"></script>
+<script src="wallet.js"></script>
 <script src="native.js"></script>
 </body>
 </html>

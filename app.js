@@ -892,20 +892,22 @@ $('catAdd').onclick = () => {
 };
 
 /* ---------- separate screens ---------- */
-const VIEWS = {home: 'أكلتنا', shop: 'المشتريات', days: 'الأيام', foods: 'أكلاتنا', house: 'البيت'};
+const VIEWS = {home: 'أكلتنا', shop: 'المشتريات', wallet: 'دفتر البيت', days: 'الأيام', foods: 'أكلاتنا', house: 'البيت'};
+const couple = () => S.role === 'wife' || S.role === 'husband';
 const vName = v => v === 'foods' && S.role === 'husband' ? 'ذوقي' : VIEWS[v];
 let view = 'home';
 function setHead() {
   $('vTitle').textContent = vName(view);
   document.body.dataset.v = view; document.body.dataset.role = S.role || '';
   if (view === 'home' && window.Home) { const h = Home.head(); $('vTitle').textContent = h.t; $('sub').textContent = h.s; }
-  else $('sub').textContent = view === 'home' ? (window.Together && Together.hLabel ? Together.hLabel() + ' · ' : '') + 'أكلات اليوم · ' + longDay(mealDate()) : view === 'foods' ? (S.role === 'husband' ? 'شو بتحب وشو ما بتحب' : 'كل الأكلات اللي بتحبوها') : view === 'days' ? 'دفتر المطبخ' : view === 'house' ? 'البيت والعيلة والربط' : 'اللي لازم ينشرى';
+  else $('sub').textContent = view === 'home' ? (window.Together && Together.hLabel ? Together.hLabel() + ' · ' : '') + 'أكلات اليوم · ' + longDay(mealDate()) : view === 'foods' ? (S.role === 'husband' ? 'شو بتحب وشو ما بتحب' : 'كل الأكلات اللي بتحبوها') : view === 'days' ? 'دفتر المطبخ' : view === 'house' ? 'البيت والعيلة والربط' : view === 'wallet' ? 'مصاري البيت: شو دخل وشو طلع' : 'اللي لازم ينشرى';
   const fb = document.querySelector('nav.bar button[data-v="foods"]');
   if (window.ICON) {
-    const NI = {home: 'tools-kitchen-2', shop: 'paper-bag', days: 'notebook', foods: S.role === 'husband' ? 'mood-tongue' : 'book-2'};
-    document.querySelectorAll('nav.bar button').forEach(b => { const sp = b.querySelector('span'), keep = sp && sp.querySelector('b'); const ns = el('span'); ns.append(ICON(NI[b.dataset.v])); if (keep) ns.append(keep); b.replaceChildren(ns, document.createTextNode(b.dataset.v === 'home' ? 'اليوم' : vName(b.dataset.v))); });
+    const NI = {home: 'tools-kitchen-2', shop: 'paper-bag', wallet: 'wallet', days: 'notebook', foods: S.role === 'husband' ? 'mood-tongue' : 'book-2'};
+    document.querySelectorAll('nav.bar button').forEach(b => { const sp = b.querySelector('span'), keep = sp && sp.querySelector('b'); const ns = el('span'); ns.append(ICON(NI[b.dataset.v])); if (keep) ns.append(keep); b.replaceChildren(ns, document.createTextNode(b.dataset.v === 'home' ? 'اليوم' : b.dataset.v === 'wallet' ? 'الدفتر' : vName(b.dataset.v))); });
   } else fb.replaceChildren(el('span', null, S.role === 'husband' ? '😋' : '🍲'), document.createTextNode(vName('foods')));
   fb.hidden = S.role === 'son';
+  const wb = document.querySelector('nav.bar button[data-v="wallet"]'); if (wb) wb.hidden = !couple();
   $('praise').hidden = eater();
   $('shopNew').hidden = eater();
   $('addBtn').hidden = view !== 'foods' || eater();
@@ -914,12 +916,14 @@ function setHead() {
 function showView(v) {
   if (!VIEWS[v]) v = 'home';
   if (v === 'foods' && S.role === 'son') v = 'home';
+  if (v === 'wallet' && (!couple() || !window.Wallet)) v = 'home';
   view = v;
   document.querySelectorAll('[data-view]').forEach(s => { s.hidden = s.dataset.view !== v; });
   document.querySelectorAll('nav.bar button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
   setHead(); window.scrollTo(0, 0);
   if (v === 'house' && window.Together) Together.renderHouse();
   if (v === 'shop') renderShop();
+  if (v === 'wallet') Wallet.render();
   if (v === 'home' && typeof S !== 'undefined' && S && S.plan) try { render(); } catch (e) {}
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
 }
@@ -933,6 +937,7 @@ function linkedNow() { return !!(S.link && S.link.house_id); }
 function eater() { return S.role === 'husband' || S.role === 'son'; }
 window.App = {get S() { return S; }, save, render, showView, view: () => view, TYPES, TYPE_KEYS, findFood, visual, imgOf, emojiOf, modeOf, vesselOf, ingOf, ingrOf, appOf,
   keyOf, today, addDays, longDay, praise, PLATE, el, openReveal, cook, openShop, VESSEL_N, MODE_NAMES, CATALOG, BY_NAME, commitMeal, pickMeal, mealDate, openPick, eater, randomPick, openChoose, sendMeals, KEY: K};
+window.__firstView = location.hash.slice(1);   /* a view added by a later script (the book) opens once that script is loaded */
 showView(location.hash.slice(1) || 'home');
 render();
 setInterval(() => { if ($('revealSheet').hidden && !document.querySelector('dialog[open]')) render(); }, 60000);
