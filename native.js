@@ -55,9 +55,16 @@ if (!N) return;
 const A = window.App, X = () => (window.Together && Together.X) || {}, E = () => window.Extras;
 const COLORS = ['#4C8A2B', '#F08A24', '#2B7A8A', '#8A2B6E'];
 const EATERS = ['husband', 'son'];
+/* the other houses' saved state is read again only when it changed (parsing it every few seconds was heavy) */
+const parsed = {};
 function stateOf(hid) {
   const s = A.S; if (s.link && s.link.house_id === hid) return s;
-  const P = X().prof ? X().prof() : {map: {}}; try { return JSON.parse(localStorage.getItem(P.map[hid])) || {}; } catch (e) { return {}; }
+  const P = X().prof ? X().prof() : {map: {}};
+  try {
+    const raw = localStorage.getItem(P.map[hid]) || '';
+    const c = parsed[hid]; if (c && c.raw === raw) return c.obj;
+    const obj = JSON.parse(raw) || {}; parsed[hid] = {raw, obj}; return obj;
+  } catch (e) { return {}; }
 }
 function base() {
   const P = X().prof ? X().prof() : {map: {}}, order = Object.keys(P.map || {}), day = A.keyOf(A.mealDate()), houses = {};
@@ -107,7 +114,7 @@ function push(force) {
   } catch (e) {}
 }
 setTimeout(() => { push(true); N.refreshWidgets().catch(() => {}); }, 2500);
-setInterval(() => { if (document.visibilityState === 'visible') push(false); }, 2500);
+setInterval(() => { if (document.visibilityState === 'visible') push(false); }, 5000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(true); });
 /* the Android share sheet for a file the app made (the Excel statement) */
 if (N && N.shareFile) window.NativeShare = (name, mime, b64) => N.shareFile({name, mime, b64});

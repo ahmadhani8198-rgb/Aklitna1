@@ -685,5 +685,10 @@ try { const g2 = sessionStorage.getItem('aklatna-go2'); if (g2) { sessionStorage
 const NAK = NP('Aklatna');
 if (NAK) { try { NAK.addListener('open', d => goTo(d && d.go)); NAK.pending().then(d => { if (d && d.go) setTimeout(() => goTo(d.go), 400); }).catch(() => {}); } catch (e) {} }
 setTimeout(pendingJob, 900);
+/* the house was switched in place (no reload): finish what was waiting for that house */
+window.addEventListener('aklatna:house', () => {
+  setTimeout(pendingJob, 250);
+  try { const g2 = sessionStorage.getItem('aklatna-go2'); if (g2) { sessionStorage.removeItem('aklatna-go2'); setTimeout(() => goTo(g2), 300); } } catch (e) {}
+});
 window.Voice = {NATIVE, NP, open, close, handle, norm, exec, ctx, chime, listen, finish: () => finish()};
 })();

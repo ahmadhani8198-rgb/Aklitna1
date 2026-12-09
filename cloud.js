@@ -202,7 +202,7 @@ async function pull(fromDay) {
   if (wtx && !(await get('walletOk'))) { await set('walletOk', true); if (ws) { liveStop(); live(); } }
   if (extraOk && !(await get('extraOk'))) { await set('extraOk', true); if (ws) { liveStop(); live(); } }
   const shops = shop || [];
-  return {meals: meals || [], shop: shops.find(x => x.house_id === h) || null, shops, messages: messages || [], ratings: ratings || [], invites: invites || [],
+  return {hid: h, meals: meals || [], shop: shops.find(x => x.house_id === h) || null, shops, messages: messages || [], ratings: ratings || [], invites: invites || [],
     pantry: pantry || [], wheels: wheels || [], wpicks: wpicks || [], extra: extraOk,
     wallet: wtx ? {tx: wtx, set: (wset && wset[0]) || null} : null};
 }

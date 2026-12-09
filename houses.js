@@ -22,8 +22,19 @@ document.head.append(st);
 const unread = async () => { try { return (await Cloud.get('unread')) || {}; } catch (e) { return {}; } };
 async function clear(hid) { try { const u = await unread(); if (u[hid]) { delete u[hid]; await Cloud.set('unread', u); } } catch (e) {} }
 
-let sig = '';
+let sig = '', lastU = {}, hnSig = '';
+/* drawn straight away with what's known (no waiting on storage), so the page never jumps down when it appears;
+   the unread counts come in a moment later */
 async function draw() {
+  paint(lastU);
+  const P = X.prof(), ids = Object.keys(P.map), cur = A.S.link && A.S.link.house_id;
+  if (ids.length < 2 || !cur) return;
+  if (document.visibilityState === 'visible') await clear(cur);
+  try { const hn = {}; ids.forEach((h, i) => { hn[h] = {n: X.houseLabel(h), d: ['🟢', '🟠', '🟣', '🔴'][i % 4]}; }); const j = JSON.stringify(hn); if (j !== hnSig) { hnSig = j; await Cloud.set('hnames', hn); } } catch (e) {}
+  lastU = await unread();
+  paint(lastU);
+}
+function paint(u) {
   const P = X.prof(), ids = Object.keys(P.map), cur = A.S.link && A.S.link.house_id;
   let bar = document.getElementById('houseBar');
   if (ids.length < 2 || !cur) {
@@ -31,9 +42,7 @@ async function draw() {
     document.body.removeAttribute('data-house'); sig = '';
     return;
   }
-  if (document.visibilityState === 'visible') await clear(cur);
-  try { const hn = {}; ids.forEach((h, i) => { hn[h] = {n: X.houseLabel(h), d: ['🟢', '🟠', '🟣', '🔴'][i % 4]}; }); await Cloud.set('hnames', hn); } catch (e) {}
-  const u = await unread(), idx = Math.max(0, ids.indexOf(cur)), col = COLORS[idx % COLORS.length];
+  const idx = Math.max(0, ids.indexOf(cur)), col = COLORS[idx % COLORS.length];
   const key = JSON.stringify([ids, cur, u, ids.map(h => X.houseLabel(h)), P.roles]);
   document.body.dataset.house = idx; document.body.style.setProperty('--hc', col[0]);
   if (bar && key === sig) return;
@@ -47,7 +56,7 @@ async function draw() {
     b.style.setProperty('--c', c[0]);
     b.append(el('i'), el('span', null, X.houseLabel(h)));
     if (!on && u[h]) b.append(el('b', null, String(u[h])));
-    b.onclick = () => { if (!on) T.switchTo(h, '#home'); };
+    b.onclick = () => { if (!on) T.switchTo(h, '#' + ((A.view && A.view()) || 'home')); };   /* stay on the same tab */
     tabs.append(b);
   });
   const r = X.ROLE[P.roles[cur]] || X.ROLE.wife;
@@ -57,8 +66,9 @@ async function draw() {
 }
 let chain = Promise.resolve();
 const go = () => { chain = chain.then(draw).catch(() => {}); };
-go(); setTimeout(go, 700); setTimeout(go, 2500);
-setInterval(() => { if (document.visibilityState === 'visible') go(); }, 3000);
+try { paint({}); } catch (e) {}
+go(); setTimeout(go, 2500);
+setInterval(() => { if (document.visibilityState === 'visible') go(); }, 5000);
 document.addEventListener('visibilitychange', go);
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', go);
 window.Houses = {draw: go};

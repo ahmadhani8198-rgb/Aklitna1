@@ -359,8 +359,14 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 <link rel="stylesheet" href="v25.css">
 <link rel="stylesheet" href="warm.css">
 <link rel="stylesheet" href="pot.css">
+<style>
+/* first open: a calm splash until the real screen is drawn (no flash of the old layout, no jumping bar) */
+body.boot main,body.boot nav.bar{visibility:hidden}
+body.boot::after{content:"";position:fixed;inset:0;z-index:999;background:#F4EDE0 url(icon.svg) center 42%/104px no-repeat}
+</style>
 </head>
-<body>
+<body class="boot">
+<script>setTimeout(function(){document.body.classList.remove('boot')},3000)</script>
 <main>
   <header class="top" id="top">
     <div><h1 id="vTitle">أكلتنا</h1><p id="sub"></p></div>
@@ -1074,5 +1080,6 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 <script src="voice.js"></script>
 <script src="wallet.js"></script>
 <script src="native.js"></script>
+<script>requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.remove('boot')})})</script>
 </body>
 </html>

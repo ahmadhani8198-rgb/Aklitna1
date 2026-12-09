@@ -238,7 +238,7 @@ function vesselOf(f) {
 /* one phone can be in several houses: each house keeps its own state under its own key */
 let PROF = null;
 try { PROF = JSON.parse(localStorage.getItem('aklatna-profiles')); } catch (e) {}
-const K = (PROF && PROF.active && PROF.map && PROF.map[PROF.active]) || 'aklatna-v1';
+let K = (PROF && PROF.active && PROF.map && PROF.map[PROF.active]) || 'aklatna-v1';
 let S = null;
 try { S = JSON.parse(localStorage.getItem(K)); } catch (e) {}
 S = S || {};
@@ -269,6 +269,12 @@ function migrate() {
 migrate();
 const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); return true; } catch (e) { return false; } };
 save();
+/* switching house without reloading the page: the other house's state comes in, in place */
+function swapHouse(key) {
+  save();
+  let n = null; try { n = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+  K = key; S = n || {}; migrate(); save();
+}
 
 /* ---------- dish helpers ---------- */
 const cat = f => BY_NAME[f.name] || null;
@@ -936,10 +942,14 @@ function linkedNow() { return !!(S.link && S.link.house_id); }
 /* who eats (and shops) vs who cooks: سي السيد and the sons eat; ست الكل and the daughters cook */
 function eater() { return S.role === 'husband' || S.role === 'son'; }
 window.App = {get S() { return S; }, save, render, showView, view: () => view, TYPES, TYPE_KEYS, findFood, visual, imgOf, emojiOf, modeOf, vesselOf, ingOf, ingrOf, appOf,
-  keyOf, today, addDays, longDay, praise, PLATE, el, openReveal, cook, openShop, VESSEL_N, MODE_NAMES, CATALOG, BY_NAME, commitMeal, pickMeal, mealDate, openPick, eater, randomPick, openChoose, sendMeals, KEY: K};
+  keyOf, today, addDays, longDay, praise, PLATE, el, openReveal, cook, openShop, VESSEL_N, MODE_NAMES, CATALOG, BY_NAME, commitMeal, pickMeal, mealDate, openPick, eater, randomPick, openChoose, sendMeals, swapHouse, get KEY() { return K; }};
 window.__firstView = location.hash.slice(1);   /* a view added by a later script (the book) opens once that script is loaded */
 showView(location.hash.slice(1) || 'home');
 render();
-setInterval(() => { if ($('revealSheet').hidden && !document.querySelector('dialog[open]')) render(); }, 60000);
+/* the clock moves the day/meal on: redraw only when that actually changes, not every minute */
+let clockKey = '';
+const clockNow = () => keyOf(mealDate()) + ':' + new Date().getHours();
+clockKey = clockNow();
+setInterval(() => { const k = clockNow(); if (k === clockKey) return; clockKey = k; if ($('revealSheet').hidden && !document.querySelector('dialog[open]')) render(); }, 60000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

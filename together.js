@@ -34,7 +34,7 @@ function metaVisual(e, name) {
 }
 
 /* ---------- outgoing (wife) ---------- */
-async function house() { return (await Cloud.me()) || S().link; }
+async function house() { const l = S().link; if (l && l.house_id) return l; return (await Cloud.me()) || S().link; }
 function mealMeta(type, e) {
   const f = A.findFood(e.food), img = A.imgOf(f);
   return {by: myName(), img: img && img.length < 150000 ? img : '', emoji: A.emojiOf(f), mode: A.modeOf(f), vessel: A.vesselOf(f), ing: A.ingOf(f), appetite: A.appOf(f), ingr: A.ingrOf(f),
@@ -98,10 +98,14 @@ let pulling = false;
 async function sync(quiet) {
   if (!Cloud.ready() || !linked() || pulling) return;
   pulling = true;
+  const s0 = S();
   try {
     const d = await Cloud.pull(A.keyOf(A.today()));
     if (!d) return;
+    /* the house was switched while this was loading: these rows belong to the other house — drop them */
+    if (S() !== s0 || (d.hid && s0.link && d.hid !== s0.link.house_id)) return;
     const s = S();
+    let before = ''; try { before = JSON.stringify(s); } catch (e) {}
     s.ratings = {}; d.ratings.forEach(r => { s.ratings[r.food] = r.score; });
     if (d.shop) {
       const up = Date.parse(d.shop.updated_at) || 0;
@@ -147,9 +151,14 @@ async function sync(quiet) {
     if (window.Extras) { try { Extras.onPull(d); } catch (e) {} }
     if (window.Wallet) { try { Wallet.onPull(d); } catch (e) {} }
     if (!s.infoAt || Date.now() - s.infoAt > 5 * 60000) loadInfo();
-    A.save(); A.render();
+    /* old days keep the dish name and emoji, not a big photo: the saved state stays small and fast */
+    const old = A.keyOf(A.addDays(A.today(), -3));
+    Object.keys(s.plan || {}).forEach(k => { if (k >= old) return; A.TYPE_KEYS.forEach(t => { const e = s.plan[k][t]; if (e && e.meta && typeof e.meta.img === 'string' && e.meta.img.startsWith('data:')) delete e.meta.img; }); });
+    /* nothing new from the server: no saving, no redrawing (that redraw was the flicker every 15 seconds) */
+    let after = ''; try { after = JSON.stringify(s); } catch (e) {}
+    if (!before || after !== before) { A.save(); A.render(); }
   } catch (e) { /* offline or not set up: stay quiet */ }
-  finally { pulling = false; }
+  finally { pulling = false; if (S() !== s0) setTimeout(() => sync(true), 60); }
   refreshStatus();
 }
 
@@ -165,13 +174,18 @@ $('roleHusband').onclick = () => pickRole('husband');
 $('roleSon').onclick = () => pickRole('son');
 $('roleDaughter').onclick = () => pickRole('daughter');
 
+let waitSince = 0, waitT = null;
 async function refreshStatus() {
   const n = Cloud.ready() ? await Cloud.pending().catch(() => 0) : 0;
   const st = $('syncChip');
   if (!linked()) { st.hidden = true; return; }
   st.hidden = false;
-  st.textContent = n ? '⏳ ' + n + ' بانتظار النت' : '☁️ متزامن';
-  st.className = 'chip-sync' + (n ? ' wait' : '');
+  /* a write that goes out within a few seconds is normal: show "waiting" only after 4 seconds */
+  if (n) { if (!waitSince) waitSince = Date.now(); clearTimeout(waitT); if (Date.now() - waitSince < 4000) { waitT = setTimeout(refreshStatus, 4100 - (Date.now() - waitSince)); } }
+  else { waitSince = 0; clearTimeout(waitT); }
+  const showWait = n && waitSince && Date.now() - waitSince >= 4000;
+  st.textContent = showWait ? '⏳ ' + n + ' بانتظار النت' : '☁️ متزامن';
+  st.className = 'chip-sync' + (showWait ? ' wait' : '');
   if (A.view() === 'house' && !houseBusy()) renderHouse();
 }
 window.addEventListener('cloud', refreshStatus);
@@ -357,7 +371,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v45';
+const APP_VER = 'v46';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
@@ -848,9 +862,28 @@ function openSwitch() {
 }
 async function switchTo(hid, url) {
   const P = prof(); if (!P.map[hid]) return;
+  const go = (url || '#home').replace(/^#/, '') || 'home';
   A.save(); P.active = hid; saveProf(P);
-  try { Cloud.liveStop(); await Cloud.setActive(hid); } catch (e) {}
-  location.hash = url || '#home'; location.reload();
+  try {
+    /* no page reload: close what's open, bring the other house's state in, draw — the cloud side follows in the background */
+    document.querySelectorAll('.fsheet:not([hidden]), .wsh:not([hidden]), #revealSheet:not([hidden])').forEach(x => { x.hidden = true; });
+    document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (e) {} });
+    document.body.style.overflow = '';
+    if (window.Voice && Voice.close) try { Voice.close(); } catch (e) {}
+    try { Cloud.liveStop(); } catch (e) {}
+    A.swapHouse(P.map[hid]);
+    const s = S(); s.link = s.link && s.link.house_id === hid ? s.link : Object.assign({}, s.link || {}, {house_id: hid});
+    A.showView(go); A.render();
+    if (window.Houses) Houses.draw();
+    if (window.Wallet && go === 'wallet') Wallet.render();
+    if (window.NativeWidgets) try { NativeWidgets.push(true); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+    try { window.dispatchEvent(new Event('aklatna:house')); } catch (e) {}
+    Cloud.setActive(hid).then(me => { if (me && S().link && S().link.house_id === hid) { S().link = me; A.save(); } refreshStatus(); sync(true); goLive(); }).catch(() => {});
+  } catch (e) {
+    try { await Cloud.setActive(hid); } catch (e2) {}
+    location.hash = '#' + go; location.reload();
+  }
 }
 /* a tap on a notification (or a shortcut) lands in the house it belongs to, on the right screen */
 function goHouse(hid, url) {
