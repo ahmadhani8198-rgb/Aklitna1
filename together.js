@@ -350,7 +350,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v41';
+const APP_VER = 'v43';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
@@ -1076,7 +1076,7 @@ function cookActions(box) {
 
 /* ---------- boot ---------- */
 window.Together = {mealCooked, nudge, shopSent, shopChanged, husbandHome, revealedByHusband, afterClose, receipt, inbox, renderHouse, sync, linked, isHusband, FACES, onboard, openReact, tasteGrid, stats, openTreat, openWish,
-  headChip, hLabel, switchTo, goHouse, openInvite, ROLE,
+  headChip, hLabel, switchTo, goHouse, openInvite, ROLE, setRating,
   X: {house, myName, toast, linked, pushShop, MEN, COOKS, ROLE, DEV, prof, houseLabel}};
 (async () => {
   if (routeFromUrl()) return;

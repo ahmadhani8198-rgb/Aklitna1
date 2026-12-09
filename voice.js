@@ -433,9 +433,26 @@ function cleanQty(x) {
 const fixName = n => { n = String(n || '').trim(); const hit = pantryNames().find(x => sameName(x, n)); return hit || n.replace(/^ال(?=..)/, ''); };
 function shopOf() { const s = S(); s.shop = s.shop && s.shop.items ? s.shop : {items: [], note: ''}; return s.shop; }
 function setQ(it, x) { const c = cleanQty(x); if (c.q || c.u) { if (c.q) it.q = c.q; else delete it.q; it.u = c.u || (c.q && E() && E().defUnit ? E().defUnit(it.t) : it.u); if (!it.u) delete it.u; } }
+/* a delete of several operations always waits for a yes */
+function confirmMany(a) {
+  const W = window.Wallet;
+  if (!W || !['wife', 'husband'].includes(S().role)) { say('الدفتر بس للزوج والزوجة 🔒', {err: true}); return; }
+  const list = W.findMany(a);
+  if (!list.length) { say('ما لقيت عمليات بهالشكل 📒'); return; }
+  bubble('لقيت ' + list.length + ' عمليات، أحذفهم؟ 🗑', 'ai'); chime(true);
+  const c = card(list.slice(0, 8).map(t => ({e: t.kind === 'in' ? '➕' : '📒', t: W.txLine(t)})).concat(list.length > 8 ? [{e: '…', t: 'وكمان ' + (list.length - 8)}] : []));
+  const row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:8px;width:100%;flex-basis:100%';
+  const yes = el('button', 'vgo', '🗑 احذفهم'), no = el('button', 'vgo', 'لا');
+  yes.type = no.type = 'button'; yes.style.cssText = 'flex:1;margin:0;background:#B5461F'; no.style.cssText = 'flex:1;margin:0;background:var(--soft)';
+  yes.onclick = () => { row.remove(); exec([{do: 'wallet_delete_ids', ids: list.map(t => t.id)}], 'انحذفوا ✅ (رجّعها بترجّعهم)'); };
+  no.onclick = () => { row.remove(); say('تمام، ما حذفت إشي'); };
+  row.append(yes, no); c.append(row); build().log.scrollTop = 1e6;
+}
 function exec(acts, msg) {
+  const many = acts.find(a => a.do === 'wallet_delete_many');
+  if (many) { if (msg) say(msg); confirmMany(many); return; }
   const s = S(), dk = day();
-  UNDO = acts.some(a => a.do === 'undo') ? UNDO : {shop: clone(s.shop), pantry: clone(s.pantry || {}), plan: clone(s.plan[dk] || {}), dk, hid: curHid(), wallet: []};
+  UNDO = acts.some(a => a.do === 'undo') ? UNDO : {shop: clone(s.shop), pantry: clone(s.pantry || {}), plan: clone(s.plan[dk] || {}), dk, hid: curHid(), wallet: [], wsnap: window.Wallet ? Wallet.snap() : null};
   let view = null, flash = [], shopTouched = false, cards = [], after = null;
   const meal = a => (A.TYPES[a.meal] ? a.meal : null) || nowType();
   for (const a of acts) {
@@ -479,7 +496,31 @@ function exec(acts, msg) {
       case 'nudge': { const k = meal(a); if (T()) T().nudge(k); break; }
       case 'wish': after = () => T() && T().openWish && T().openWish(); break;
       case 'treat': after = () => T() && T().openTreat && T().openTreat(); break;
-      case 'go': view = a.to === 'stats' ? 'foods' : ['home', 'shop', 'wallet', 'days', 'foods', 'house', 'pantry'].includes(a.to) ? a.to : 'home'; break;
+      case 'go':
+        if (a.to === 'wallet_stats' || a.to === 'wallet_log') { if (window.Wallet) Wallet.showTab(a.to === 'wallet_stats' ? 'stats' : 'log'); view = 'wallet'; break; }
+        if (a.to === 'pantry') { after = () => { A.showView('shop'); if (E()) E().openPantry(); }; break; }
+        view = a.to === 'stats' ? 'foods' : ['home', 'shop', 'wallet', 'days', 'foods', 'house'].includes(a.to) ? a.to : 'home'; break;
+      case 'wallet_open': case 'wallet_budget': case 'wallet_fix': case 'wallet_delete': case 'wallet_shop': {
+        const W = window.Wallet, fn = W && {wallet_open: W.voiceOpen, wallet_budget: W.voiceBudget, wallet_fix: W.voiceFix, wallet_delete: W.voiceDelete, wallet_shop: W.voiceShop}[a.do];
+        const w = fn ? fn(a) : null;
+        if (!w) { cards.push({e: '🔒', t: 'الدفتر بس للزوج والزوجة'}); break; }
+        if (w.err) { cards.push({e: '📒', t: w.err}); break; }
+        cards.push({e: '📒', t: w.t || ((w.kind === 'in' ? '+' : '-') + w.amount + ' · ضايل ' + Math.round(w.left * 100) / 100)});
+        if (a.do === 'wallet_budget' && W) W.showTab('stats');
+        view = view || 'wallet'; break;
+      }
+      case 'wallet_delete_ids': { const n = window.Wallet ? Wallet.deleteIds(a.ids) : 0; cards.push({e: '🗑', t: n + ' عمليات انحذفت'}); view = 'wallet'; break; }
+      case 'wallet_export': if (window.Wallet) { view = 'wallet'; after = () => { A.showView('wallet'); Wallet.exportNow(); }; } break;
+      case 'invite': after = () => T() && T().openInvite && T().openInvite(); break;
+      case 'send_meals': after = () => { A.showView('home'); A.sendMeals && A.sendMeals(); }; break;
+      case 'order': after = () => { A.showView('shop'); A.openShop && A.openShop(); }; break;
+      case 'rate_food': {
+        const f = A.findFood && A.findFood(a.food), name = f ? f.name : String(a.food || '').trim(), sc = +a.score || 0;
+        if (!name) break;
+        if (S().role !== 'husband') { cards.push({e: '🔒', t: 'ذوق الأكلات لسي السيد'}); break; }
+        if (T() && T().setRating) T().setRating(name, sc > 0 ? Math.min(3, sc) : 0);
+        cards.push({e: sc >= 3 ? '😍' : sc === 2 ? '😐' : sc === 1 ? '😤' : '✖', t: name}); view = 'foods'; flash.push(name); break;
+      }
       case 'spend': case 'deposit': {
         const w = window.Wallet ? Wallet.voiceAdd(a) : null;
         if (!w) { cards.push({e: '🔒', t: 'الدفتر بس للزوج والزوجة'}); break; }
@@ -497,7 +538,7 @@ function exec(acts, msg) {
         cards.push({e: '➕', t: name}); view = 'foods'; flash.push(name); break;
       }
       case 'remove_food': { const n0 = S().foods.length; S().foods = S().foods.filter(f => !sameName(f.name, a.food || '')); if (S().foods.length !== n0) { A.save(); A.render(); } cards.push({e: '✖', t: a.food}); view = 'foods'; break; }
-      case 'setting': if (a.key === 'tap_sound') { try { localStorage.setItem('aklatna-tapsound', a.on ? 'on' : 'off'); } catch (e) {} cards.push({e: a.on ? '🔊' : '🔇', t: 'صوت الضغطات'}); } break;
+      case 'setting': if (a.key === 'float') { const NW = window.NativeWidgets; if (NW && NW.setFloat) { try { NW.setFloat(!!a.on); } catch (e) {} cards.push({e: a.on ? '🟢' : '⚪', t: 'الزر العايم'}); } else cards.push({e: '📱', t: 'الزر العايم بس بتطبيق الأندرويد'}); } if (a.key === 'tap_sound') { try { localStorage.setItem('aklatna-tapsound', a.on ? 'on' : 'off'); } catch (e) {} cards.push({e: a.on ? '🔊' : '🔇', t: 'صوت الضغطات'}); } break;
       case 'switch': { const h = a.house || a.id; if (h && P().map[h] && h !== curHid()) after = () => T().switchTo(h, '#home'); break; }
       case 'undo': if (!undo()) { say('ما في إشي أرجّعه', {err: true}); return; } view = 'shop'; break;
     }
@@ -528,7 +569,7 @@ function undo() {
   const u = UNDO; if (!u || u.hid !== curHid()) return false;
   const s = S(), cur = s.pantry || {}, old = u.pantry || {};
   if (E() && E().setStatus) new Set(Object.keys(cur).concat(Object.keys(old))).forEach(k => { const a = (old[k] || {}).s || 'ok', b = (cur[k] || {}).s || 'ok'; if (a !== b) E().setStatus(k, a); });
-  if ((u.wallet || []).length && window.Wallet) Wallet.voiceUndo(u.wallet);
+  if (window.Wallet) { if (u.wsnap) Wallet.restore(u.wsnap); else if ((u.wallet || []).length) Wallet.voiceUndo(u.wallet); }
   s.shop = u.shop || {items: [], note: ''}; s.shop.updated = Date.now();
   const now = s.plan[u.dk] || {};
   A.TYPE_KEYS.forEach(k => {
@@ -588,8 +629,14 @@ const goTo = g => {
     case 'react': A.showView('home'); if (T() && T().openReact) T().openReact(k, true); return;
     case 'wish': A.showView('home'); if (T() && T().openWish) T().openWish(); return;
     case 'pantry': A.showView('shop'); if (E()) E().openPantry(); return;
+    case 'wallet-stats': if (window.Wallet) Wallet.showTab('stats'); A.showView('wallet'); return;
+    case 'wallet-export': A.showView('wallet'); if (window.Wallet) setTimeout(() => Wallet.exportNow(), 300); return;
+    case 'invite': A.showView('home'); if (T() && T().openInvite) T().openInvite(); return;
+    case 'treat': A.showView('home'); if (T() && T().openTreat) T().openTreat(); return;
+    case 'order': A.showView('shop'); if (A.openShop) A.openShop(); return;
+    case 'send_meals': A.showView('home'); if (A.sendMeals) A.sendMeals(); return;
   }
-  A.showView(['home', 'shop', 'days', 'foods', 'house'].includes(v) ? v : 'home');
+  A.showView(['home', 'shop', 'wallet', 'days', 'foods', 'house'].includes(v) ? v : 'home');
 };
 try { const g2 = sessionStorage.getItem('aklatna-go2'); if (g2) { sessionStorage.removeItem('aklatna-go2'); setTimeout(() => goTo(g2), 800); } } catch (e) {}
 const NAK = NP('Aklatna');
