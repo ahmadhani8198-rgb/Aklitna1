@@ -66,6 +66,8 @@ st.textContent = `
 #voiceUI .vtop h2 small:empty{display:none}
 #voiceUI .vtype input{flex:1;font:inherit;border:0;border-radius:18px;padding:11px 14px;background:#fff;box-shadow:0 3px 10px rgba(200,120,60,.1)}
 #voiceUI .vtype button{border:0;border-radius:18px;background:var(--ink);color:#fff;font-weight:800;padding:0 16px}
+#voiceUI .vtype.vask input{box-shadow:0 0 0 3px #C2632A,0 3px 10px rgba(200,120,60,.2);animation:vask 1.4s ease}
+@keyframes vask{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}}
 #voiceUI .vkb{border:0;background:none;color:var(--soft);font-weight:700;font-size:13px}
 #vFab{position:fixed;z-index:40;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(104px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(180deg,#5A9A36,#3E7522);color:#fff;box-shadow:0 5px 0 #2F5E18,0 10px 20px rgba(62,117,34,.35);display:grid;place-items:center}
 #vFab svg{width:28px;height:28px}
@@ -101,7 +103,7 @@ function build() {
   kb.onclick = () => { tp.hidden = !tp.hidden; if (!tp.hidden) inp.focus(); };
   bot.append(stat, ow, kb, tp);
   w.append(top, log, sug, bot); document.body.append(w);
-  UI = {w, log, sug, stat, hs, orb, tts: ttsOn};
+  UI = {w, log, sug, stat, hs, orb, tts: ttsOn, tp, inp, kb};
   return UI;
 }
 function hello() {
@@ -330,16 +332,21 @@ function stopListenQuiet() { const s = Ls; if (!s || s.over) return; s.over = tr
 /* ---------- understanding & doing: everything goes to the smart brain ---------- */
 /* when the assistant asked something (which house? sure?), the next words answer it — no tap needed */
 let WAIT = null, follows = 0;
-function followUp(max) {
-  if (follows >= (max || 2)) return; follows++;
-  setTimeout(() => { if (UI && !UI.w.hidden && !(Ls && !Ls.over)) listen({follow: true}); }, 550);
+/* a question is waiting: the mic does NOT open by itself — a text box shows up to type the answer, or tap 🎤 to say it */
+function followUp(_max, hint) {
+  const u = build(); if (!u.tp) return;
+  u.tp.hidden = false; u.kb.hidden = true;
+  u.inp.placeholder = hint || 'اكتب جوابك هون… أو اكبس 🎤 واحكيه';
+  u.tp.classList.add('vask'); setTimeout(() => u.tp.classList.remove('vask'), 1600);
+  status('✍️ اكتب الجواب، أو اكبس 🎤');
+  u.log.scrollTop = 1e6;
 }
 function answerWait(raw) {
   const w = WAIT, t = norm(raw); if (!w) return false;
   if (w.kind === 'confirm') {
     if (/(^| )(لا|لأ|لاء|خليهم|بلاش|الغي|الغيها|ما بدي)( |$)/.test(t)) { WAIT = null; w.no(); return true; }
     if (/(^| )(اه|آه|ايوه|أيوه|ايوا|نعم|اكيد|أكيد|احذف|احذفهم|يلا|تمام|طيب)( |$)/.test(t)) { WAIT = null; w.yes(); return true; }
-    say('احكي «آه احذفهم» أو «لا»'); followUp(3); return true;
+    say('اكتب أو احكي «آه احذفهم» أو «لا»'); followUp(3, 'آه / لا'); return true;
   }
   if (w.kind === 'house') {
     const pf = P(), kid = id => ['son', 'daughter'].includes(pf.roles[id]);
@@ -347,7 +354,7 @@ function answerWait(raw) {
     if (!hit && /(اهل|أهل|امي|أمي|ابوي|أبوي|الاهل|الأهل|ستي|سيدي)/.test(t)) hit = w.ids.find(kid);
     if (!hit && /(بيتي|عندي|الي|إلي|النا|إلنا|مرتي|زوجتي|بيتنا)/.test(t)) hit = w.ids.find(id => !kid(id));
     if (hit) { WAIT = null; w.cb(hit); return true; }
-    say('لأي بيت؟ احكي «بيتي» أو «بيت أهلي»'); followUp(3); return true;
+    say('لأي بيت؟ اكتب أو احكي «بيتي» أو «بيت أهلي»'); followUp(3, 'بيتي / بيت أهلي'); return true;
   }
   return false;
 }
@@ -411,7 +418,7 @@ async function brain(raw, alts, voice) {
       try { sessionStorage.setItem('aklatna-ears', 'off'); } catch (e) {}
       say('السمع الجديد بدّه تحديث ملف السيرفر (notify.ts). هلأ رجعت للطريقة القديمة، اكبس المايك وعيدها 🎤', {err: true}); return;
     }
-    if (res && res.err === 'empty') { status('ما سمعت إشي واضح، احكي كمان مرة 🎤'); followUp(1); return; }
+    if (res && res.err === 'empty') { followUp(1); status('ما سمعت إشي واضح · اكتبها أو اكبس 🎤 وعيدها'); return; }
     if (res && res.err === 'stt') { try { sessionStorage.setItem('aklatna-ears', 'off'); } catch (e) {} say('ما قدرت أكتب الصوت هالمرة، اكبس المايك وعيدها 🎤', {err: true}); return; }
     if (res && res.heard) { raw = res.heard; bubble(raw, 'me'); fromVoice = true; }
   }
@@ -423,8 +430,8 @@ async function brain(raw, alts, voice) {
   HIST.push({u: raw, a: JSON.stringify({msg: res.msg || res.ask, actions: res.actions}), at: Date.now()}); HIST = HIST.slice(-4);
   const acts = Array.isArray(res.actions) ? res.actions : [];
   /* something is missing (the amount, the item…): ask, and open the mic for the answer */
-  if (res.ask && !acts.length) { say(res.ask); followUp(); return; }
-  if (res.ok === false) { say(res.msg || 'ما فهمت عليك 🙈 عيدها', {err: true}); followUp(1); return; }
+  if (res.ask && !acts.length) { say(res.ask); followUp(2, /مبلغ|قديش|بكم/.test(res.ask) ? 'مثلاً: 87' : ''); return; }
+  if (res.ok === false) { say(res.msg || 'ما فهمت عليك 🙈 اكتبها أو عيدها', {err: true}); followUp(1); return; }
   follows = 0;
   if (!acts.length) { say(res.msg || 'أهلين 👋 احكيلي شو بدك'); return; }
   const pf = P(), ids = Object.keys(pf.map || {});
@@ -445,12 +452,12 @@ async function brain(raw, alts, voice) {
   }
 }
 function askHouse(ids, cb) {
-  bubble('لأي بيت؟ 🏠 احكي أو اكبس', 'ai'); chime(true);
+  bubble('لأي بيت؟ 🏠 اكبس، أو اكتب «بيتي» / «بيت أهلي»', 'ai'); chime(true);
   const c = el('div', 'vcard vhouses');
   const pick = id => { WAIT = null; c.remove(); cb(id); };
   ids.forEach(id => { const b = el('button', 'vgo', '🏠 ' + X().houseLabel(id)); b.type = 'button'; b.style.marginInlineStart = '0'; if (id === curHid()) b.style.background = 'var(--ink)'; b.onclick = () => pick(id); c.append(b); });
   build().log.append(c); build().log.scrollTop = 1e6;
-  WAIT = {kind: 'house', ids, cb: pick}; follows = 0; followUp(3);
+  WAIT = {kind: 'house', ids, cb: pick}; follows = 0; followUp(3, 'بيتي / بيت أهلي');
 }
 /* another house: hop over there and finish the job after the page reloads */
 function doAll(acts, hid, msg) {
@@ -481,7 +488,7 @@ function confirmMany(a) {
   if (!W || !['wife', 'husband'].includes(S().role)) { say('الدفتر بس للزوج والزوجة 🔒', {err: true}); return; }
   const list = W.findMany(a);
   if (!list.length) { say('ما لقيت عمليات بهالشكل 📒'); return; }
-  bubble('لقيت ' + list.length + ' عمليات، أحذفهم؟ 🗑 احكي «آه» أو «لا»', 'ai'); chime(true);
+  bubble('لقيت ' + list.length + ' عمليات، أحذفهم؟ 🗑', 'ai'); chime(true);
   const c = card(list.slice(0, 8).map(t => ({e: t.kind === 'in' ? '➕' : '📒', t: W.txLine(t)})).concat(list.length > 8 ? [{e: '…', t: 'وكمان ' + (list.length - 8)}] : []));
   const row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:8px;width:100%;flex-basis:100%';
   const yes = el('button', 'vgo', '🗑 احذفهم'), no = el('button', 'vgo', 'لا');
@@ -489,7 +496,7 @@ function confirmMany(a) {
   yes.onclick = () => { WAIT = null; row.remove(); exec([{do: 'wallet_delete_ids', ids: list.map(t => t.id)}], 'انحذفوا ✅ (رجّعها بترجّعهم)'); };
   no.onclick = () => { WAIT = null; row.remove(); say('تمام، ما حذفت إشي'); };
   row.append(yes, no); c.append(row); build().log.scrollTop = 1e6;
-  WAIT = {kind: 'confirm', yes: () => yes.onclick(), no: () => no.onclick()}; follows = 0; followUp(3);
+  WAIT = {kind: 'confirm', yes: () => yes.onclick(), no: () => no.onclick()}; follows = 0; followUp(3, 'آه / لا');
 }
 function exec(acts, msg) {
   const many = acts.find(a => a.do === 'wallet_delete_many');
@@ -560,7 +567,7 @@ function exec(acts, msg) {
       case 'rate_food': {
         const f = A.findFood && A.findFood(a.food), name = f ? f.name : String(a.food || '').trim(), sc = +a.score || 0;
         if (!name) break;
-        if (S().role !== 'husband') { cards.push({e: '🔒', t: 'ذوق الأكلات لسي السيد'}); break; }
+        if (S().role !== 'husband') { cards.push({e: '🔒', t: 'تقييم الأكلات مش من صلاحياتك'}); break; }
         if (T() && T().setRating) T().setRating(name, sc > 0 ? Math.min(3, sc) : 0);
         cards.push({e: sc >= 3 ? '😍' : sc === 2 ? '😐' : sc === 1 ? '😤' : '✖', t: name}); view = 'foods'; flash.push(name); break;
       }

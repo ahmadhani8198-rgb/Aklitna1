@@ -18,7 +18,7 @@ function nowType() {
   return order.find(t => !entry(t)) || order.find(t => secret(entry(t))) || order[0];
 }
 const linked = () => !!(S().link && S().link.house_id);
-const otherName = () => S().role === 'daughter' ? 'العيلة' : 'سي السيد';
+const otherName = () => (T() && Together.X.shopName && Together.X.shopName()) || 'العيلة';
 function btn(cls, kids, fn, label) { const b = el('button', cls); b.type = 'button'; kids.forEach(k => b.append(typeof k === 'string' ? document.createTextNode(k) : k)); if (fn) b.onclick = fn; if (label) b.setAttribute('aria-label', label); return b; }
 function dishPic(e) {
   const f = A.findFood(e.food), src = f && A.imgOf ? A.imgOf(f) : null;
@@ -105,15 +105,15 @@ function eaterHome(box) {
   const ts = A.TYPE_KEYS, isGift = e => !!(e && !e.hRevealed && !['closed', 'invite', 'treat'].includes(e.how)), gift = t => isGift(entry(t));
   const h = new Date().getHours(), order = h < 15 ? ['lunch', 'dinner', 'sweet'] : ['dinner', 'lunch', 'sweet'];
   const main = ts.find(gift) || order.find(t => entry(t)) || order[0];
-  const by = e => (e && e.meta && e.meta.by) || 'ست الكل';
+  const by = e => (e && e.meta && e.meta.by) || (T() && Together.X.cookName && Together.X.cookName()) || 'البيت';
   ts.slice().sort((a, b) => (a === main ? -1 : b === main ? 1 : ts.indexOf(a) - ts.indexOf(b))).forEach(t => {
     const e = entry(t), tn = A.TYPES[t].n, big = t === main;
     if (big) {
-      if (!e) { const p = el('div', 'hdash'); p.append(I(TYPE_ICON[t])); box.append(hero(t, 'empty', p, tn + ' اليوم', 'لسا…', linked() ? 'أول ما تختار بيوصلك إشعار 🔔' : 'اربط مع ست الكل من ⚙️')); return; }
+      if (!e) { const p = el('div', 'hdash'); p.append(I(TYPE_ICON[t])); box.append(hero(t, 'empty', p, tn + ' اليوم', 'لسا…', linked() ? 'أول ما تختار بيوصلك إشعار 🔔' : 'اربط مع البيت من تاب البيت')); return; }
       if (isGift(e)) { const go = btn('go', [I('player-play'), 'اكشفها'], () => A.cook(t)); box.append(hero(t, 'dark gift', pot('#9C3D3A'), tn + ' اليوم · ' + by(e) + ' اختارت', 'مفاجأة!', 'جاهز تعرف؟', [go])); return; }
       if (['closed', 'invite', 'treat'].includes(e.how)) {
         const m = e.meta || {}, p = el('div', 'hdash solid'); p.append(I(e.how === 'closed' ? 'door-off' : 'gift'));
-        const sub = e.how === 'closed' ? (m.reason || '') + ' · دبّر حالك 😄' : e.how === 'invite' ? 'عند ' + (m.host || 'الأهل') + (m.food ? ' · ' + m.food : '') : 'إجازة لست الكل 👑';
+        const sub = e.how === 'closed' ? (m.reason || '') + ' · دبّر حالك 😄' : e.how === 'invite' ? 'عند ' + (m.host || 'الأهل') + (m.food ? ' · ' + m.food : '') : 'إجازة من المطبخ 👑';
         box.append(hero(t, e.how === 'closed' ? 'closed' : 'gold', p, tn + ' اليوم', e.how === 'closed' ? 'المطبخ مسكّر' : e.how === 'invite' ? 'معزومين' : e.food, sub)); return;
       }
       box.append(hero(t, '', dishPic(e), tn + ' اليوم · ' + (HOW[e.how] || ''), e.food, '', [faces(t, e)]));

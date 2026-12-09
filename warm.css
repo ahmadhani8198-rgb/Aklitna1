@@ -191,3 +191,8 @@ dialog.xclosed{background:linear-gradient(180deg,#FFF8F0,#FDEFE2)}
 .jar[data-s=ok] .lvl i.on{background:var(--g)}.jar[data-s=low] .lvl i.on{background:var(--or)}
 .jar small{color:var(--g)}.jar[data-s=low] small{color:var(--or)}.jar[data-s=out] small{color:var(--tom)}
 .jar b{font-size:12px}
+/* ✓✓ like WhatsApp */
+.stag.tk{background:transparent;font-size:14px;letter-spacing:-3px;padding:2px 8px 2px 4px}
+.stag.tk.sent{color:#9A9488}.stag.tk.got{color:#9A9488}.stag.tk.seen{color:#2F80D1}
+li.ticks{list-style:none;font-size:13px;color:var(--soft);padding:8px 4px 2px;border:0!important;background:none!important}
+li.ticks b{letter-spacing:-3px;margin-left:6px;color:#9A9488}li.ticks.seen b{color:#2F80D1}

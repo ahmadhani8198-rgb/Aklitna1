@@ -262,7 +262,7 @@ function renderWheel() {
   if (!w || w.status !== 'open') {
     WH.sub.textContent = w && w.status === 'done' ? 'العجلة دارت ✓' : '';
     if (w && w.status === 'done') { box.append(el('div', 'empty', '🎉 ' + ((w.result && w.result.food) || '') + ' · العجلة دارت واتحددت الأكلة')); return; }
-    if (!isCook()) { box.append(el('div', 'empty', 'ما في عجلة مفتوحة. ست الكل بتفتحها وبيوصلك إشعار.')); return; }
+    if (!isCook()) { box.append(el('div', 'empty', 'ما في عجلة مفتوحة. أول ما تنفتح بيوصلك إشعار 🔔')); return; }
     box.append(el('p', 'mnote', 'كل فرد بالبيت بيختار أكلة، وبتلفّي العجلة ويطلع الفايز. كم وقت بدك تعطيهم؟'));
     let mins = 60; const chips = el('div', 'xchips');
     [[30, '٣٠ دقيقة'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']].forEach(([m, t]) => { const b = el('button', 'xchip', t); b.type = 'button'; b.setAttribute('aria-pressed', m === mins); b.onclick = () => { mins = m; chips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }; chips.append(b); });
@@ -300,7 +300,7 @@ function renderWheel() {
       upsert('wheel:' + wkey(type), 'wheels', 'house_id,day,type', {house_id: h, day: day(), type, status: 'cancel', updated_at: new Date().toISOString()}); WH.close(); A.render();
     };
     box.append(sp, cn);
-  } else box.append(el('p', 'mnote', 'ست الكل بتلفّ العجلة، والنتيجة بتوصلك إشعار 🔔'));
+  } else box.append(el('p', 'mnote', 'أول ما تلفّ العجلة، النتيجة بتوصلك إشعار 🔔'));
 }
 async function spin(type, cv) {
   if (spinning) return; spinning = true;

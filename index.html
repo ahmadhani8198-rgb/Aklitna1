@@ -359,6 +359,7 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 <link rel="stylesheet" href="v25.css">
 <link rel="stylesheet" href="warm.css">
 <link rel="stylesheet" href="pot.css">
+<link rel="stylesheet" href="simple.css">
 <style>
 /* first open: a calm splash until the real screen is drawn (no flash of the old layout, no jumping bar) */
 body.boot main,body.boot nav.bar{visibility:hidden}
@@ -864,7 +865,7 @@ body.boot::after{content:"";position:fixed;inset:0;z-index:999;background:#F4EDE
         <span id="btnIcon" class="text-xl">✨</span><span id="btnLabel">اكشف</span>
       </button>
       <button id="autoHelp" class="autohelp quick" type="button" hidden>⏭ تخطّي</button>
-      <button id="sendFromReveal" class="shopbtn" type="button" hidden style="border-color:var(--lunch);color:var(--lunch)">📤 ابعتيها لسي السيد</button>
+      <button id="sendFromReveal" class="shopbtn" type="button" hidden style="border-color:var(--lunch);color:var(--lunch)">📤 ابعتيها</button>
       <button id="shopFromReveal" class="shopbtn" type="button" hidden>🛒 اطلب المكونات</button>
     </div>
   </div>
@@ -913,7 +914,7 @@ body.boot::after{content:"";position:fixed;inset:0;z-index:999;background:#F4EDE
 </div>
 
 <dialog id="sendDlg">
-  <h3>📤 ابعتي الأكلات لسي السيد</h3>
+  <h3>📤 ابعتي أكلات اليوم</h3>
   <textarea id="sendMsg" readonly aria-label="نص الرسالة" style="min-height:150px"></textarea>
   <div class="mrow"><button type="button" class="lnk" id="sendCopy">انسخ</button><a class="wa" id="sendWa" href="#" target="_blank" rel="noopener">افتح بالواتساب</a></div>
   <div class="acts"><button type="button" class="ghost" id="sendClose">إغلاق</button></div>
@@ -922,8 +923,8 @@ body.boot::after{content:"";position:fixed;inset:0;z-index:999;background:#F4EDE
 <div id="roleSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="roleT">
   <div class="wrap" style="min-height:100%;justify-content:center">
     <div style="text-align:center"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:24px"><h2 id="roleT" style="margin:10px 0 4px;font-family:var(--dish);font-size:36px">أهلا بأكلتنا</h2><p class="mnote" style="margin:0">مين إنت بهالبيت؟</p></div>
-    <button class="rolecard" id="roleWife" type="button"><span>👩‍🍳</span><div><b>ست الكل</b><small>بتختار وبتطبخ وبتبعت الأكل والطلبات</small></div></button>
-    <button class="rolecard" id="roleHusband" type="button"><span>🧔</span><div><b>سي السيد</b><small>بيوصله الأكل، بيكشفه، بيعبّر، وبيجيب المشتريات</small></div></button>
+    <button class="rolecard" id="roleWife" type="button"><span>👩‍🍳</span><div><b>بطبخ</b><small>بختار الأكل وبطلب الأغراض</small></div></button>
+    <button class="rolecard" id="roleHusband" type="button"><span>🧔</span><div><b>بتسوّق</b><small>بجيب الطلبيات وبكشف المفاجأة</small></div></button>
     <button class="rolecard" id="roleSon" type="button"><span>👦</span><div><b>ابن</b><small>بيشوف الأكل وبيقيّمه، بيتمنى أكلة، وبتوصله الطلبات</small></div></button>
     <button class="rolecard" id="roleDaughter" type="button"><span>👧</span><div><b>بنت</b><small>بتشوف الأكل وبتقيّمه، بتتمنى أكلة، وبتطبخ زي ماما</small></div></button>
   </div>
@@ -936,43 +937,43 @@ body.boot::after{content:"";position:fixed;inset:0;z-index:999;background:#F4EDE
       <div class="rate3"><button id="rx3" type="button"><span>😍</span>زاكية</button><button id="rx2" type="button"><span>😐</span>عادية</button><button id="rx1" type="button"><span>😤</span>مش زاكية</button></div></div>
     <div id="rxStage" class="rxstage" hidden><div class="rxface" id="rxFace"></div><div class="rxcap" id="rxCap"></div><div id="rxFx"></div></div>
     <div id="rxExpress" hidden class="hcard">
-      <h3 style="text-align:center">💌 عبّر لست الكل</h3>
+      <h3 style="text-align:center">💌 قول رأيك</h3>
       <div class="stickers" id="rxStickers"></div>
       <div class="ichips" id="rxPhrases" style="justify-content:center"></div>
       <textarea id="rxText" rows="2" maxlength="140" placeholder="أو اكتب كلمة من قلبك" style="font:inherit;width:100%;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)"></textarea>
       <div class="err" id="rxErr"></div>
-      <button class="go big" id="rxSend" type="button" style="width:100%">💌 ابعت لست الكل</button>
+      <button class="go big" id="rxSend" type="button" style="width:100%">💌 ابعت</button>
     </div>
   </div>
 </div>
 
 <div id="treatSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="trTtl">
   <div class="wrap">
-    <div class="shtop"><button class="round" id="trClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="trTtl">🎁 إجازة من المطبخ</b><small>ست الكل ما تطبخ، وإنت بتجيب الأكل</small></div></div>
+    <div class="shtop"><button class="round" id="trClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="trTtl">🎁 إجازة من المطبخ</b><small>إجازة من المطبخ، وإنت بتجيب الأكل</small></div></div>
     <div class="hcard"><h4>إمتى؟</h4><div class="ichips" id="trDays"></div>
       <h4>أي وجبة؟</h4><div class="ichips" id="trTypes"></div></div>
     <div class="hcard"><h4>شو جايب؟</h4>
       <input type="search" id="trWhat" maxlength="60" placeholder="مثلاً: مشاوي من أبو فلان" enterkeyhint="done">
       <div class="ichips" id="trIdeas"></div>
-      <h4>كلمة لست الكل (اختياري)</h4>
+      <h4>كلمة حلوة (اختياري)</h4>
       <input type="search" id="trNote" maxlength="100" placeholder="ارتاحي اليوم يا قمر" enterkeyhint="done">
       <div class="err" id="trErr"></div>
       <button class="go big" id="trSend" type="button" style="width:100%;--c:var(--gold)">🎁 ابعت المفاجأة</button></div>
   </div>
 </div>
 
-<div id="giftSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-label="مفاجأة من سي السيد">
+<div id="giftSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-label="مفاجأة">
   <div class="wrap">
-    <div class="shtop"><button class="round" id="gfClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b>🎁 مفاجأة من سي السيد</b><small>في حدا بيدلعك اليوم</small></div></div>
+    <div class="shtop"><button class="round" id="gfClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b>🎁 مفاجأة إلك</b><small>في حدا بيدلعك اليوم</small></div></div>
     <div class="gfstage" id="gfStage"><div id="gfHint"></div><div id="gfScooter" aria-hidden="true">🛵</div><button id="gfBox" type="button" aria-label="افتحي الصندوق" hidden>📦</button><div id="gfFx"></div></div>
-    <div class="hcard" id="gfCard" hidden><h3>ما تطبخي، سي السيد جايب:</h3><div id="gfLines"></div><p id="gfNote"></p><small id="gfPraise" style="font-weight:800;color:var(--gold)"></small></div>
+    <div class="hcard" id="gfCard" hidden><h3>ما تطبخي، في حدا جايب:</h3><div id="gfLines"></div><p id="gfNote"></p><small id="gfPraise" style="font-weight:800;color:var(--gold)"></small></div>
     <button class="go big" id="gfThanks" type="button" hidden style="width:100%;--c:var(--sweet)">❤️ يسلم إيديه</button>
   </div>
 </div>
 
 <div id="wishSheet" class="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="wsTtl">
   <div class="wrap">
-    <div class="shtop"><button class="round" id="wsClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="wsTtl">😋 نفسي بأكلة</b><small>طبخة الأسبوع: ست الكل بتوصلها بطاقة</small></div></div>
+    <div class="shtop"><button class="round" id="wsClose" type="button" aria-label="إغلاق">✕</button><div class="ttl"><b id="wsTtl">😋 نفسي بأكلة</b><small>طبخة الأسبوع: بتوصل بطاقة للمطبخ</small></div></div>
     <input type="search" id="wsSearch" placeholder="دوّر على أكلة" enterkeyhint="search">
     <div class="cgrid" id="wsGrid"></div>
     <input type="search" id="wsNote" maxlength="100" placeholder="كلمة معها (اختياري): مثل زي ما بتعمليها ماما" enterkeyhint="done">
@@ -1011,7 +1012,7 @@ body.boot::after{content:"";position:fixed;inset:0;z-index:999;background:#F4EDE
   <h3 id="pickTitle"></h3>
   <p class="praise" id="pickPraise"></p>
   <button class="pbig" id="pRand" type="button">🎲 عشوائي<small id="pRandSub"></small></button>
-  <button class="pbig hand" id="pHand" type="button">✋ بإيدك يا ست الكل<small>اختاري اللي على خاطرك</small></button>
+  <button class="pbig hand" id="pHand" type="button">✋ بإيدك<small>اختاري اللي على خاطرك</small></button>
   <button class="pbig" id="pWheel" type="button" style="background:#C9962E;box-shadow:0 5px 0 #8f6a1a">🎡 عجلة العيلة<small>كل واحد بيختار والحظ بيحسم</small></button>
   <button class="pbig" id="pClosed" type="button" style="background:#7E6553;box-shadow:0 5px 0 #4A3426">🚫 المطبخ مسكّر اليوم<small>راحة، ضيوف، أكل من برّا...</small></button>
   <div class="acts"><button type="button" class="ghost" id="pClose">إلغاء</button></div>
@@ -1080,6 +1081,7 @@ body.boot::after{content:"";position:fixed;inset:0;z-index:999;background:#F4EDE
 <script src="voice.js"></script>
 <script src="wallet.js"></script>
 <script src="native.js"></script>
+<script src="simple.js"></script>
 <script>requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.remove('boot')})})</script>
 </body>
 </html>

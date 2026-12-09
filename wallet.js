@@ -187,6 +187,8 @@ st.textContent = `
 .wtot{display:flex;justify-content:space-between;font-size:16px;font-weight:900}
 .wmeta{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#7A5A3E}.wmeta span:last-child{direction:ltr}
 .wbtns{display:flex;gap:8px}.wbtns button{flex:1;border:0;border-radius:14px;padding:11px 6px;font:800 14.5px var(--ui);background:#F0E8DC;color:#6B4A2E}
+#wPrice .wpchip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800}
+#wPrice .wcard{gap:12px}
 .wbtns .del{flex:0 0 auto;background:#FCE3E3;color:#B5461F;padding:11px 14px}.wbtns .del.sure{flex:1;background:#B5461F;color:#fff}
 .whist{font-size:12px;color:var(--soft);font-weight:700}.whist summary{cursor:pointer}
 /* the form */
@@ -264,75 +266,85 @@ const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'bu
 function render() {
   const body = $('walletBody'); if (!body) return;
   if (!U.m) U.m = curM();
-  const top = el('div', 'wtabs'), seg = el('div', 'wseg');
-  [['log', '🧾 السجل'], ['stats', '📊 الإحصائيات']].forEach(([k, n]) => {
+  /* one row: السجل · الإحصائيات on one side, the month and ⋯ on the other */
+  const top = el('div', 'wtop'), seg = el('div', 'wseg2');
+  [['log', 'السجل'], ['stats', 'الإحصائيات']].forEach(([k, n]) => {
     const b = btn('', n, () => { U.tab = k; try { localStorage.setItem('aklatna-wtab', k); } catch (e) {} render(); });
     b.setAttribute('aria-pressed', U.tab === k ? 'true' : 'false'); seg.append(b);
   });
-  const g = btn('wgear', '🎯', openSettings); g.setAttribute('aria-label', 'رصيد المحفظة والميزانية');
-  top.append(seg, g);
-  const mon = el('div', 'wmonth'), s0 = startM();
+  const mon = el('div', 'wmonth2'), s0 = startM();
   const nx = btn('', '›', () => { U.m = addM(U.m, -1); render(); }), pv = btn('', '‹', () => { U.m = addM(U.m, 1); render(); });
   nx.setAttribute('aria-label', 'الشهر اللي قبل'); pv.setAttribute('aria-label', 'الشهر اللي بعد');
   nx.disabled = U.m <= s0; pv.disabled = U.m >= curM();
-  mon.append(nx, el('b', null, mName(U.m)), pv);
-  const out = [top, mon];
+  mon.append(nx, el('b', null, MONTHS[+U.m.slice(5, 7) - 1]), pv);
+  const more = btn('wmore', '⋯', openMore); more.setAttribute('aria-label', 'رصيد البداية والميزانيات والكشف');
+  top.append(seg, mon, more);
+  const out = [top];
   const w = W();
-  if (w.off && linked()) out.push(el('div', 'wnote', '⚠️ الدفتر شغّال على هالجوال بس. عشان يتشارك بينك وبين زوجتك، لازم يتشغّل ملف aklatna-wallet.sql مرة وحدة بـ Supabase.'));
-  if (!+w.set.open && !live().length) out.push(el('div', 'wnote', '👋 أهلا بدفتر البيت! حط رصيد المحفظة من 🎯، وبعدها سجّل اللي بتصرفه، ولما تحط فيها مصاري سجّلها إيداع. الرصيد بيكمّل من شهر لشهر.'));
+  if (w.off && linked()) out.push(el('div', 'wnote', '⚠️ الدفتر شغّال على هالجوال بس. عشان يتشارك، لازم يتشغّل ملف aklatna-wallet.sql مرة وحدة بـ Supabase.'));
+  if (!+w.set.open && !live().length) {
+    const hi = el('div', 'wnote'); hi.append(document.createTextNode('👋 أهلا بالدفتر! بلّش بـ '), btn('lnk', 'رصيد البداية', openSettings), document.createTextNode('، وبعدها سجّل اللي بتصرفه، ولما تحط مصاري بالمحفظة سجّلها إيداع.'));
+    out.push(hi);
+  }
   body.replaceChildren(...out, U.tab === 'stats' ? statsPage() : logPage());
+}
+/* ⋯ : the things you need once in a while */
+function openMore() {
+  const sh = bottom('wMore'), card = sh.card; card.classList.add('wf');
+  card.append(el('div', 'wdh', 'الدفتر'));
+  const row = (ic, t, sub, fn) => { const b = btn('wmrow', '', () => { closeSheet('wMore'); fn(); }); b.append(el('span', 'wme', ic), el('b', null, t), el('small', null, sub)); card.append(b); };
+  row('💵', 'رصيد البداية', 'قديش كان بالمحفظة لما بلّشتوا', openSettings);
+  row('🎯', 'الميزانيات', 'حد لكل نوع بالشهر (اختياري)', openSettings);
+  row('📤', 'كشف ' + mName(U.m) + ' (Excel)', 'ملف مرتّب للطباعة أو الواتساب', () => exportMonth(period(U.m)));
+  sh.open();
+}
+/* tap the balance: where it came from */
+function openBalance(P) {
+  const sh = bottom('wBal'), card = sh.card; card.classList.add('wf');
+  card.append(el('div', 'wdh', 'رصيد ' + mName(P.m)));
+  const li = (n, v, cls) => { const r = el('div', 'wli ' + (cls || '')); r.append(el('span', null, n), el('b', null, v)); card.append(r); };
+  li('أول المدة', sgn(P.open) + ' ₪');
+  li('الإيداع', '+' + fmt(P.inn) + ' ₪', 'win');
+  li('الصرف', '-' + fmt(P.out) + ' ₪', 'wout');
+  li(P.m === curM() ? 'آخر المدة (لحد اليوم)' : 'آخر المدة', sgn(P.close) + ' ₪', 'end');
+  card.append(el('div', 'wsum', P.m === startM() ? 'أول المدة = رصيد البداية اللي حطيتوه.' : 'أول المدة = آخر مدة الشهر اللي قبل.'));
+  sh.open();
 }
 
 /* ---------- 🧾 the ledger ---------- */
 function logPage() {
   const P = period(U.m), wrap = el('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px';
-  const b3 = el('div', 'wbox3');
-  const b1 = el('div', 'wbox'); b1.append(el('small', null, 'رصيد أول المدة'), el('b', null, sgn(P.open)),
-    el('i', null, P.m === startM() ? 'رصيد البداية' : 'من الشهر الماضي'));
-  const b2 = el('div', 'wbox'), bb = el('b'); bb.append(el('span', 'wout', '-' + fmt(P.out)), document.createTextNode(' '), el('span', 'win', '+' + fmt(P.inn)));
-  b2.append(el('small', null, 'الصرف · الإيداع'), bb, el('i', null, P.rows.length + ' عمليات'));
-  const b4 = el('div', 'wbox end' + (P.close < 0 ? ' neg' : '')); b4.append(el('small', null, 'رصيد آخر المدة'), el('b', null, sgn(P.close)), el('i', null, U.m === curM() ? 'لحد اليوم' : 'آخر الشهر'));
-  b3.append(b1, b2, b4); wrap.append(b3);
+  const avail = r2(P.open + P.inn), frac = avail > 0 ? Math.min(1, Math.max(0, P.close / avail)) : 0;
+  const bal = btn('wbal' + (P.close < 0 ? ' neg' : ''), '', () => openBalance(P));
+  const bar = el('div', 'wbar'), fill = el('i'); fill.style.width = Math.round(frac * 100) + '%'; bar.append(fill);
+  bal.append(el('small', null, P.close >= 0 ? 'ضايل معكم' : 'زايدين عن المحفظة'), el('b', 'wbig', fmt(Math.abs(P.close)) + ' ₪'), bar,
+    el('small', 'wline', 'صرفتوا ' + fmt(P.out) + ' · دخل ' + fmt(P.inn) + ' · أول الشهر ' + fmt(P.open)));
+  wrap.append(bal);
+  wrap.append(btn('go big wgo', '+ سجّل', () => openForm(null, 'out')));
+  const sh = shopDone(); if (sh.length) wrap.append(btn('wshoprow', '🛒 سجّل الطلبية اللي انشرت (' + sh.length + ' أغراض)', fromShop));
 
-  const add = el('div', 'wadd');
-  add.append(btn('go', '➖ سجّل مصروف', () => openForm(null, 'out')), btn('go alt', '➕ إيداع', () => openForm(null, 'in')));
-  wrap.append(add);
-  const sh = shopDone(); if (sh.length) wrap.append(btn('add-cat', '🛒 سجّل الطلبية اللي انشرت (' + sh.length + ' أغراض)', fromShop));
-
-  if (P.rows.length) {
-    const fil = el('div', 'wfil'), present = [...new Set(P.rows.map(r => catOf(r.t).k))];
-    const fb = (k, label) => { const b = btn('', label, () => { U.cat = U.cat === k ? '' : k; render(); }); b.setAttribute('aria-pressed', U.cat === k ? 'true' : 'false'); fil.append(b); };
-    fb('', 'الكل');
-    present.forEach(k => { const c = k === 'in' ? IN : CAT[k]; fb(k, c.e + ' ' + c.n); });
-    wrap.append(fil);
+  if (P.rows.length > 8) {
     const q = el('input'); q.id = 'wSearch'; q.type = 'search'; q.placeholder = '🔍 دوّر: دجاج، سوبرماركت، كهربا…'; q.value = U.q; q.enterKeyHint = 'search';
     q.oninput = () => { U.q = q.value; drawRows(); };
     wrap.append(q);
   }
-  const led = el('div', 'wled'); wrap.append(led);
+  const led = el('div', 'wled2'); wrap.append(led);
   function drawRows() {
     const k = norm(U.q);
-    const rows = P.rows.filter(r => (!U.cat || catOf(r.t).k === U.cat) &&
-      (!k || [r.t.title, r.t.shop, r.t.who, r.t.note].concat((r.t.items || []).map(i => i.n)).some(x => norm(x).includes(k)))).reverse();
-    if (!rows.length) { led.replaceChildren(el('div', 'wempty', P.rows.length ? 'ما في إشي بهالبحث' : 'ما في عمليات بهالشهر لسا. أول ما تسجّل مصروف بيطلع هون مع الرصيد.')); return; }
-    const h = el('div', 'wh'); h.append(el('span'), el('span', null, 'البيان'), el('span', null, 'المبلغ'), el('span', null, 'الرصيد'));
-    const kids = [h]; let day = null;
+    const rows = P.rows.filter(r => !k || [r.t.title, r.t.shop, r.t.who, r.t.note, catOf(r.t).n].concat((r.t.items || []).map(i => i.n)).some(x => norm(x).includes(k))).reverse();
+    if (!rows.length) { led.replaceChildren(el('div', 'wempty', P.rows.length ? 'ما في إشي بهالبحث' : 'ما في عمليات بهالشهر لسا. اضغط "+ سجّل" أول ما تصرفوا.')); return; }
+    const kids = []; let day = null;
     rows.forEach(r => {
-      if (r.t.day !== day) {
-        day = r.t.day;
-        const dsum = rows.filter(x => x.t.day === day && x.t.kind !== 'in').reduce((s, x) => s + (+x.t.amount || 0), 0);
-        const d = el('div', 'wday'); d.append(el('span', null, dLong(day)), el('span', null, dsum ? '-' + fmt(dsum) : '')); kids.push(d);
-      }
+      if (r.t.day !== day) { day = r.t.day; kids.push(el('div', 'wday2', dShort(day) + ' · ' + WD[new Date(day + 'T12:00:00').getDay()])); }
       const t = r.t, c = catOf(t), row = btn('wr');
-      const tt = el('span', 'wt'); tt.append(el('b', null, t.title || c.n), el('small', null, [t.who, t.shop, (t.items || []).length ? t.items.length + ' أصناف' : ''].filter(Boolean).join(' · ')));
-      row.append(el('span', 'we', c.e), tt, el('span', 'wa ' + (t.kind === 'in' ? 'win' : 'wout'), (t.kind === 'in' ? '+' : '-') + fmt(t.amount)), el('span', 'wb', sgn(r.after)));
+      const tt = el('span', 'wt'); tt.append(el('b', null, t.title || c.n), el('small', null, [t.who, (t.items || []).length ? t.items.length + ' أصناف' : ''].filter(Boolean).join(' · ')));
+      row.append(el('span', 'we', c.e), tt, el('span', 'wa ' + (t.kind === 'in' ? 'win' : 'wout'), (t.kind === 'in' ? '+' : '-') + fmt(t.amount)));
       row.onclick = () => openDetail(t.id);
       kids.push(row);
     });
     led.replaceChildren(...kids);
   }
   drawRows();
-  wrap.append(btn('wlink', '📤 كشف حساب ' + mName(U.m) + ' (Excel)', () => exportMonth(P)));
   return wrap;
 }
 
@@ -605,6 +617,7 @@ function statsPage() {
     box.append(tr); wrap.append(box);
   }
   if (!outs.length) wrap.append(el('div', 'wempty', 'لما تسجّلوا مصاريف هالشهر، بتطلع هون الأرقام: وين راحت المصاري، والأسعار، والتوقّع لآخر الشهر.'));
+  wrap.append(btn('wlink', '📤 كشف الشهر (Excel)', () => exportMonth(P)));
   return wrap;
 }
 
@@ -622,7 +635,7 @@ function openSettings() {
     const i = el('input'); i.inputMode = 'decimal'; i.placeholder = '—'; i.value = +w.set.cb[k] > 0 ? w.set.cb[k] : ''; ins[k] = i;
     r.append(el('span', null, e + ' ' + n), i); card.append(r);
   });
-  card.append(el('div', 'wnote', '🔒 الدفتر بيشوفه بس ست الكل وسي السيد بهالبيت. الأولاد ما بيطلعلهم.'));
+  card.append(el('div', 'wnote', '🔒 الدفتر بيشوفه بس اللي إلهم صلاحية بالبيت.'));
   const goW = el('div', 'wform-go'), go = btn('go big', '💾 احفظ', () => {
     const o = parseFloat(oIn.value) || 0;
     w.set.open = o; w.set.budget = 0; w.set.bh = {};
@@ -782,14 +795,52 @@ window.__walletXlsx = statement;
 function shopHook() {
   const sec = $('shopSec'); if (!sec) return;
   let b = $('wShopBtn');
-  const ok = ['wife', 'husband'].includes(S().role) && shopDone().length;
+  const ok = canRecord() && shopDone().length;
   if (!ok) { if (b) b.hidden = true; return; }
-  if (!b) { b = btn('add-cat', '', () => { App.showView('wallet'); setTimeout(fromShop, 120); }); b.id = 'wShopBtn'; sec.prepend(b); }
-  b.hidden = false; b.textContent = '📒 سجّل اللي انشرى بدفتر البيت (' + shopDone().length + ')';
+  if (!b) { b = btn('add-cat wprice-btn', '', () => askPrice()); b.id = 'wShopBtn'; sec.prepend(b); }
+  b.hidden = false; b.textContent = '📒 جبت ' + shopDone().length + ' أغراض · بكم؟';
+}
+
+/* ---------- 🛒 "بكم جبتهم؟" — right after the order is bought: one number and it's in the book ---------- */
+function canRecord() { return couple() || !!(window.Perms && Perms.can('wallet_add')); }
+let askedSig = '';
+function askPrice(auto) {
+  if (!canRecord()) return;
+  const items = shopDone(); if (!items.length) return;
+  const sig = items.map(i => i.t + ':' + (i.q || '') + (i.u || '')).sort().join('|');
+  if (auto && askedSig === sig) return;                 /* asked once for this order: the button in the list stays */
+  askedSig = sig;
+  const sh = bottom('wPrice'), card = sh.card; card.classList.add('wf');
+  const hd = el('div', 'wdh'); hd.append(el('span', 'we', '🛒'), el('div', null, ''));
+  hd.lastChild.append(el('b', null, 'بكم جبتهم؟'), el('small', null, items.length + ' أغراض انشرت · بتنسجّل بدفتر البيت'));
+  const chips = el('div', 'wcats'); items.slice(0, 12).forEach(i => chips.append(el('span', 'wpchip', emo(i.t) + ' ' + i.t)));
+  if (items.length > 12) chips.append(el('span', 'wpchip', '+' + (items.length - 12)));
+  /* a guess from the last prices, when there is one */
+  let guess = 0, known = 0;
+  items.forEach(i => { const lp = lastPrice(i.t); if (lp && (!i.u || lp.u === i.u)) { guess += (+i.q || 1) * lp.p; known++; } });
+  const amt = el('input', 'amt'); amt.type = 'text'; amt.inputMode = 'decimal'; amt.placeholder = known ? 'تقريباً ' + fmt(guess) + ' ₪' : '0 ₪'; amt.setAttribute('aria-label', 'المبلغ');
+  const shop = el('input'); shop.placeholder = 'من وين؟ (اختياري)'; shop.setAttribute('list', 'wShops');
+  const err = el('div', 'wnote'); err.hidden = true;
+  const row = el('div', 'wbtns');
+  const save = btn('', '✔️ سجّل', () => {
+    const a = parseFloat(String(amt.value).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',', '.'));
+    if (!(a > 0)) { err.textContent = 'اكتب المبلغ اللي دفعته'; err.hidden = false; amt.focus(); return; }
+    const res = voiceShop({amount: a, shop: shop.value.trim() || null});
+    closeSheet('wPrice');
+    if (res && res.id) { toast('📒 انسجّل · ضايل ' + sgn(res.left)); shopHook(); if (A.view && A.view() === 'wallet') render(); }
+    else toast((res && res.err) || 'ما قدرت أسجّلها');
+  });
+  save.style.cssText = 'flex:2;background:var(--dinner);color:#fff';
+  const det = btn('', '🧾 فصّل الأسعار', () => { closeSheet('wPrice'); App.showView('wallet'); setTimeout(fromShop, 120); });
+  const later = btn('', 'بعدين', () => { closeSheet('wPrice'); shopHook(); });
+  row.append(save, det, later);
+  card.append(hd, chips, amt, shop, err, row);
+  sh.open();
+  setTimeout(() => { try { amt.focus(); } catch (e) {} }, 150);
 }
 
 /* ---------- 🎙️ voice: "صرفت 87 عالخضرة"، "حطيت 500 بالدفتر"، "قديش ضايل؟" ---------- */
-const couple = () => ['wife', 'husband'].includes(S().role);
+const couple = () => window.Perms ? Perms.can('wallet_add') : ['wife', 'husband'].includes(S().role);
 function voiceAdd(a) {
   if (!couple()) return null;
   const num = x => { const v = parseFloat(String(x == null ? '' : x).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',', '.')); return v > 0 ? r2(v) : 0; };
@@ -905,7 +956,10 @@ function restore(sn) {
 function showTab(tab) { U.tab = tab === 'stats' ? 'stats' : 'log'; try { localStorage.setItem('aklatna-wtab', U.tab); } catch (e) {} U.m = curM(); if (A.view && A.view() === 'wallet') render(); }
 function exportNow() { exportMonth(period(U.m || curM())); }
 
-window.Wallet = {render, onPull, shopHook, period, openForm, W, voiceAdd, voiceUndo, summary, voiceOpen, voiceBudget, voiceFix, voiceDelete, voiceShop, snap, restore, showTab, exportNow, openSettings, findMany, deleteIds, txLine};
+window.Wallet = {askPrice, canRecord, render, onPull, shopHook, period, openForm, W, voiceAdd, voiceUndo, summary, voiceOpen, voiceBudget, voiceFix, voiceDelete, voiceShop, snap, restore, showTab, exportNow, openSettings, findMany, deleteIds, txLine};
 if (location.hash === '#wallet' || window.__firstView === 'wallet') setTimeout(() => A.showView('wallet'), 0);
+/* the evening reminder opens the app on "#price" */
+const priceHash = () => { if (location.hash === '#price' || window.__firstView === 'price') { window.__firstView = ''; setTimeout(() => { A.showView('shop'); askPrice(); }, 400); } };
+priceHash(); window.addEventListener('hashchange', priceHash);
 if (A.view && A.view() !== 'wallet') { try { const nb = document.querySelector('nav.bar button[data-v="wallet"]'); if (nb) nb.hidden = !['wife', 'husband'].includes(S().role); } catch (e) {} }
 })();

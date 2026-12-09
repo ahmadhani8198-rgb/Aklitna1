@@ -118,5 +118,6 @@ setInterval(() => { if (document.visibilityState === 'visible') push(false); }, 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(true); });
 /* the Android share sheet for a file the app made (the Excel statement) */
 if (N && N.shareFile) window.NativeShare = (name, mime, b64) => N.shareFile({name, mime, b64});
+if (N && N.shareText) window.NativeShareText = text => N.shareText({text});
 window.NativeWidgets = {push, base, local, state: () => N.state(), floatState: () => N.floatState(), setFloat: on => N.setFloat({on}), showFloat: () => N.showFloat()};
 })();
