@@ -260,6 +260,13 @@ async function renderHouse() {
   const sOn = () => { try { return localStorage.getItem('aklatna-tapsound') !== 'off'; } catch (e) { return true; } };
   const sb = btn(sOn() ? '🔊 صوت الضغطات: شغّال' : '🔇 صوت الضغطات: مطفي', 'lnk', () => { try { localStorage.setItem('aklatna-tapsound', sOn() ? 'off' : 'on'); } catch (e) {} sb.textContent = sOn() ? '🔊 صوت الضغطات: شغّال' : '🔇 صوت الضغطات: مطفي'; });
   sb.id = 'tapSound'; ver.append(sb);
+  if (houseCount() > 1) {
+    /* the assistant, when you don't say which house: ask, or just use the one that's open (with a "change" button) */
+    const hm = () => { try { return localStorage.getItem('aklatna-housemode') === 'current' ? 'current' : 'ask'; } catch (e) { return 'ask'; } };
+    const hl = () => hm() === 'current' ? '🏠 المساعد لما ما أحدد البيت: البيت الفاتح (وبقدر أغيّر)' : '🏠 المساعد لما ما أحدد البيت: اسألني';
+    const hb = btn(hl(), 'lnk', () => { try { localStorage.setItem('aklatna-housemode', hm() === 'current' ? 'ask' : 'current'); } catch (e) {} hb.textContent = hl(); try { window.NativeWidgets && NativeWidgets.push(true); } catch (e) {} });
+    hb.id = 'houseMode'; ver.append(hb);
+  }
   if (window.NativeWidgets && NativeWidgets.floatState) {
     /* 🛍️ the side tab: a little tongue at the screen edge while there's shopping to do */
     const fb = btn('🛍️ الزر العايم: …', 'lnk', async () => { try { const st = await NativeWidgets.floatState(); const r = await NativeWidgets.setFloat(!st.on); paint(r); if (r.on && !r.allowed) toast('فعّل «الظهور فوق التطبيقات» لأكلتنا، وارجع 👈'); } catch (e) { toast('بدها APK جديد'); } });
@@ -350,7 +357,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v43';
+const APP_VER = 'v45';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');

@@ -66,7 +66,9 @@ function base() {
     (s.foods || []).forEach(f => { (foods[f.type] = foods[f.type] || []).push(f.name); });
     houses[id] = {name: X().houseLabel ? X().houseLabel(id) : '', color: COLORS[i % COLORS.length], foods, revealed: Object.keys(plan).filter(k => plan[k] && plan[k].hRevealed).map(k => day + ':' + k)};
   });
-  return {name: (X().myName && X().myName()) || '', catalog: E() && E().items ? E().items().map(x => x.n) : [], order, houses};
+  let mode = 'ask'; try { mode = localStorage.getItem('aklatna-housemode') === 'current' ? 'current' : 'ask'; } catch (e) {}
+  return {name: (X().myName && X().myName()) || '', catalog: E() && E().items ? E().items().map(x => x.n) : [], order, houses,
+    house_mode: mode, current: (A.S.link && A.S.link.house_id) || ''};
 }
 /* what the active house looks like right now (straight from the phone, before the server even knows) */
 function local() {

@@ -131,19 +131,20 @@ function say(text, opts) {
 }
 /* no talking: a short sound + a small buzz tell you it understood (or not) */
 let actx = null;
+/* soft wooden notes instead of beeps: a light high "tik" when the mic opens, a "dum" when it's done (a lower one when it didn't work) */
 function chime(ok) {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
-    const notes = ok ? [[880, 0], [1320, .09]] : [[330, 0], [262, .16]];
-    notes.forEach(([f, at]) => {
-      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + at;
-      o.type = ok ? 'sine' : 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(ok ? .22 : .25, t0 + .015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (ok ? .22 : .2));
-      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + .25);
+    const open = ok === 'open', f = open ? 1175 : ok ? 784 : 523, t0 = actx.currentTime + .01, out = actx.createGain();
+    out.gain.value = open ? .07 : .12; out.connect(actx.destination);
+    [[f, 1, 18], [f * 2.76, .3, 40]].forEach(([fr, amp, dec]) => {       /* a marimba-like note: the tone + a short woody overtone */
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = fr;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(amp, t0 + .006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.5 / dec);
+      o.connect(g).connect(out); o.start(t0); o.stop(t0 + .3);
     });
   } catch (e) {}
-  try { navigator.vibrate && navigator.vibrate(ok ? 25 : [40, 60, 40]); } catch (e) {}
 }
 function status(t, live) { const u = build(); u.stat.textContent = t; u.stat.classList.toggle('live', !!live); }
 let goT = null;
@@ -313,6 +314,7 @@ function recDone(s, cancel) {
 function listen(o) {
   if (Ls && !Ls.over) return;                                   /* already listening: a second tap does nothing */
   listenOpts = o || {};
+  chime('open');
   if (!listenOpts.follow) pendingNav = null;
   const u = build();
   try { speechSynthesis.cancel(); } catch (e) {}
@@ -326,10 +328,34 @@ function stopListen() { finish(true); }
 function stopListenQuiet() { const s = Ls; if (!s || s.over) return; s.over = true; Ls = null; clearTimeout(s.sil); clearTimeout(s.none); listening = false; build().w.classList.remove('on'); try { s.stop(); } catch (e) {} if (s.bub) s.bub.remove(); }
 
 /* ---------- understanding & doing: everything goes to the smart brain ---------- */
+/* when the assistant asked something (which house? sure?), the next words answer it — no tap needed */
+let WAIT = null, follows = 0;
+function followUp(max) {
+  if (follows >= (max || 2)) return; follows++;
+  setTimeout(() => { if (UI && !UI.w.hidden && !(Ls && !Ls.over)) listen({follow: true}); }, 550);
+}
+function answerWait(raw) {
+  const w = WAIT, t = norm(raw); if (!w) return false;
+  if (w.kind === 'confirm') {
+    if (/(^| )(لا|لأ|لاء|خليهم|بلاش|الغي|الغيها|ما بدي)( |$)/.test(t)) { WAIT = null; w.no(); return true; }
+    if (/(^| )(اه|آه|ايوه|أيوه|ايوا|نعم|اكيد|أكيد|احذف|احذفهم|يلا|تمام|طيب)( |$)/.test(t)) { WAIT = null; w.yes(); return true; }
+    say('احكي «آه احذفهم» أو «لا»'); followUp(3); return true;
+  }
+  if (w.kind === 'house') {
+    const pf = P(), kid = id => ['son', 'daughter'].includes(pf.roles[id]);
+    let hit = w.ids.find(id => { const l = norm(X().houseLabel ? X().houseLabel(id) : ''); return l && t.includes(l); });
+    if (!hit && /(اهل|أهل|امي|أمي|ابوي|أبوي|الاهل|الأهل|ستي|سيدي)/.test(t)) hit = w.ids.find(kid);
+    if (!hit && /(بيتي|عندي|الي|إلي|النا|إلنا|مرتي|زوجتي|بيتنا)/.test(t)) hit = w.ids.find(id => !kid(id));
+    if (hit) { WAIT = null; w.cb(hit); return true; }
+    say('لأي بيت؟ احكي «بيتي» أو «بيت أهلي»'); followUp(3); return true;
+  }
+  return false;
+}
 function handle(raw, alts, voice) {
   raw = String(raw || '').trim(); if (!raw) return;
   fromVoice = !!voice && CAN_HEAR();
   bubble(raw, 'me'); status('');
+  if (WAIT && answerWait(raw)) return;
   if (!navigator.onLine) { say('بدّه نت حتى يفهم عليك 📶', {err: true}); return; }
   if (!(window.Cloud && Cloud.ready && Cloud.ready() && S().link)) { say('المساعد بيشتغل بعد ما تربط البيت ⚙️', {err: true}); return; }
   brain(raw, alts || []);
@@ -385,7 +411,7 @@ async function brain(raw, alts, voice) {
       try { sessionStorage.setItem('aklatna-ears', 'off'); } catch (e) {}
       say('السمع الجديد بدّه تحديث ملف السيرفر (notify.ts). هلأ رجعت للطريقة القديمة، اكبس المايك وعيدها 🎤', {err: true}); return;
     }
-    if (res && res.err === 'empty') { status('ما سمعت إشي واضح، اكبس المايك وعيدها 🎤'); return; }
+    if (res && res.err === 'empty') { status('ما سمعت إشي واضح، احكي كمان مرة 🎤'); followUp(1); return; }
     if (res && res.err === 'stt') { try { sessionStorage.setItem('aklatna-ears', 'off'); } catch (e) {} say('ما قدرت أكتب الصوت هالمرة، اكبس المايك وعيدها 🎤', {err: true}); return; }
     if (res && res.heard) { raw = res.heard; bubble(raw, 'me'); fromVoice = true; }
   }
@@ -394,21 +420,37 @@ async function brain(raw, alts, voice) {
     say(why[res && res.err] || 'النت بطيء أو جوجل ما ردّ، عيدها 📶', {err: true}); return;
   }
   if (res.model) try { localStorage.setItem('aklatna-ai-model', res.model); } catch (e) {}
-  HIST.push({u: raw, a: JSON.stringify({msg: res.msg, actions: res.actions}), at: Date.now()}); HIST = HIST.slice(-4);
+  HIST.push({u: raw, a: JSON.stringify({msg: res.msg || res.ask, actions: res.actions}), at: Date.now()}); HIST = HIST.slice(-4);
   const acts = Array.isArray(res.actions) ? res.actions : [];
-  if (res.ok === false) { say(res.msg || 'ما فهمت عليك 🙈 عيدها', {err: true}); return; }
+  /* something is missing (the amount, the item…): ask, and open the mic for the answer */
+  if (res.ask && !acts.length) { say(res.ask); followUp(); return; }
+  if (res.ok === false) { say(res.msg || 'ما فهمت عليك 🙈 عيدها', {err: true}); followUp(1); return; }
+  follows = 0;
   if (!acts.length) { say(res.msg || 'أهلين 👋 احكيلي شو بدك'); return; }
   const pf = P(), ids = Object.keys(pf.map || {});
   const changes = acts.some(a => !['go', 'switch', 'undo', 'setting', 'add_food', 'remove_food'].includes(a.do));
   let hid = res.house && pf.map[res.house] ? res.house : null;
-  if (!hid && changes && ids.length > 1 && res.ask_house) { askHouse(ids, h => doAll(acts, h, res.msg)); return; }
+  let guessed = false;
+  if (!hid && changes && ids.length > 1 && res.ask_house) {
+    let mode = 'ask'; try { mode = localStorage.getItem('aklatna-housemode') === 'current' ? 'current' : 'ask'; } catch (e) {}
+    if (mode === 'current' && curHid()) { hid = curHid(); guessed = true; }
+    else { askHouse(ids, h => doAll(acts, h, res.msg)); return; }
+  }
   doAll(acts, hid, res.msg);
+  if (guessed) {
+    /* done in the house that's open; one tap (or "لا لبيت أهلي") moves it */
+    const others = ids.filter(x => x !== hid);
+    const move = () => { if (!undo()) return; open({listen: false}); if (others.length === 1) doAll(acts, others[0], res.msg); else askHouse(others, h => doAll(acts, h, res.msg)); };
+    card([{e: '🏠', t: 'لـ' + (X().houseLabel ? X().houseLabel(hid) : 'هالبيت')}], move, 'غيّر البيت');
+  }
 }
 function askHouse(ids, cb) {
-  bubble('لأي بيت؟ 🏠', 'ai'); chime(true);
+  bubble('لأي بيت؟ 🏠 احكي أو اكبس', 'ai'); chime(true);
   const c = el('div', 'vcard vhouses');
-  ids.forEach(id => { const b = el('button', 'vgo', '🏠 ' + X().houseLabel(id)); b.type = 'button'; b.style.marginInlineStart = '0'; if (id === curHid()) b.style.background = 'var(--ink)'; b.onclick = () => { c.remove(); cb(id); }; c.append(b); });
+  const pick = id => { WAIT = null; c.remove(); cb(id); };
+  ids.forEach(id => { const b = el('button', 'vgo', '🏠 ' + X().houseLabel(id)); b.type = 'button'; b.style.marginInlineStart = '0'; if (id === curHid()) b.style.background = 'var(--ink)'; b.onclick = () => pick(id); c.append(b); });
   build().log.append(c); build().log.scrollTop = 1e6;
+  WAIT = {kind: 'house', ids, cb: pick}; follows = 0; followUp(3);
 }
 /* another house: hop over there and finish the job after the page reloads */
 function doAll(acts, hid, msg) {
@@ -439,14 +481,15 @@ function confirmMany(a) {
   if (!W || !['wife', 'husband'].includes(S().role)) { say('الدفتر بس للزوج والزوجة 🔒', {err: true}); return; }
   const list = W.findMany(a);
   if (!list.length) { say('ما لقيت عمليات بهالشكل 📒'); return; }
-  bubble('لقيت ' + list.length + ' عمليات، أحذفهم؟ 🗑', 'ai'); chime(true);
+  bubble('لقيت ' + list.length + ' عمليات، أحذفهم؟ 🗑 احكي «آه» أو «لا»', 'ai'); chime(true);
   const c = card(list.slice(0, 8).map(t => ({e: t.kind === 'in' ? '➕' : '📒', t: W.txLine(t)})).concat(list.length > 8 ? [{e: '…', t: 'وكمان ' + (list.length - 8)}] : []));
   const row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:8px;width:100%;flex-basis:100%';
   const yes = el('button', 'vgo', '🗑 احذفهم'), no = el('button', 'vgo', 'لا');
   yes.type = no.type = 'button'; yes.style.cssText = 'flex:1;margin:0;background:#B5461F'; no.style.cssText = 'flex:1;margin:0;background:var(--soft)';
-  yes.onclick = () => { row.remove(); exec([{do: 'wallet_delete_ids', ids: list.map(t => t.id)}], 'انحذفوا ✅ (رجّعها بترجّعهم)'); };
-  no.onclick = () => { row.remove(); say('تمام، ما حذفت إشي'); };
+  yes.onclick = () => { WAIT = null; row.remove(); exec([{do: 'wallet_delete_ids', ids: list.map(t => t.id)}], 'انحذفوا ✅ (رجّعها بترجّعهم)'); };
+  no.onclick = () => { WAIT = null; row.remove(); say('تمام، ما حذفت إشي'); };
   row.append(yes, no); c.append(row); build().log.scrollTop = 1e6;
+  WAIT = {kind: 'confirm', yes: () => yes.onclick(), no: () => no.onclick()}; follows = 0; followUp(3);
 }
 function exec(acts, msg) {
   const many = acts.find(a => a.do === 'wallet_delete_many');
@@ -597,7 +640,7 @@ function open(o) {
   if (!CAN_HEAR()) u.w.querySelector('.vtype').hidden = false;
   if (o.listen !== false && CAN_HEAR() && !(Ls && !Ls.over)) listen();
 }
-function close() { dropTap(); if (!UI) return; clearTimeout(goT); stopListen(); try { speechSynthesis.cancel(); } catch (e) {} UI.w.hidden = true; document.body.classList.remove('voice-open'); }
+function close() { dropTap(); WAIT = null; follows = 0; if (!UI) return; clearTimeout(goT); stopListen(); try { speechSynthesis.cancel(); } catch (e) {} UI.w.hidden = true; document.body.classList.remove('voice-open'); }
 
 /* floating mic on every screen: one tap opens and starts listening; a quick second tap is ignored */
 const fab = el('button'); fab.id = 'vFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'مساعد أكلتنا'); fab.append(micSvg());
