@@ -75,7 +75,7 @@ function base() {
   });
   let mode = 'ask'; try { mode = localStorage.getItem('aklatna-housemode') === 'current' ? 'current' : 'ask'; } catch (e) {}
   return {name: (X().myName && X().myName()) || '', catalog: E() && E().items ? E().items().map(x => x.n) : [], order, houses,
-    house_mode: mode, current: (A.S.link && A.S.link.house_id) || '', vcard: (() => { try { return localStorage.getItem('aklatna-vcard') !== 'off'; } catch (e) { return true; } })()};
+    house_mode: mode, current: (A.S.link && A.S.link.house_id) || '', vcard: (() => { try { return localStorage.getItem('aklatna-vcard') !== 'off'; } catch (e) { return true; } })(), focus: (() => { try { return localStorage.getItem('aklatna-focus') !== 'off'; } catch (e) { return true; } })()};
 }
 /* what the active house looks like right now (straight from the phone, before the server even knows) */
 function local() {

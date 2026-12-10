@@ -430,3 +430,11 @@ body.simple nav.bar button[aria-current=page]{background:var(--oliv)!important;c
 body.simple nav.bar button[aria-current=page] span,body.simple nav.bar button[aria-current=page] svg{color:#fff!important;stroke:#fff}
 body.simple .htab.on,body.simple .wseg2 button[aria-pressed=true],body.simple #chips .chip[aria-pressed=true]{background:var(--oliv)!important;color:#fff!important}
 html body.simple nav.bar button[aria-current=page] > span,html body.simple nav.bar button > span{background:transparent!important;box-shadow:none!important}
+html body.simple header.top{border-top:0!important;border-bottom:0!important;box-shadow:none!important}
+body.simple .wmonth2{white-space:nowrap}
+body.simple .wmonth2 *{white-space:nowrap}
+body.simple .wtop{gap:6px!important;flex-wrap:nowrap!important;min-width:0}
+body.simple .wseg2{gap:5px!important;flex:none}
+body.simple .wseg2 button{padding:5px 11px!important;font-size:13px!important}
+body.simple .wmonth2{flex:1 1 auto;min-width:0;justify-content:center}
+body.simple .wmore{flex:none}

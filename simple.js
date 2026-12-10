@@ -354,6 +354,8 @@ function setPage(m) {
     const L = [row('🔔', 'الإشعارات', 'لما حدا يطلب أو يختار', p.notif, perm('notif'), 'sNotif'), row('🎤', 'المايك', 'عشان المساعد', p.mic, perm('mic'), 'sMic')];
     if (p.native) L.push(row('🪟', 'فوق التطبيقات', 'المساعد من أي مكان', p.overlay, perm('overlay'), 'sOver'));
     L.push(row('🔊', 'الأصوات', 'ضغطات خفيفة ونغمة المايك', tapOn, cb => { try { localStorage.setItem('aklatna-tapsound', cb.checked ? 'on' : 'off'); } catch (e) {} }, 'sSound'));
+    if (p.native) { const fo = (() => { try { return localStorage.getItem('aklatna-focus') !== 'off'; } catch (e) { return true; } })();
+      L.push(row('🎯', 'ركّز على صوتي', 'بيتجاهل الأصوات البعيدة والتلفزيون', fo, cb => { try { localStorage.setItem('aklatna-focus', cb.checked ? 'on' : 'off'); } catch (e) {} if (window.NativeBase) try { NativeBase(); } catch (e) {} }, 'sFocus')); }
     L.push(row('💬', 'كرت النتيجة', 'بعد ما تحكي: كرت صغير فوق 5 ثواني', cardOn, cb => { try { localStorage.setItem('aklatna-vcard', cb.checked ? 'on' : 'off'); } catch (e) {} if (window.NativeBase) try { NativeBase(); } catch (e) {} }, 'sCard'));
     box.replaceChildren(...L);
   };
