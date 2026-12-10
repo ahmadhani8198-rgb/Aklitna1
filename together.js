@@ -421,7 +421,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v52';
+const APP_VER = 'v53';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');

@@ -179,8 +179,8 @@ body.simple .wbal{display:flex;flex-direction:column;gap:6px;width:100%;text-ali
 body.simple .wbal small{color:var(--soft);font-weight:700}
 body.simple .wbal .wbig{font-size:40px;font-weight:900;line-height:1.15;direction:ltr;text-align:right}
 body.simple .wbal.neg .wbig{color:#B23A2E}
-body.simple .wbar{height:8px;border-radius:4px;background:#ECE4D8;overflow:hidden;margin:4px 0}
-body.simple .wbar i{display:block;height:100%;background:var(--ol);border-radius:4px;margin-inline-start:auto}
+body.simple .wbal .wbar{height:8px;border-radius:4px;background:#ECE4D8;overflow:hidden;margin:4px 0}
+body.simple .wbal .wbar i{display:block;height:100%;background:var(--ol);border-radius:4px;margin-inline-start:auto}
 body.simple .wgo{background:var(--ol)!important;box-shadow:none!important;border-radius:16px!important;color:#fff}
 body.simple .wshoprow{border:1px dashed #DCCBB6;background:#fff;border-radius:16px;padding:12px;font:inherit;font-weight:800;color:var(--ink)}
 body.simple .wled2{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 16px}
@@ -368,8 +368,8 @@ body.simple .wmore{border:2px solid var(--ink)}
 body.simple .wbal{align-items:center;text-align:center;background:linear-gradient(135deg,#4E7F2B,#2E4A1F 80%);color:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--sh)}
 body.simple .wbal .wbig{color:#fff;direction:ltr;text-align:center;font-size:38px}
 body.simple .wbal small{color:#C9D3C8!important}
-body.simple .wring{width:116px;height:116px;border-radius:50%;background:conic-gradient(#EC6526 0 var(--p,260deg),rgba(255,255,255,.15) var(--p,260deg));display:grid;place-items:center;border:3px solid #fff}
-body.simple .wring span{width:76px;height:76px;border-radius:50%;background:#2E4A1F;border:3px solid #fff;display:grid;place-items:center;font-size:28px}
+body.simple .wbring{width:116px;height:116px;border-radius:50%;background:conic-gradient(#EC6526 0 var(--p,260deg),rgba(255,255,255,.15) var(--p,260deg));display:grid;place-items:center;border:3px solid #fff}
+body.simple .wbring span{width:76px;height:76px;border-radius:50%;background:#2E4A1F;border:3px solid #fff;display:grid;place-items:center;font-size:28px}
 body.simple .wbal .wbar{display:none}
 body.simple .wtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 body.simple .wbtn{border:var(--bw) solid var(--ink);border-radius:18px;box-shadow:var(--sh3);padding:13px;font:inherit;font-weight:900;font-size:16px;color:var(--ink);background:#fff}

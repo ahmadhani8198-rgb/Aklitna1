@@ -633,6 +633,25 @@ function setRole(role, both, name) {
 }
 
 /* ================= start ================= */
+/* the phone's back button (Android calls this): closes what's open on top, then goes back a page; 'exit' only on the home page */
+window.aklatnaBack = () => {
+  const vis = e => e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getClientRects().length;
+  const v = $('voiceUI'); if (vis(v)) { try { Voice.close(); } catch (e) { v.hidden = true; } return 'ok'; }
+  const onb = $('sOnb');
+  if (vis(onb) && ob) { const prev = {role: 'hello', house: 'role'}[ob.step]; if (prev) { ob.step = prev; drawOb(); return 'ok'; } return ob.step === 'hello' ? 'exit' : 'ok'; }
+  const dlg = [...document.querySelectorAll('dialog[open]')].pop(); if (dlg) { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } return 'ok'; }
+  const tops = [...document.querySelectorAll('.ssheet, .wsh, .fsheet, [aria-modal="true"]')].filter(vis);
+  const top = tops.sort((x, y) => (+getComputedStyle(y).zIndex || 0) - (+getComputedStyle(x).zIndex || 0))[0];
+  if (top) {
+    const closer = top.querySelector('.sback2, .wback') || [...top.querySelectorAll('button')].find(b => /إغلاق|سكّر|رجوع|close/i.test(b.getAttribute('aria-label') || '') || /^\s*[✕×]\s*$/.test(b.textContent));
+    if (closer) closer.click(); else top.hidden = true;
+    if (!document.querySelector('.ssheet:not([hidden]), .wsh:not([hidden]), .fsheet:not([hidden])')) document.body.style.overflow = '';
+    return 'ok';
+  }
+  if (A.view() === 'house' && hsub) { const b = $('sBack'); if (b) b.click(); else { hsub = ''; A.showView('house'); } return 'ok'; }
+  if (A.view() !== 'home') { A.showView('home'); window.scrollTo(0, 0); return 'ok'; }
+  return 'exit';
+};
 window.Simple = {olv, OLV, head, home, shop: () => { origShop(); shop(); }, onboard, focus, openWheel, openNoCook, sendInvite, inviteLink, permState, drawHouse, PERMS};
 if (window.Home) { Home.render = home; const f0 = Home.focus; Home.focus = t => { sel = t; if (f0) f0(t); }; }
 /* someone opened an invite link */

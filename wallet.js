@@ -317,7 +317,7 @@ function logPage() {
   const avail = r2(P.open + P.inn), frac = avail > 0 ? Math.min(1, Math.max(0, P.close / avail)) : 0;
   const bal = btn('wbal' + (P.close < 0 ? ' neg' : ''), '', () => openBalance(P));
   /* the ring: how much of what we had is still there */
-  const ring = el('div', 'wring'); ring.style.setProperty('--p', Math.round(frac * 360) + 'deg'); ring.append(el('span', null, '💰'));
+  const ring = el('div', 'wbring'); ring.style.setProperty('--p', Math.round(frac * 360) + 'deg'); ring.append(el('span', null, '💰'));
   bal.append(ring, el('b', 'wbig', fmt(Math.abs(P.close)) + ' ₪'),
     el('small', 'wline', (P.close >= 0 ? 'ضايل معكم' : 'زايدين عن المحفظة') + ' · صرفتوا ' + fmt(P.out) + ' من ' + fmt(r2(P.open + P.inn))));
   wrap.append(bal);
@@ -921,7 +921,7 @@ function voiceDelete(a) {
 }
 function voiceShop(a) {
   if (!couple()) return null;
-  const items = shopDone(); if (!items.length) return {err: 'ما في أغراض معلّم عليها ✓'};
+  const items = shopDone(); if (!items.length) return a.amount ? voiceAdd({do: 'spend', amount: a.amount, title: a.title || 'مشتريات', cat: a.cat || 'groc', shop: a.shop}) : {err: 'ما في أغراض معلّم عليها ✓'};
   const sig = items.map(i => i.t + ':' + (i.q || '') + (i.u || '')).sort().join('|');
   const its = items.map(i => { const lp = lastPrice(i.t), u = i.u || (lp && lp.u) || 'حبة', q = +i.q || (u === 'شيكل' ? 0 : 1), p = lp && lp.u === u ? lp.p : 0;
     return {n: i.t, q, u, p: u === 'شيكل' ? null : p || null, t: u === 'شيكل' ? q : r2(q * p)}; });

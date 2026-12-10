@@ -513,8 +513,12 @@ function exec(acts, msg) {
   if (many) { if (msg) say(msg); confirmMany(many); return; }
   const s = S(), dk = day();
   UNDO = acts.some(a => a.do === 'undo') ? UNDO : {shop: clone(s.shop), pantry: clone(s.pantry || {}), plan: clone(s.plan[dk] || {}), dk, hid: curHid(), wallet: [], wsnap: window.Wallet ? Wallet.snap() : null};
-  let view = null, flash = [], shopTouched = false, cards = [], after = null;
+  let view = null, flash = [], shopTouched = false, cards = [], after = null, goAsked = false;
   const meal = a => (A.TYPES[a.meal] ? a.meal : null) || nowType();
+  /* "علّمهم انجابوا وامسحهم وسجّلهم بالدفتر ب 50": the book gets the bought items first, the list is cleared last */
+  { const buys = acts.some(a => a.do === 'bought' || a.do === 'clear_bought');
+    acts.forEach(a => { if (a.do === 'spend' && !(a.items && a.items.length) && !acts.some(b => b.do === 'wallet_shop') && (buys || /مشتريات|طلبي|اغراض|أغراض|جبتهم|شريتهم|اشتريتهم/.test(a.title || ''))) a.do = 'wallet_shop'; });
+    const late = acts.filter(a => a.do === 'clear_bought' || a.do === 'clear_list'); if (late.length) acts = acts.filter(a => !late.includes(a)).concat(late); }
   for (const a of acts) {
     const items = (Array.isArray(a.items) ? a.items : []).map(x => Object.assign({}, x, {n: fixName(x.n || x.name || x)})).filter(x => x.n);
     switch (a.do) {
@@ -556,7 +560,7 @@ function exec(acts, msg) {
       case 'nudge': { const k = meal(a); if (T()) T().nudge(k); break; }
       case 'wish': after = () => T() && T().openWish && T().openWish(); break;
       case 'treat': after = () => T() && T().openTreat && T().openTreat(); break;
-      case 'go':
+      case 'go': goAsked = true;
         if (a.to === 'wallet_stats' || a.to === 'wallet_log') { if (window.Wallet) Wallet.showTab(a.to === 'wallet_stats' ? 'stats' : 'log'); view = 'wallet'; break; }
         if (a.to === 'pantry') { after = () => { A.showView('shop'); if (E()) E().openPantry(); }; break; }
         view = a.to === 'stats' ? 'foods' : ['home', 'shop', 'wallet', 'days', 'foods', 'house'].includes(a.to) ? a.to : 'home'; break;
@@ -606,7 +610,8 @@ function exec(acts, msg) {
   if (shopTouched) { A.save(); A.render(); if (T()) { if (isCook()) T().shopSent(); else T().shopChanged(curHid()); } }
   say(msg || 'تمام ✅');
   if (cards.length) card(cards.slice(0, 8));
-  const nav = () => { if (after) { after(); return; } if (view) show(view, flash); };
+  /* v52: the job is done where you are — no jumping to another page unless you asked to go there ("افتح الدفتر") */
+  const nav = () => { if (after) { after(); return; } if (view && goAsked) show(view, flash); else if (flash.length) show(null, flash); };
   if (false && fromVoice && !after) {
     /* keep listening a moment: if you carry on talking, the next request is caught too */
     const prev = pendingNav; pendingNav = view ? nav : (prev || null);
@@ -616,7 +621,7 @@ function exec(acts, msg) {
   later(nav, 5000, true);
 }
 function show(view, flash) {
-  if (view === 'pantry') { if (E()) E().openPantry(); } else A.showView(view);
+  if (view === 'pantry') { if (E()) E().openPantry(); } else if (view) A.showView(view);
   if (!flash || !flash.length) return;
   setTimeout(() => {
     const nodes = [...document.querySelectorAll('#shopList li, .rlist li, .jar, .receipt li, #foodList li, .flist li, .food, .fcard')].filter(n => n.offsetParent);
