@@ -86,7 +86,7 @@ let UI = null, rec = null, listening = false;
 function build() {
   if (UI) return UI;
   const w = el('div'); w.id = 'voiceUI'; w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'مساعد أكلتنا');
-  const top = el('div', 'vtop'), h = el('h2', null, '🎤 مساعد أكلتنا'), hs = el('small'); h.append(hs);
+  const top = el('div', 'vtop'), h = el('h2', null, 'المساعد'), hs = el('small'); h.append(hs);
   const tts = el('button', 'vib'); tts.type = 'button'; tts.setAttribute('aria-label', 'صوت الرد');
   const ttsOn = () => { try { return localStorage.getItem('aklatna-tts') !== 'off'; } catch (e) { return true; } };
   tts.textContent = ttsOn() ? '🔊' : '🔇';
@@ -96,7 +96,7 @@ function build() {
   const log = el('div', 'vlog'); log.setAttribute('aria-live', 'polite');
   const sug = el('div', 'vsug');
   const bot = el('div', 'vbot'), stat = el('div', 'vstat', ''), ow = el('div', 'vorbw');
-  const orb = el('button', 'vorb'); orb.type = 'button'; orb.setAttribute('aria-label', 'احكي'); orb.append(micSvg());
+  const orb = el('button', 'vorb'); orb.type = 'button'; orb.setAttribute('aria-label', 'احكي'); orb.append(micSvg()); if (window.Simple && Simple.olv) { orb.replaceChildren(Simple.olv()); orb.classList.add('volv'); }
   orb.onclick = () => { const t = Date.now(); if (t - lastTap < 600) return; lastTap = t; if (Ls && !Ls.over) finish(); else listen(); };
   ow.append(el('i'), el('i'), el('i'), orb);
   const kb = el('button', 'vkb', '⌨️ اكتب بدل ما تحكي'); kb.type = 'button';

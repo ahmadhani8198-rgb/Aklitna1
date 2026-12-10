@@ -615,7 +615,7 @@ function setRole(role, both, name) {
 }
 
 /* ================= start ================= */
-window.Simple = {head, home, shop: () => { origShop(); shop(); }, onboard, focus, openWheel, openNoCook, sendInvite, inviteLink, permState, drawHouse, PERMS};
+window.Simple = {olv, OLV, head, home, shop: () => { origShop(); shop(); }, onboard, focus, openWheel, openNoCook, sendInvite, inviteLink, permState, drawHouse, PERMS};
 if (window.Home) { Home.render = home; const f0 = Home.focus; Home.focus = t => { sel = t; if (f0) f0(t); }; }
 /* someone opened an invite link */
 if (INV) setTimeout(() => onboard(S().role ? 'house' : 'hello'), 50);
