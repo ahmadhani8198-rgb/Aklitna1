@@ -209,7 +209,11 @@ async function sync(quiet) {
 }
 
 /* ---------- onboarding + house screen ---------- */
-function onboard() { $('roleSheet').hidden = false; document.body.style.overflow = 'hidden'; }
+function onboard() {
+  /* the new welcome (simple.js) always; the old sheet only if it truly isn't there */
+  const go = () => { if (window.Simple && Simple.onboard) { Simple.onboard('role'); return; } $('roleSheet').hidden = false; document.body.style.overflow = 'hidden'; };
+  if (window.Simple || document.readyState === 'complete') go(); else window.addEventListener('load', go, {once: true});
+}
 function pickRole(r) {
   S().role = r; A.save();
   $('roleSheet').hidden = true; document.body.style.overflow = '';
@@ -417,7 +421,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v50';
+const APP_VER = 'v52';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
@@ -1184,7 +1188,8 @@ window.Together = {mealCooked, nudge, shopSent, shopChanged, husbandHome, reveal
       }
     }
   } catch (e) {}
-  if (!S().role) setTimeout(() => { if (S().role) return; if (window.Simple) Simple.onboard(); else onboard(); }, 0);
+  if (!S().role) { const first = () => { if (S().role) return; if (window.Simple) Simple.onboard(); else onboard(); };
+    if (document.readyState === 'complete') setTimeout(first, 0); else window.addEventListener('load', first, {once: true}); }
   A.render(); refreshStatus(); sync(true); goLive(); repairPush();
   let go = ''; try { go = sessionStorage.getItem('aklatna-go') || ''; sessionStorage.removeItem('aklatna-go'); } catch (e) {}
   if (go === 'pantry') setTimeout(() => { if (!A.eater() && window.Extras) Extras.openPantry(); }, 350);

@@ -82,7 +82,7 @@ function head(v) {
   const c = $('hsChip'); if (c && false) { c.hidden = false; c.textContent = (X().houseLabel ? X().houseLabel(S().link.house_id) : 'بيتي') + ' ▾'; c.classList.add('hsdot'); }
   /* back from a page that lives inside البيت */
   let bk = $('sBack');
-  if (!bk) { bk = btn('sback', ['‹ ', 'رجوع'], () => { if (hsub === 'adv') { hsub = 'set'; A.showView('house'); } else if (hsub) { hsub = ''; A.showView('house'); } else A.showView('house'); }); bk.id = 'sBack'; document.querySelector('#top .hbtns').prepend(bk); }
+  if (!bk) { bk = btn('sback', ['‹ ', 'رجوع'], () => { if (hsub === 'adv' || hsub === 'phone') { hsub = 'set'; A.showView('house'); } else if (hsub) { hsub = ''; A.showView('house'); } else A.showView('house'); }); bk.id = 'sBack'; document.querySelector('#top .hbtns').prepend(bk); }
   bk.hidden = !(SUBS[v] || (v === 'house' && hsub));
   if (SUBS[v] || (v === 'house' && hsub)) { if (c) c.hidden = true; }
   if (v === 'house') { drawHouse(); }
@@ -360,6 +360,8 @@ function setPage(m) {
     box.replaceChildren(...L);
   };
   draw();
+  if (window.Voice && Voice.NATIVE) { const ph = btn('scard hrow2', [el('span', 'tem', '📱'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'phone'; A.showView('house'); });
+    ph.id = 'hPhone'; ph.children[1].append(el('b', null, 'جهّز جوالك'), el('small', null, 'الزر العايم، البطارية، الويدجت')); m.append(ph); }
   const help = btn('scard hhelp', [el('span', 'tem', '🩺'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'adv'; A.showView('house'); if (T()) Together.renderHouse(); });
   help.id = 'hAdv'; help.children[1].append(el('b', null, 'إذا في مشكلة'), el('small', null, 'افحص الربط · زامن · النسخة ' + ((T() && Together.APP_VER) || '')));
   m.append(help);
@@ -453,7 +455,7 @@ const NAK = () => window.Voice && Voice.NP ? Voice.NP('Aklatna') : null;
 async function permState() {
   const out = {native: !!(window.Voice && Voice.NATIVE), notif: false, mic: false, overlay: false};
   const P = NAK();
-  if (P && P.permState) { try { const r = await P.permState(); return Object.assign(out, {notif: !!r.notif, mic: !!r.mic, overlay: !!r.overlay}); } catch (e) {} }
+  if (P && P.permState) { try { const r = await P.permState(); return Object.assign(out, {notif: !!r.notif, mic: !!r.mic, overlay: !!r.overlay, float: !!r.float, battery: r.battery !== false, pin: !!r.pin, w_mic: !!r.w_mic, w_shop: !!r.w_shop, v2: 'battery' in r}); } catch (e) {} }
   out.notif = 'Notification' in window && Notification.permission === 'granted';
   try { const q = await navigator.permissions.query({name: 'microphone'}); out.mic = q.state === 'granted'; } catch (e) {}
   if (P && P.floatState) { try { out.overlay = !!(await P.floatState()).allowed; } catch (e) {} }
@@ -461,6 +463,7 @@ async function permState() {
 }
 async function ask(k) {
   const P = NAK();
+  if (k === 'float') { if (P && P.setFloat) try { await P.setFloat({on: true}); } catch (e) {} return; }
   if (P && P.askPerm) { try { await P.askPerm({kind: k}); } catch (e) {} if (k === 'notif') try { await X().askPush(false); } catch (e) {} return; }
   if (k === 'notif') { try { await X().askPush(true); } catch (e) {} return; }
   if (k === 'mic') { try { const st = await navigator.mediaDevices.getUserMedia({audio: true}); st.getTracks().forEach(t => t.stop()); } catch (e) { toast('المايك مش مسموح. فعّله من إعدادات المتصفح'); } return; }
@@ -468,20 +471,32 @@ async function ask(k) {
 }
 function phonePage(m, first, done) {
   const c = el('div', 'phone');
-  c.append(el('h2', 'sq', 'جهّز جوالك'), el('p', 'snote', 'تلات شغلات وبتخلص. كل وحدة بتقدر تغيّرها بعدين من البيت ← حالة الجوال.'));
-  const rows = el('div', 'scard hgroup'); c.append(rows);
+  c.append(el('h1', first ? 'otitle' : 'sq', 'جهّز جوالك 📱'), el('p', 'snote', 'كبسة على كل وحدة وبتخلص. بتقدر تغيّرها بعدين من البيت ← الإعدادات.'));
+  const rows = el('div', 'oprms'); c.append(rows);
   const items = [['notif', '🔔', 'الإشعارات', 'يوصلك لما حدا يطلب أو يختار الأكل'], ['mic', '🎤', 'المايك', 'عشان تحكي مع المساعد بدل ما تكتب']];
   const draw = async () => {
-    const p = await permState(), L = items.concat(p.native ? [['overlay', '🪟', 'الظهور فوق التطبيقات', 'المساعد بيشتغل وإنت بتطبيق تاني']] : []);
-    rows.replaceChildren(...L.map(([k, e, n, sub]) => {
-      const r = el('div', 'prow'), tx = el('div', 'stx'); tx.append(el('b', null, n), el('small', null, sub));
-      r.append(el('span', 'soe', e), tx, p[k] ? el('span', 'pok', '✓') : btn('sbtn mini', 'اسمح', async () => { await ask(k); setTimeout(draw, 900); setTimeout(draw, 3000); }));
+    const p = await permState();
+    /* on the Android app: the screen permission, the floating list, the battery, the widgets (the last three need the new app) */
+    const L = items.concat(p.native ? [['overlay', '🪟', 'الظهور فوق التطبيقات', 'المساعد وكرت النتيجة بيطلعوا وإنت بأي تطبيق']] : [])
+      .concat(p.native && p.v2 ? [['float', '🛒', 'الزر العايم', 'الطلبية على طرف الشاشة وإنت بالسوق', 'شغّل'], ['battery', '🔋', 'البطارية', 'عشان الإشعارات والزر العايم ما يوقفوا بالخلفية']] : []);
+    const again = () => { setTimeout(draw, 900); setTimeout(draw, 3000); };
+    const out = L.map(([k, e, n, sub, label]) => {
+      const r = el('div', 'prow p-' + k + (p[k] ? ' ok' : '')), tx = el('div', 'stx'); tx.append(el('b', null, n), el('small', null, sub));
+      r.append(el('span', 'soe', e), tx, p[k] ? el('span', 'pok', '✓ تمام') : btn('sbtn mini', label || 'اسمح', async () => { await ask(k); again(); }));
       r.dataset.k = k; return r;
-    }));
+    });
+    if (p.native && p.v2 && p.pin) {
+      const r = el('div', 'prow p-widget' + (p.w_mic && p.w_shop ? ' ok' : '')), tx = el('div', 'stx'); tx.append(el('b', null, 'ويدجت عالشاشة'), el('small', null, 'المايك أو الطلبية عالشاشة الرئيسية بكبسة'));
+      const bs = el('div', 'pwbtns');
+      bs.append(p.w_mic ? el('span', 'pok', '✓ 🎤') : btn('sbtn mini', '🎤 المايك', async () => { await ask('w_mic'); again(); }),
+        p.w_shop ? el('span', 'pok', '✓ 🛒') : btn('sbtn mini', '🛒 الطلبية', async () => { await ask('w_shop'); again(); }));
+      r.append(el('span', 'soe', '🧩'), tx, bs); r.dataset.k = 'widget'; out.push(r);
+    }
+    rows.replaceChildren(...out);
   };
   draw();
   document.addEventListener('visibilitychange', function f() { if (!c.isConnected) { document.removeEventListener('visibilitychange', f); return; } if (document.visibilityState === 'visible') draw(); });
-  if (first) c.append(btn('sbtn pri', 'تمام، كمّل', done), btn('slink', 'بعدين', done));
+  if (first) c.append(el('div', 'ogrow'), btn('sbtn pri big', 'كمّل ←', done), btn('slink', 'بعدين', done));
   m.append(c);
 }
 
@@ -537,23 +552,25 @@ function obDone() {
   const w = $('sOnb'); if (w) w.hidden = true; document.body.style.overflow = '';
   ob = null; A.render(); A.showView('home');
 }
-function dots(i) { const d = el('div', 'odots'); [0, 1, 2].forEach(k => d.append(el('i', k === i ? 'on' : ''))); return d; }
+function dots(i) { const d = el('div', 'odots'); [0, 1, 2, 3].forEach(k => d.append(el('i', k === i ? 'on' : ''))); return d; }
 function drawOb() {
   const w = $('sOnb'); if (!w || !ob) return;
   const pane = el('div', 'opane ' + ob.step);
   if (ob.step === 'hello') {
     const pic = el('div', 'ohero'), f = A.findFood('مقلوبة'), src = f && A.imgOf ? A.imgOf(f) : null;
     if (src) { const i = el('img'); i.src = src; i.alt = ''; pic.append(i); }
-    pane.append(el('div', 'opill', '🎡 العجلة اختارت: مقلوبة'), pic, el('h1', 'ologo', 'أكلتنا'), el('p', 'oline', 'ولا مرة "شو نطبخ؟" بعد اليوم'));
+    const brand = el('div', 'obrand'); brand.append(olv(), el('h1', 'ologo', 'أكلتنا'));
+    const card = el('div', 'ohcard'); card.append(el('div', 'opill', '🎡 العجلة اختارت: مقلوبة'), pic);
+    pane.append(brand, el('p', 'oline', 'ولا مرة "شو نطبخ؟" بعد اليوم'), card);
     if (ob.join) pane.append(el('p', 'oinv', (ob.join.by ? ob.join.by + ' دعاك' : 'إجاك دعوة') + ' لـ' + (ob.join.hn || 'بيت على أكلتنا')));
     pane.append(el('div', 'ogrow'), btn('sbtn pri big', 'يلا نبلّش 🍲', () => { ob.step = 'role'; drawOb(); }), el('p', 'osmall', 'أقل من دقيقة · ببلاش'));
     pane.lastElementChild.previousElementSibling.id = 'oStart';
   } else if (ob.step === 'role') {
-    pane.append(dots(1), el('h1', 'otitle', 'مين إنت بالبيت؟'));
+    pane.append(dots(0), el('h1', 'otitle', 'مين إنت بالبيت؟'));
     const g = el('div', 'oroles');
     const f = A.findFood('مجدّرة') || A.findFood('مقلوبة'), src = f && A.imgOf ? A.imgOf(f) : null;
     const card = (k, both, e, n, sub, id) => {
-      const b = btn('orole' + (ob.role === k && !!ob.both === !!both ? ' on' : ''), [el('div', 'opic'), el('b', null, n), sub ? el('small', null, sub) : null], () => { ob.role = k; ob.both = both; drawOb(); });
+      const b = btn('orole r-' + id + (ob.role === k && !!ob.both === !!both ? ' on' : ''), [el('div', 'opic'), el('b', null, n), sub ? el('small', null, sub) : null], () => { ob.role = k; ob.both = both; drawOb(); });
       if (e === 'img' && src) { const i = el('img'); i.src = src; i.alt = ''; b.firstChild.append(i); } else b.firstChild.append(el('span', null, e));
       b.id = id; return b;
     };
@@ -569,9 +586,9 @@ function drawOb() {
     }));
     pane.lastElementChild.id = 'oNext';
   } else if (ob.step === 'house') {
-    pane.append(dots(2));
+    pane.append(dots(1));
     const err = el('p', 'oerr'), busy = b => pane.querySelectorAll('button,input').forEach(x => { x.disabled = b; });
-    const finish = me => { const s = S(); s.link = me; if (X().firstProfile) X().firstProfile(me); A.save(); if (s.both && window.Cloud) setTimeout(async () => { try { await Cloud.rpc('set_member', {p_house: me.house_id, p_user: await Cloud.uid(), p_perms: {both: true}, p_role: null, p_remove: false}); } catch (e) {} }, 600); try { X().goLive(); X().loadInfo(); } catch (e) {} if (T()) Together.sync(true); ob.step = ob.join ? 'phone' : 'invite'; drawOb(); };
+    const finish = me => { const s = S(); if (me && me.back) { toast('أهلين رجعة 👋 رجعناك على حسابك'); delete me.back; } s.link = me; if (X().firstProfile) X().firstProfile(me); A.save(); if (s.both && window.Cloud) setTimeout(async () => { try { await Cloud.rpc('set_member', {p_house: me.house_id, p_user: await Cloud.uid(), p_perms: {both: true}, p_role: null, p_remove: false}); } catch (e) {} }, 600); try { X().goLive(); X().loadInfo(); } catch (e) {} if (T()) Together.sync(true); ob.made = !ob.join; ob.step = 'phone'; drawOb(); };
     const fail = e => { busy(false); const m = String(e && e.message || e); err.textContent = /wrong code/.test(m) ? 'الكود غلط أو البيت محذوف' : navigator.onLine === false ? 'ما في نت. هالخطوة بدها نت.' : 'ما زبط: ' + m; };
     if (ob.join && ob.join.code) {
       pane.append(el('h1', 'otitle', 'انضم للبيت'));
@@ -595,16 +612,17 @@ function drawOb() {
       }));
       pane.append(el('label', 'olbl', 'شو اسم بيتكم؟'), hn, btn('sbtn pri big', 'اعمل البيت', async () => {
         busy(true); try { finish(await Cloud.createHouse(S().role, ob.name, hn.value.trim(), true)); } catch (e) { fail(e); }
-      }), btn('slink', 'عندي كود من حدا بالبيت', () => { joinBox.hidden = !joinBox.hidden; }), joinBox, err, el('div', 'ogrow'),
+      }), btn('sbtn sec ocodeb', '🔑 عندي كود من حدا بالبيت', () => { joinBox.hidden = !joinBox.hidden; if (!joinBox.hidden) code.focus(); }), joinBox, err, el('div', 'ogrow'),
       btn('slink', 'بعدين، بدي أجرّب لحالي', () => { ob.step = 'phone'; drawOb(); }));
       pane.children[4].id = 'oCreate';
     }
   } else if (ob.step === 'invite') {
-    pane.append(el('div', 'obig', '🎉'), el('h1', 'otitle', 'البيت جاهز'), el('p', 'snote', 'ابعت الرابط للعيلة على الواتساب، وكل واحد بيفتحه بيدخل عالبيت.'),
-      el('div', 'ogrow'), btn('sbtn pri big', [I('brand-whatsapp'), 'ادعي العيلة'], async () => { await sendInvite(); }), btn('slink', 'بعدين', () => { ob.step = 'phone'; drawOb(); }));
+    pane.append(dots(3), el('div', 'obig', '🎉'), el('h1', 'otitle', 'البيت جاهز'), el('p', 'snote', 'ابعت الرابط للعيلة على الواتساب، وكل واحد بيفتحه بيدخل عالبيت.'),
+      el('div', 'ogrow'), btn('sbtn pri big', [I('brand-whatsapp'), 'ادعي العيلة'], async () => { await sendInvite(); }), btn('slink', 'بعدين', obDone));
     pane.lastElementChild.id = 'oInvLater';
   } else if (ob.step === 'phone') {
-    phonePage(pane, true, obDone);
+    pane.append(dots(2));
+    phonePage(pane, true, () => { if (ob.made) { ob.step = 'invite'; drawOb(); } else obDone(); });
   }
   w.replaceChildren(pane);
 }

@@ -161,7 +161,8 @@ async function createHouse(role, name, houseName, activate) {
 async function joinHouse(code, role, name, activate) {
   await signIn();
   const j = await rpc('join_house', {p_code: String(code).trim(), p_role: role, p_name: name || null});
-  return remember({house_id: j.house_id, code: j.code, role, name: name || '', hname: j.name || ''}, activate);
+  const r = await remember({house_id: j.house_id, code: j.code, role, name: name || '', hname: j.name || ''}, activate);
+  return j.back ? Object.assign({}, r, {back: true}) : r;
 }
 async function leaveHouse(id) {
   const me = await get('me'); id = id || (me && me.house_id);

@@ -960,5 +960,25 @@ let clockKey = '';
 const clockNow = () => keyOf(mealDate()) + ':' + new Date().getHours();
 clockKey = clockNow();
 setInterval(() => { const k = clockNow(); if (k === clockKey) return; clockKey = k; if ($('revealSheet').hidden && !document.querySelector('dialog[open]')) render(); }, 60000);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  /* updates: the browser never trusts its own copy of sw.js (updateViaCache none), checks again every time the app comes back,
+     and when a newer version is on the site the page reloads once, quietly, at a safe moment */
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    const check = async () => {
+      try { reg.update().catch(() => {}); } catch (e) {}
+      try {
+        const t = await (await fetch('sw.js?v=' + Date.now(), {cache: 'no-store'})).text();
+        const m = /aklatna-(v\d+)/.exec(t), mine = window.Together && Together.APP_VER;
+        if (!m || !mine || m[1] === mine) return;
+        const key = 'aklatna-reloaded-' + m[1];
+        if (sessionStorage.getItem(key)) return;                  /* once per version, never a loop */
+        const busy = () => document.querySelector('dialog[open], .fsheet:not([hidden]), #voiceUI:not([hidden]), #sOnb:not([hidden])') || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
+        const go = () => { if (busy()) { setTimeout(go, 4000); return; } sessionStorage.setItem(key, '1'); location.reload(); };
+        go();
+      } catch (e) {}
+    };
+    setTimeout(check, 1500);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  }).catch(() => {});
+}
 })();

@@ -457,3 +457,54 @@ body.simple #voiceUI.on .vorb.volv{background:none!important;box-shadow:none!imp
 body.simple #voiceUI .vorbw i{background:rgba(63,106,34,.2)!important}
 body.simple #voiceUI .vtype input{border:2px solid var(--ink);box-shadow:none}
 body.simple #voiceUI .vtype button{background:var(--oliv,#3F6A22)}
+/* ---------- v51 · the welcome, in the app's own look ---------- */
+body.simple .sonb{background:#F2F1EC!important}
+body.simple .opane.hello{background:#F2F1EC!important}
+body.simple .obrand{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+body.simple .obrand .olv{width:72px;height:72px;filter:drop-shadow(0 5px 6px rgba(46,74,31,.3))}
+body.simple .ologo,body.simple .otitle,body.simple .sdishn{font-family:inherit!important;font-weight:900!important;color:var(--ink)!important}
+body.simple .ologo{font-size:46px!important;margin:0!important}
+body.simple .otitle{font-size:30px!important;margin:6px 0 10px!important}
+body.simple .oline{text-align:center;font-weight:800;color:#3E4A40;font-size:17px;margin:4px 0 14px}
+body.simple .ohcard{background:var(--f1);border:var(--bw) solid var(--ink);border-radius:26px;box-shadow:var(--sh);padding:12px 12px 6px;display:flex;flex-direction:column;align-items:center}
+body.simple .ohcard .opill{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 14px;font-weight:900;font-size:14px;box-shadow:none}
+body.simple .ohcard .ohero{margin:0;max-height:230px}
+body.simple .ohcard .ohero img{max-height:220px;width:auto;max-width:100%}
+body.simple .odots i{background:#D7DACF!important;height:8px;border-radius:4px}
+body.simple .odots i.on{background:var(--oliv,#3F6A22)!important}
+body.simple .orole{background:#fff;border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh3)!important;border-radius:22px!important;overflow:hidden}
+body.simple .orole .opic{background:transparent!important}
+body.simple .orole.r-oCook{background:var(--f2)!important}body.simple .orole.r-oShop{background:var(--f3)!important}body.simple .orole.r-oBoth{background:var(--f1)!important}body.simple .orole.r-oEat{background:var(--f4)!important}
+body.simple .orole.on{outline:4px solid var(--oliv,#3F6A22);outline-offset:2px;transform:translateY(-2px)}
+body.simple .orole.on b:after{content:" ✓";color:var(--oliv,#3F6A22)}
+body.simple .orole b{color:var(--ink);font-weight:900}
+body.simple .sonb input,body.simple #oName,body.simple #oHouse,body.simple #oCode{border:var(--bw) solid var(--ink)!important;border-radius:18px!important;background:#fff!important;box-shadow:none!important;font-weight:800}
+body.simple .olbl{font-weight:900;color:var(--ink)}
+body.simple .ocodeb{width:100%;margin-top:10px;background:#fff!important}
+body.simple .ojoinbox{display:flex;gap:8px;margin-top:10px}
+body.simple .ojoinbox input{flex:1;text-align:center;letter-spacing:6px;font-size:20px}
+body.simple .ojoin{background:var(--f2)}
+body.simple .oprms{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+body.simple .oprms .prow{display:flex;align-items:center;gap:12px;background:#fff;border:var(--bw) solid var(--ink);border-radius:22px;box-shadow:var(--sh3);padding:12px 14px}
+body.simple .oprms .prow.p-notif{background:var(--f1)}body.simple .oprms .prow.p-mic{background:var(--f3)}body.simple .oprms .prow.p-overlay{background:var(--f4)}
+body.simple .oprms .prow .soe{font-size:28px;background:none;width:auto;height:auto}
+body.simple .oprms .prow .stx{flex:1;min-width:0}
+body.simple .oprms .prow .stx b{display:block;font-weight:900;font-size:16px}
+body.simple .oprms .prow .stx small{color:#3E4A40;font-weight:700}
+body.simple .oprms .sbtn.mini{background:var(--ol);color:#fff;border:2px solid var(--ink)!important;border-radius:14px;padding:7px 16px;font-weight:900;box-shadow:0 3px 0 var(--ink)}
+body.simple .oprms .pok{background:var(--oliv,#3F6A22);color:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px;font-weight:900;font-size:13px;white-space:nowrap}
+body.simple .opane .phone{display:flex;flex-direction:column;flex:1}
+body.simple .opane.invite .obig{font-size:72px;text-align:center}
+body.simple .opane.invite .sbtn.pri{background:#25D366!important;color:#fff}
+body.simple .opane .slink{color:var(--ink)}
+body.simple .odots{direction:rtl!important;justify-content:center}
+body.simple .oprms .prow .stx small{white-space:normal!important;display:block;line-height:1.4}
+body.simple .ojoinbox .sbtn{padding:0 18px;background:var(--oliv,#3F6A22)!important;color:#fff!important}
+body.simple .oprms .prow.p-float{background:var(--f2)}body.simple .oprms .prow.p-battery{background:var(--f5)}body.simple .oprms .prow.p-widget{background:#fff;flex-wrap:wrap}
+body.simple .oprms .pwbtns{display:flex;gap:6px;flex-wrap:wrap}
+body.simple .oprms{gap:10px}
+body.simple .oprms .prow{padding:10px 12px}
+body.simple .phone{overflow-y:auto}
+body.simple .oprms .pok{width:auto!important;height:auto!important;min-width:0;display:inline-flex;align-items:center;justify-content:center;line-height:1.4;flex:none}
+body.simple .oprms .sbtn.mini{flex:none;white-space:nowrap}
+body.simple .oprms .prow.p-widget .pwbtns{flex-basis:100%;justify-content:flex-start;padding-inline-start:40px}
