@@ -236,6 +236,11 @@ async function listenLive() {
     const f = ev.inputBuffer.getChannelData(0); let pk = 0;
     for (let i = 0; i < f.length; i++) { const x = Math.abs(f[i]); if (x > pk) pk = x; }
     s.peak = Math.max(s.peak, pk);
+    /* while it talks, its own voice comes back into the mic: only a voice clearly louder than that echo (you cutting in) goes through */
+    let sum = 0; for (let i = 0; i < f.length; i++) sum += f[i] * f[i]; const rms = Math.sqrt(sum / f.length);
+    const playing = s.srcs.length > 0 || (s.out && s.playT > s.out.currentTime);
+    if (playing) { const e = s.echo || rms; s.echo = e * 0.85 + rms * 0.15; if (!(rms > 0.05 && rms > e * 2.5)) return; } else s.echo = 0;
+    if (rms > 0.02) s.last = Date.now();                        /* you're talking (even before the words come back): the call doesn't end on you */
     const msg = JSON.stringify({realtimeInput: {audio: {data: b64(pcm16(f, ac.sampleRate)), mimeType: 'audio/pcm;rate=' + LIVE_RATE}}});
     if (s.ready && s.ws && s.ws.readyState === 1) s.ws.send(msg); else if (s.q.length < 200) s.q.push(msg);
   };
@@ -295,6 +300,11 @@ function runLive(s, L) {
   let acts = []; try { acts = JSON.parse(L.actions_json || '[]'); } catch (e) {} if (!Array.isArray(acts)) acts = [acts];
   acts = acts.filter(a => a && typeof a === 'object' && a.do);
   if (!acts.length) return {ok: true, done: 'ما انعمل إشي'};
+  /* Gemini sometimes sends the same order twice: an action already done in this call (last 30 s) isn't done again */
+  const now = Date.now(); s.doneActs = s.doneActs || {};
+  if (acts[0].do === 'undo') s.doneActs = {};
+  else { acts = acts.filter(a => { const t = s.doneActs[JSON.stringify(a)]; return !(t && now - t < 30000 && !['go', 'switch'].includes(a.do)); }); if (!acts.length) return {ok: true, done: 'هاد انعمل قبل شوي، ما كرّرته'}; }
+  acts.forEach(a => { if (a.do !== 'undo') s.doneActs[JSON.stringify(a)] = now; });
   s.said = true; fromVoice = true;
   const pf = P(), hid = L.house && pf.map && pf.map[L.house] ? L.house : null;
   const changes = acts.some(a => !['go', 'switch', 'undo', 'setting', 'add_food', 'remove_food'].includes(a.do));
@@ -313,7 +323,8 @@ function endConv(s) {
   try { s.stop(); } catch (e) {}
   if (s.meB) s.meB.classList.remove('live');
   status('اضغط على المايك واحكي');
-  if (s.follow && !s.said) goNow();
+  if (s.follow && !s.said) { goNow(); return; }
+  if (s.said && pendingNav) later(() => { const f = pendingNav; pendingNav = null; if (f) f(); }, 2500, true);
 }
 function liveFail(s, why) {
   if (s.over) return; s.over = true; if (Ls === s) Ls = null;
@@ -624,6 +635,7 @@ function exec(acts, msg) {
     setTimeout(() => { if (UI && !UI.w.hidden) listen({follow: true}); else goNow(); }, 450);
     return;
   }
+  if (CONVO) { if (after || (view && goAsked)) pendingNav = () => { if (after) after(); else show(view, flash); }; return; }   /* talking: the panel stays; you move only if you asked to */   /* talking: the panel stays, any move waits for the end */
   later(nav, 5000, true);
 }
 function show(view, flash) {
