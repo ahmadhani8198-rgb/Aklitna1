@@ -356,6 +356,8 @@ function setPage(m) {
     L.push(row('🔊', 'الأصوات', 'ضغطات خفيفة ونغمة المايك', tapOn, cb => { try { localStorage.setItem('aklatna-tapsound', cb.checked ? 'on' : 'off'); } catch (e) {} }, 'sSound'));
     if (p.native) { const fo = (() => { try { return localStorage.getItem('aklatna-focus') !== 'off'; } catch (e) { return true; } })();
       L.push(row('🎯', 'ركّز على صوتي', 'بيتجاهل الأصوات البعيدة والتلفزيون', fo, cb => { try { localStorage.setItem('aklatna-focus', cb.checked ? 'on' : 'off'); } catch (e) {} if (window.NativeBase) try { NativeBase(); } catch (e) {} }, 'sFocus')); }
+    const live = (() => { try { return localStorage.getItem('aklatna-ears') === 'live'; } catch (e) { return false; } })();
+    L.push(row('👂', 'الذكاء بيسمع صوتك مباشرة', 'أدق بالضجة والكلام المكسّر · إذا طفّيته الجوال بيكتب الكلام', !live, cb => { try { localStorage.setItem('aklatna-ears', cb.checked ? 'ai' : 'live'); sessionStorage.removeItem('aklatna-ears'); } catch (e) {} if (window.NativeBase) try { NativeBase(); } catch (e) {} }, 'sEars'));
     L.push(row('💬', 'كرت النتيجة', 'بعد ما تحكي: كرت صغير فوق 5 ثواني', cardOn, cb => { try { localStorage.setItem('aklatna-vcard', cb.checked ? 'on' : 'off'); } catch (e) {} if (window.NativeBase) try { NativeBase(); } catch (e) {} }, 'sCard'));
     box.replaceChildren(...L);
   };

@@ -268,7 +268,8 @@ function listenWeb() {
    a little level meter watches the sound, and 5 seconds after your voice stops, the recording goes. */
 const earsOff = () => { try { return sessionStorage.getItem('aklatna-ears') === 'off' || localStorage.getItem('aklatna-ears') === 'off'; } catch (e) { return false; } };
 /* recording + Whisper is kept only as an option (localStorage aklatna-ears = whisper): by default the phone writes your words live while you talk */
-const CAN_REC = () => !earsOff() && (() => { try { return localStorage.getItem('aklatna-ears') === 'whisper'; } catch (e) { return false; } })() && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+/* v54: the AI hears the voice itself by default; aklatna-ears = live → the phone writes the words */
+const CAN_REC = () => !earsOff() && (() => { try { return localStorage.getItem('aklatna-ears') !== 'live'; } catch (e) { return true; } })() && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 const recMime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
 async function listenRec() {
   const s = begin('r', () => {}); s.chunks = []; s.started = false;
@@ -301,7 +302,7 @@ async function listenRec() {
     if (talking) { loud++; if (loud >= 2) { last = Date.now(); if (!s.started) { s.started = true; clearTimeout(s.none); status('عم بسمعك… خلصت؟ اكبس المايك 🎤', true); } } } else loud = 0;
     const lv = Math.min(1, rms / Math.max(0.05, floor * 6)), bars = '▁▂▃▄▅▆▇'.slice(0, 1 + Math.round(lv * 6));
     s.bub.textContent = (s.started ? '🎙️ ' : '🎙️ احكي… ') + bars;
-    if (s.started && Date.now() - last > SILENCE) finish();
+    if (s.started && Date.now() - last > 1300) finish();          /* a short pause to think doesn't cut you */
     if (Date.now() - t0 > 90000) finish();                                  /* a minute and a half is plenty */
   }, 100);
   s.stop = () => { clearInterval(s.meter); try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); try { ctx && ctx.close(); } catch (e) {} };
@@ -379,7 +380,7 @@ function handle(raw, alts, voice) {
 }
 
 /* ================= the smart brain (Gemini through our Supabase function) ================= */
-let HIST = [], UNDO = null;
+let HIST = [], UNDO = null, lastSaid = '';
 const P = () => (X().prof ? X().prof() : {map: {}, roles: {}, names: {}});
 const curHid = () => S().link && S().link.house_id;
 const mealTxt = e => !e ? null : e.how === 'closed' ? 'المطبخ مسكّر' + (e.meta && e.meta.reason ? ' (' + e.meta.reason + ')' : '') : e.how === 'invite' ? 'معزومين' : e.food + (e.sides && e.sides.length ? ' + ' + e.sides.join(' و') : '');
@@ -437,7 +438,7 @@ async function brain(raw, alts, voice) {
     say(why[res && res.err] || 'النت بطيء أو جوجل ما ردّ، عيدها 📶', {err: true}); return;
   }
   if (res.model) try { localStorage.setItem('aklatna-ai-model', res.model); } catch (e) {}
-  HIST.push({u: raw, a: JSON.stringify({msg: res.msg || res.ask, actions: res.actions}), at: Date.now()}); HIST = HIST.slice(-4);
+  HIST.push({u: raw, a: JSON.stringify({msg: res.msg || res.ask, actions: res.actions}), at: Date.now()}); HIST = HIST.slice(-4); lastSaid = raw || '';
   const acts = Array.isArray(res.actions) ? res.actions : [];
   /* something is missing (the amount, the item…): ask, and open the mic for the answer */
   if (res.ask && !acts.length) { say(res.ask); followUp(2, /مبلغ|قديش|بكم/.test(res.ask) ? 'مثلاً: 87' : ''); return; }
@@ -560,7 +561,7 @@ function exec(acts, msg) {
       case 'nudge': { const k = meal(a); if (T()) T().nudge(k); break; }
       case 'wish': after = () => T() && T().openWish && T().openWish(); break;
       case 'treat': after = () => T() && T().openTreat && T().openTreat(); break;
-      case 'go': goAsked = true;
+      case 'go': if (acts.length === 1 || /افتح|روح|وديني|ودّيني|ورجيني|فرجيني|اعرض|خذني|خدني|صفحة|صفحه|شوفلي/.test(lastSaid)) goAsked = true;   /* only when you asked to go there */
         if (a.to === 'wallet_stats' || a.to === 'wallet_log') { if (window.Wallet) Wallet.showTab(a.to === 'wallet_stats' ? 'stats' : 'log'); view = 'wallet'; break; }
         if (a.to === 'pantry') { after = () => { A.showView('shop'); if (E()) E().openPantry(); }; break; }
         view = a.to === 'stats' ? 'foods' : ['home', 'shop', 'wallet', 'days', 'foods', 'house'].includes(a.to) ? a.to : 'home'; break;
