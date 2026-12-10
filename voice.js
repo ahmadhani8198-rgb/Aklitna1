@@ -30,6 +30,10 @@ const st = document.createElement('style');
 st.textContent = `
 #voiceUI{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:linear-gradient(180deg,#FFF8F0 0%,#FDEFE2 55%,#FBE6D6 100%);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));direction:rtl}
 #voiceUI[hidden]{display:none!important}
+#voiceUI.vmini{inset:auto 12px auto 12px;top:calc(10px + env(safe-area-inset-top,0px));max-height:46vh;padding:12px 14px;border-radius:22px;background:#fff;border:2.5px solid #2E4A1F;box-shadow:0 4px 0 #2E4A1F}
+#voiceUI.vmini .vtop,#voiceUI.vmini .vsug,#voiceUI.vmini .vbot,#voiceUI.vmini .vb.me{display:none!important}
+#voiceUI.vmini .vlog{padding:0;gap:6px}
+#voiceUI.vmini .vlog:empty:before{content:"⏳ عم نفّذ…";font-weight:800;color:#7A857B;text-align:center}
 #voiceUI .vtop{display:flex;align-items:center;gap:10px}
 #voiceUI .vtop h2{flex:1;margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px}
 #voiceUI .vtop h2 small{font-size:12px;font-weight:700;color:var(--soft);background:#fff;border-radius:10px;padding:2px 9px}
@@ -128,6 +132,7 @@ function card(items, go, goLabel) {
 }
 function say(text, opts) {
   opts = opts || {};
+  if (opts.err) mini(false);
   bubble(text, 'ai', opts.err ? 'err' : '');
   chime(!opts.err);
 }
@@ -152,8 +157,12 @@ function status(t, live) { const u = build(); u.stat.textContent = t; u.stat.cla
 let goT = null;
 let laterTap = null;
 function dropTap() { if (laterTap) { document.removeEventListener('pointerdown', laterTap, true); laterTap = null; } }
+/* after you finish talking the big panel shrinks to a small card on top (or nothing, if "كرت النتيجة" is off) */
+const vcardOn = () => { try { return localStorage.getItem('aklatna-vcard') !== 'off'; } catch (e) { return true; } };
+function mini(on) { const u = build(); if (on) { u.log.replaceChildren(); u.sug.replaceChildren(); status(''); } u.w.classList.toggle('vmini', !!on); }
 function later(fn, ms, tapToGo) {
   clearTimeout(goT); dropTap();
+  if (UI && UI.w.classList.contains('vmini') && !vcardOn()) ms = 1;
   const go = () => { dropTap(); clearTimeout(goT); close(); fn(); };
   goT = setTimeout(go, ms || 1700);
   /* the result stays a few seconds; any touch on the screen ends it right away */
@@ -161,14 +170,14 @@ function later(fn, ms, tapToGo) {
 }
 
 /* ---------- listening: keeps going while you talk, sends one second after you stop ---------- */
-const SILENCE = 5000, LONGER = 5000, NOTHING = 8000, FOLLOW = 2600;   /* you stop talking → 5 seconds → everything you said gets done */
+const SILENCE = 1000, LONGER = 2200, NOTHING = 8000, FOLLOW = 2600;   /* you stop talking → 1 second → the panel goes and it gets done */
 let Ls = null, lastTap = 0, nativeHooked = false, pendingNav = null, fromVoice = false;
 /* "…و" / "كمان" / "بعدين" at the end = you're not done yet */
 const CONT = /(^|\s)(و|وكمان|كمان|بعدين|وبعدين|ومن|يعني|وكذا)$/;
 const waitFor = t => CONT.test(norm(t).trim()) ? LONGER : SILENCE;
 function arm(s) { clearTimeout(s.sil); if (s.paused || !textOf(s)) return; s.sil = setTimeout(() => finish(), waitFor(textOf(s))); }
 const textOf = s => s.done.concat(s.cur ? [s.cur] : []).join(' ').replace(/\s+/g, ' ').trim();
-function startUI() { const u = build(); listening = true; u.w.classList.add('on'); status('عم بسمعك… احكي', true); if (window.Home && Home.tick) Home.tick(); }
+function startUI() { mini(false); const u = build(); listening = true; u.w.classList.add('on'); status('عم بسمعك… احكي', true); if (window.Home && Home.tick) Home.tick(); }
 function heard(s) {
   arm(s);
   const t = textOf(s); if (!t) return;
@@ -185,7 +194,7 @@ function finish(cancel) {
   const t = textOf(s); if (s.bub) s.bub.remove();
   if (s.follow && (cancel || !t)) { goNow(); return; }     /* nothing more to say: off to the screen that changed */
   if (cancel) { status(CAN_HEAR() ? 'اضغط على المايك واحكي' : ''); return; }
-  if (t) handle(t, s.alts || [], true); else status('ما سمعت إشي، اضغط على المايك واحكي 🎤');
+  if (t) { mini(true); handle(t, s.alts || [], true); } else status('ما سمعت إشي، اضغط على المايك واحكي 🎤');
 }
 function goNow() { const f = pendingNav; pendingNav = null; if (UI && !UI.w.hidden) { clearTimeout(goT); stopListenQuiet(); UI.w.hidden = true; document.body.classList.remove('voice-open'); } if (f) f(); }
 function begin(kind, stop) {
@@ -334,6 +343,7 @@ function stopListenQuiet() { const s = Ls; if (!s || s.over) return; s.over = tr
 let WAIT = null, follows = 0;
 /* a question is waiting: the mic does NOT open by itself — a text box shows up to type the answer, or tap 🎤 to say it */
 function followUp(_max, hint) {
+  mini(false);
   const u = build(); if (!u.tp) return;
   u.tp.hidden = false; u.kb.hidden = true;
   u.inp.placeholder = hint || 'اكتب جوابك هون… أو اكبس 🎤 واحكيه';
@@ -493,7 +503,7 @@ function confirmMany(a) {
   const row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:8px;width:100%;flex-basis:100%';
   const yes = el('button', 'vgo', '🗑 احذفهم'), no = el('button', 'vgo', 'لا');
   yes.type = no.type = 'button'; yes.style.cssText = 'flex:1;margin:0;background:#B5461F'; no.style.cssText = 'flex:1;margin:0;background:var(--soft)';
-  yes.onclick = () => { WAIT = null; row.remove(); exec([{do: 'wallet_delete_ids', ids: list.map(t => t.id)}], 'انحذفوا ✅ (رجّعها بترجّعهم)'); };
+  yes.onclick = () => { WAIT = null; row.remove(); exec([{do: 'wallet_delete_ids', ids: list.map(t => t.id)}], 'تم الحذف ✅ (اضغطي رجّعها لترجعهم)'); };
   no.onclick = () => { WAIT = null; row.remove(); say('تمام، ما حذفت إشي'); };
   row.append(yes, no); c.append(row); build().log.scrollTop = 1e6;
   WAIT = {kind: 'confirm', yes: () => yes.onclick(), no: () => no.onclick()}; follows = 0; followUp(3, 'آه / لا');
@@ -559,7 +569,7 @@ function exec(acts, msg) {
         if (a.do === 'wallet_budget' && W) W.showTab('stats');
         view = view || 'wallet'; break;
       }
-      case 'wallet_delete_ids': { const n = window.Wallet ? Wallet.deleteIds(a.ids) : 0; cards.push({e: '🗑', t: n + ' عمليات انحذفت'}); view = 'wallet'; break; }
+      case 'wallet_delete_ids': { const n = window.Wallet ? Wallet.deleteIds(a.ids) : 0; cards.push({e: '🗑', t: n + ' عمليات تلغّت'}); view = 'wallet'; break; }
       case 'wallet_export': if (window.Wallet) { view = 'wallet'; after = () => { A.showView('wallet'); Wallet.exportNow(); }; } break;
       case 'invite': after = () => T() && T().openInvite && T().openInvite(); break;
       case 'send_meals': after = () => { A.showView('home'); A.sendMeals && A.sendMeals(); }; break;
@@ -647,7 +657,7 @@ function open(o) {
   if (!CAN_HEAR()) u.w.querySelector('.vtype').hidden = false;
   if (o.listen !== false && CAN_HEAR() && !(Ls && !Ls.over)) listen();
 }
-function close() { dropTap(); WAIT = null; follows = 0; if (!UI) return; clearTimeout(goT); stopListen(); try { speechSynthesis.cancel(); } catch (e) {} UI.w.hidden = true; document.body.classList.remove('voice-open'); }
+function close() { dropTap(); WAIT = null; follows = 0; if (!UI) return; clearTimeout(goT); stopListen(); try { speechSynthesis.cancel(); } catch (e) {} UI.w.hidden = true; UI.w.classList.remove('vmini'); document.body.classList.remove('voice-open'); }
 
 /* floating mic on every screen: one tap opens and starts listening; a quick second tap is ignored */
 const fab = el('button'); fab.id = 'vFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'مساعد أكلتنا'); fab.append(micSvg());

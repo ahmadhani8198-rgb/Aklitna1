@@ -13,6 +13,9 @@ const secret = e => e && e.cooked === false && e.how === 'random';
 const special = e => e && ['closed', 'invite', 'treat'].includes(e.how);
 const WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const SITE = 'https://ahmadhani8198-rgb.github.io/Aklitna1/index.html';
+/* the olive bubble: the app's mark and the assistant */
+const OLV = '<svg class="olv" viewBox="20 8 68 80" aria-hidden="true"><path d="M54 26 C74 26 84 40 84 54 C84 70 70 80 54 80 C49 80 45 79 41 77 L28 84 L32 71 C26 66 24 60 24 54 C24 38 36 26 54 26Z" fill="#3B5A20"/><ellipse cx="46" cy="44" rx="9" ry="5" fill="#fff" opacity=".22" transform="rotate(-25 46 44)"/><path d="M58 27 C60 16 72 10 82 12 C78 22 68 28 58 27Z" fill="#6F9A35"/><path d="M58 27 C66 20 74 15 82 12" stroke="#2B4416" stroke-width="1.3" fill="none"/><path d="M44 50 v8 M50 46 v16 M56 42 v24 M62 46 v16 M68 50 v8" stroke="#F3CE7A" stroke-width="3.4" stroke-linecap="round"/></svg>';
+const olv = () => { const t = document.createElement('template'); t.innerHTML = OLV; return t.content.firstChild; };
 function btn(cls, kids, fn, label) {
   const b = el('button', cls); b.type = 'button';
   (Array.isArray(kids) ? kids : [kids]).forEach(k => { if (k != null) b.append(typeof k === 'string' ? document.createTextNode(k) : k); });
@@ -44,28 +47,42 @@ function buildNav() {
   const badge = $('navShopN');
   nav.replaceChildren();
   TABS.forEach(([v, ic, t]) => {
-    if (v === 'mic') { const w = el('div', 'nmic'); const f = $('vFab'); if (f) w.append(f); else w.append(btn('vfab2', I('microphone'), () => window.Voice && Voice.open({listen: true}), 'المساعد')); nav.append(w); return; }
+    if (v === 'mic') { const w = el('div', 'nmic'); const f = $('vFab'); if (f) { f.replaceChildren(olv()); w.append(f); } else w.append(btn('vfab2', I('microphone'), () => window.Voice && Voice.open({listen: true}), 'المساعد')); nav.append(w); return; }
     const sp = el('span'); sp.append(I(ic)); if (v === 'shop' && badge) sp.append(badge);
     const b = btn('', [sp, el('b', null, t)], () => A.showView(v)); b.dataset.v = v; nav.append(b);
   });
 }
 const SUBS = {days: 'house', foods: 'house'};
-const TITLES = {shop: 'الطلبية', wallet: 'الدفتر', house: 'البيت', days: 'شو طبخنا', foods: 'أكلاتنا'};
+const TITLES = {shop: 'الطلبية 🛒', wallet: 'الدفتر 📒', house: 'البيت 🏡', days: 'شو طبخنا 📅', foods: 'أكلاتنا 🍲'};
+/* the houses live on top, as tabs, with the olive next to them */
+function houseTabs() {
+  let row = $('sHouses');
+  if (!row) { row = el('div', 'shouses'); row.id = 'sHouses'; const h = document.querySelector('header.top'); h.parentNode.insertBefore(row, h); }
+  const P = X().prof ? X().prof() : {map: {}}, ids = Object.keys(P.map || {}), cur = S().link && S().link.house_id;
+  const kids = [el('span', 'slogo')]; kids[0].append(olv());
+  if (linked()) {
+    (ids.length ? ids : [cur]).forEach(id => { const b = btn('htab' + (id === cur ? ' on' : ''), (X().houseLabel && X().houseLabel(id)) || 'بيتنا', id === cur ? null : () => T() && Together.switchTo(id, location.hash || '#home')); kids.push(b); });
+    kids.push(btn('htab add', '+', () => { const c = $('hsChip'); if (c) c.click(); }, 'زيد بيت أو بدّل'));
+  }
+  row.replaceChildren(...kids);
+}
 function head(v) {
   buildNav();
   const t = $('vTitle'), sub = $('sub');
   if (v === 'home') {
     const h = new Date().getHours(), nm = (X().myName && S().link && S().link.name) || S().myName || '';
     t.textContent = (h < 12 ? 'صباح الخير' : 'مسا الخير') + (nm ? ' يا ' + nm : '');
-  } else t.textContent = v === 'foods' && S().role === 'husband' ? 'ذوقي' : TITLES[v] || 'أكلتنا';
+    t.textContent += ' 👋';
+  } else t.textContent = v === 'foods' && S().role === 'husband' ? 'ذوقي 😋' : v === 'house' && hsub === 'set' ? 'الإعدادات ⚙️' : v === 'house' && hsub === 'fam' ? 'العيلة 👨‍👩‍👧' : v === 'house' && hsub === 'me' ? 'أنا' : TITLES[v] || 'أكلتنا';
+  houseTabs();
   sub.textContent = ''; sub.hidden = true;
   document.querySelectorAll('nav.bar button[data-v]').forEach(b => { const on = b.dataset.v === (SUBS[v] || v); b.setAttribute('aria-current', on ? 'page' : 'false'); });
   const wb = document.querySelector('nav.bar button[data-v="wallet"]'); if (wb) wb.hidden = !(Perms.can('wallet_view') || Perms.can('wallet_add'));
   /* the house chip is always there once the phone is linked: ● بيتي ▾ */
-  const c = $('hsChip'); if (c && linked() && !(X().houseCount && X().houseCount() > 1)) { c.hidden = false; c.textContent = (X().houseLabel ? X().houseLabel(S().link.house_id) : 'بيتي') + ' ▾'; c.classList.add('hsdot'); }
+  const c = $('hsChip'); if (c && false) { c.hidden = false; c.textContent = (X().houseLabel ? X().houseLabel(S().link.house_id) : 'بيتي') + ' ▾'; c.classList.add('hsdot'); }
   /* back from a page that lives inside البيت */
   let bk = $('sBack');
-  if (!bk) { bk = btn('sback', ['‹ ', 'رجوع'], () => { if (hsub) { hsub = ''; drawHouse(); } else A.showView('house'); }); bk.id = 'sBack'; document.querySelector('#top .hbtns').prepend(bk); }
+  if (!bk) { bk = btn('sback', ['‹ ', 'رجوع'], () => { if (hsub === 'adv') { hsub = 'set'; A.showView('house'); } else if (hsub) { hsub = ''; A.showView('house'); } else A.showView('house'); }); bk.id = 'sBack'; document.querySelector('#top .hbtns').prepend(bk); }
   bk.hidden = !(SUBS[v] || (v === 'house' && hsub));
   if (SUBS[v] || (v === 'house' && hsub)) { if (c) c.hidden = true; }
   if (v === 'house') { drawHouse(); }
@@ -91,16 +108,18 @@ function mealLine(t) {
   if (e.how === 'treat') return e.food + ' · عزومة';
   return e.food + (e.sides && e.sides.length ? ' + ' + e.sides.join(' و') : '');
 }
+const TEMO = {lunch: '🍲', dinner: '🍳', sweet: '🍮'};
 function otherRows(box, main, eater) {
-  const rows = el('div', 'scard srows');
+  const g = el('div', 'stiles');
   A.TYPE_KEYS.filter(t => t !== main).forEach(t => {
     const e = entry(t), tn = A.TYPES[t].n;
-    const r = btn('srow', [el('small', null, tn), el('span', e ? 'sv' : 'sv wait', e ? (eater && e && !e.hRevealed && !special(e) ? 'مفاجأة 🎁' : mealLine(t)) : eater ? 'لسا ما انختار' : 'لسا ما اخترتي'), e || eater ? I('chevron-left', 'sch') : el('b', 'sgo', 'اختاري')], () => { sel = t; A.render(); window.scrollTo(0, 0); });
-    r.dataset.t = t; rows.append(r);
+    const sub = e ? (eater && !e.hRevealed && !special(e) ? 'مفاجأة 🎁' : mealLine(t)) : eater ? 'لسّا ما تحدّد' : 'لسّا ما اخترتي';
+    const r = btn('stile t-' + t + (e || eater ? '' : ' tnone'), [el('span', 'tem', TEMO[t]), el('b', null, tn), el('small', null, sub)], () => { sel = t; A.render(); window.scrollTo(0, 0); });
+    r.dataset.t = t; g.append(r);
   });
-  box.append(rows);
+  box.append(g); return g;
 }
-function shopCard(box, eater) {
+function shopCard(box, eater, into) {
   const items = (S().shop && S().shop.items) || [], left = items.filter(i => !i.done);
   const tk = T() && Together.ticks && linked() && left.length && !eater ? Together.ticks(null) : null;
   const sub = el('small');
@@ -108,13 +127,12 @@ function shopCard(box, eater) {
   else if (eater) sub.textContent = left.length + (left.length === 1 ? ' غرض: ' : ' أغراض: ') + left.slice(0, 3).map(i => i.t).join('، ') + (left.length > 3 ? '…' : '');
   else {
     sub.append(document.createTextNode(left.length + (left.length === 1 ? ' غرض' : ' أغراض')));
-    if (tk && tk.c !== 'sent') { sub.append(document.createTextNode(' · '), el('b', 'tk ' + tk.c, tk.t), document.createTextNode(' ' + (tk.c === 'seen' ? 'شافها ' : 'وصلت لـ') + (tk.who.map(r => r.n).filter(Boolean).join(' و') || ''))); }
-    else if (tk) sub.append(document.createTextNode(' · ✓ انبعتت'));
+    if (tk && tk.c !== 'sent') sub.append(document.createTextNode(' · '), el('b', 'tk ' + tk.c, tk.t), document.createTextNode(' ' + (tk.c === 'seen' ? 'شافها ' : 'وصلت لـ') + (tk.who.map(r => r.n).filter(Boolean).join(' و') || '')));
+    else if (tk) sub.append(document.createTextNode(' · ✓ وصلت'));
   }
-  const ic = el('span', 'sico'); ic.append(I('paper-bag'));
-  const c = btn('scard sshop' + (eater && left.length ? ' hot' : ''), [ic, el('div', 'stx'), I('chevron-left', 'sch')], () => A.showView('shop'));
-  c.children[1].append(el('b', null, eater && left.length ? 'الطلبية بستناك' : 'الطلبية'), sub);
-  box.append(c);
+  const c = btn('stile wide t-shop' + (eater && left.length ? ' hot' : ''), [el('span', 'tem', '🛍️'), el('b', null, eater && left.length ? 'الطلبية بستناك' : 'الطلبية'), sub], () => A.showView('shop'));
+  c.classList.add('sshop');
+  (into || box).append(c);
 }
 function recentRow(box) {
   const tk = A.keyOf(A.today()), keys = Object.keys(S().plan).filter(k => k < tk).sort().reverse(), names = [];
@@ -131,13 +149,14 @@ function cookHome(box) {
   c.append(kick);
   if (!e) {
     c.classList.add('ask');
+    if (has && can) { const wa = el('div', 'swheel'); const mid = el('span'); mid.append(olv()); wa.append(mid); c.append(wa); }
     c.append(el('h2', 'sq', has ? 'شو نطبخ اليوم؟' : 'لسا ما في أكلات ' + tn));
     if (!can) c.append(el('p', 'snote', 'اختيار الأكل مش من صلاحياتك بهالبيت.'));
     else if (!has) c.append(btn('sbtn pri', ['زيدي أكلات'], () => A.showView('foods')));
     else {
-      c.append(btn('sbtn pri', [I('wheel'), 'لفّي العجلة'], () => openWheel(t)), btn('sbtn sec', [I('hand-finger'), 'أنا بختار'], () => A.openChoose(t)),
-        btn('slink', 'ما في طبخ اليوم؟', () => openNoCook(t)));
-      c.lastChild.id = 'sNoCook'; c.children[2].id = 'sWheel'; c.children[3].id = 'sHand';
+      const bw = btn('sbtn pri', [I('wheel'), 'لفّي العجلة'], () => openWheel(t)), bh = btn('sbtn sec', [I('hand-finger'), 'أنا بختار'], () => A.openChoose(t)), bn = btn('slink', 'ما في طبخ اليوم؟', () => openNoCook(t));
+      bw.id = 'sWheel'; bh.id = 'sHand'; bn.id = 'sNoCook'; c.append(bw, bh, bn);
+      const wa = c.querySelector('.swheel'); if (wa) { wa.style.cursor = 'pointer'; wa.onclick = () => openWheel(t); }
     }
   } else if (secret(e)) {
     c.append(big('🎁'), el('h2', 'sq', 'مفاجأة!'), el('p', 'snote', 'العجلة اختارت، بس لسا ما شفتيها'), btn('sbtn pri', [I('player-play'), 'اكشفيها'], () => A.cook(t)));
@@ -159,8 +178,8 @@ function cookHome(box) {
     if (linked()) c.append(btn('slink', '🔔 ذكّريهم', () => Together.nudge(t)));
   }
   box.append(c);
-  otherRows(box, t, false);
-  shopCard(box, false);
+  const g = otherRows(box, t, false);
+  shopCard(box, false, g);
   recentRow(box);
 }
 function eaterHome(box) {
@@ -170,7 +189,7 @@ function eaterHome(box) {
   const t = sel, e = entry(t), tn = A.TYPES[t].n, by = (e && e.meta && e.meta.by) || (X().cookName && X().cookName()) || 'البيت';
   const c = el('article', 'scard smain'); c.dataset.t = t;
   c.append(el('div', 'skick', tn + ' اليوم'));
-  if (!e) { c.classList.add('ask'); c.append(big('🍽️'), el('h2', 'sq', 'لسا ما انختار'), el('p', 'snote', linked() ? 'أول ما ينختار بيوصلك إشعار 🔔' : 'اربط مع البيت من تاب البيت')); }
+  if (!e) { c.classList.add('ask'); c.append(big('🍽️'), el('h2', 'sq', ((X().cookName && X().cookName()) || 'الطبّاخة') + ' لسّا ما اختارت'), el('p', 'snote', linked() ? 'أول ما تختار بيوصلك إشعار 🔔' : 'اربط جوالك مع البيت من صفحة البيت')); }
   else if (gift(t)) { c.append(big('🎁'), el('h2', 'sq', 'مفاجأة من ' + by), btn('sbtn pri', [I('player-play'), 'اكشف شو هو'], () => A.cook(t))); }
   else if (special(e)) {
     const m = e.meta || {};
@@ -185,8 +204,8 @@ function eaterHome(box) {
     }
   }
   box.append(c);
-  shopCard(box, true);
-  otherRows(box, t, true);
+  const g = otherRows(box, t, true);
+  shopCard(box, true, g); g.prepend(g.lastChild);
 }
 function home(box) { box.classList.add('simplehome'); if (A.eater()) eaterHome(box); else cookHome(box); return true; }
 
@@ -263,7 +282,7 @@ function shop() {
   if (ul && !ul.dataset.folded) {
     const got = [...ul.querySelectorAll(':scope > li')].filter(li => { const cb = li.querySelector('input[type=checkbox]'); return cb && cb.checked; });
     if (got.length) {
-      const d = el('details', 'sgot'); d.append(el('summary', null, 'انشرى (' + got.length + ')'));
+      const d = el('details', 'sgot'); d.append(el('summary', null, 'اشتريناهم (' + got.length + ')'));
       const u2 = el('ul', 'shop'); got.forEach(li => u2.append(li)); d.append(u2);
       const tl = ul.querySelector('li.ticks'); (tl || null) ? ul.insertBefore(d, tl) : ul.append(d);
     }
@@ -299,23 +318,50 @@ function drawHouse() {
   if (hsub === 'fam') { famPage(m); return; }
   if (hsub === 'me') { mePage(m); return; }
   if (hsub === 'phone') { phonePage(m, false); return; }
+  if (hsub === 'set') { setPage(m); return; }
   const s = S(), nm = (s.link && s.link.name) || s.myName || '';
   if (!linked() && window.Cloud && Cloud.ready()) {
     const c = el('div', 'scard slinkcard');
     c.append(el('b', null, 'البيت لسا مش مربوط'), el('p', 'snote', 'اربطوا الجوالات عشان الطلبية والأكل يوصلوا لكل العيلة.'), btn('sbtn pri', 'اربط البيت', () => onboard('house')));
     m.append(c);
   }
-  const g1 = el('div', 'scard hgroup');
+  const me = btn('scard hme', [el('span', 'sav big', avatar(s.role)), el('div', 'stx'), el('span', 'hedit', 'تعديل')], () => { hsub = 'me'; A.showView('house'); });
+  me.id = 'hMe'; me.children[1].append(el('b', null, nm || 'أنا'), el('small', null, [roleName(s.role), (X().houseLabel && s.link && X().houseLabel(s.link.house_id)) || ''].filter(Boolean).join(' · ')));
   const mem = (s.mem || []).filter(x => !x.me).map(x => x.name).filter(Boolean);
-  g1.append(hrow('user', 'أنا', [nm, roleName(s.role)].filter(Boolean).join(' · ') || 'اسمك ودورك', () => { hsub = 'me'; A.showView('house'); }, 'hMe'));
-  if (linked()) g1.append(hrow('users', 'العيلة والصلاحيات', (mem.length ? mem.slice(0, 3).join('، ') + ' · ' : '') + 'ادعي حدا', () => { hsub = 'fam'; A.showView('house'); }, 'hFam'));
-  if (S().role !== 'son') g1.append(hrow('list', S().role === 'husband' ? 'ذوقي بالأكل' : 'أكلاتنا', (S().foods || []).length + ' أكلة' + (S().role === 'husband' ? '' : ' · زيد من أكلات المنطقة'), () => A.showView('foods'), 'hFoods'));
-  g1.append(hrow('clock', 'شو طبخنا', 'الأيام اللي فاتت والأكثر طبخاً', () => A.showView('days'), 'hDays'));
-  const g2 = el('div', 'scard hgroup'), st = el('small', 'pstat');
-  const pr = hrow('device-mobile', 'حالة الجوال', '', () => { hsub = 'phone'; A.showView('house'); }, 'hPhone'); pr.querySelector('small').replaceWith(st);
-  permState().then(p => { st.replaceChildren(...stateBits(p)); }).catch(() => {});
-  g2.append(pr, hrow('adjustments', 'متقدّم', 'الأصوات، النسخة، الفحص، ربط بيت الأهل', () => { hsub = 'adv'; A.showView('house'); if (T()) Together.renderHouse(); }, 'hAdv'));
-  m.append(g1, g2);
+  const tile = (cls, e, t, sub, fn, id) => { const b = btn('htile ' + cls, [el('span', 'tem', e), el('b', null, t), el('small', null, sub)], fn); if (id) b.id = id; return b; };
+  const g = el('div', 'htiles');
+  if (linked()) g.append(tile('t-fam', '👨‍👩‍👧', 'العيلة', mem.length ? mem.slice(0, 2).join('، ') + ' · ادعي' : 'ادعي حدا', () => { hsub = 'fam'; A.showView('house'); }, 'hFam'));
+  g.append(tile('t-houses', '🏠', 'بيوتي', (X().houseCount && X().houseCount() > 1) ? X().houseCount() + ' بيوت' : 'زيد بيت الأهل', () => { const c = $('hsChip'); if (c) c.click(); }, 'hHouses'));
+  if (S().role !== 'son') g.append(tile('t-foods', '🍲', S().role === 'husband' ? 'ذوقي' : 'أكلاتنا', (S().foods || []).length + ' أكلة', () => A.showView('foods'), 'hFoods'));
+  g.append(tile('t-days', '📅', 'شو طبخنا', 'آخر 30 يوم', () => A.showView('days'), 'hDays'));
+  const set = btn('scard hrow2', [el('span', 'tem', '⚙️'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'set'; A.showView('house'); });
+  set.id = 'hSet'; set.children[1].append(el('b', null, 'الإعدادات'), el('small', null, 'الإشعارات، المايك، الأصوات'));
+  m.append(me, g, set);
+}
+/* the settings, simple: four switches and "if something's wrong" */
+function setPage(m) {
+  const row = (e, t, sub, on, fn, id) => {
+    const l = el('label', 'scard tgc'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!on; cb.id = id; cb.onchange = () => fn(cb);
+    const tx = el('div', 'stx'); tx.append(el('b', null, t), el('small', null, sub));
+    l.append(el('span', 'tem', e), tx, cb, el('i', 'sw')); return l;
+  };
+  const box = el('div', 'tgs'); m.append(box);
+  const tapOn = (() => { try { return localStorage.getItem('aklatna-tapsound') !== 'off'; } catch (e) { return true; } })();
+  const cardOn = (() => { try { return localStorage.getItem('aklatna-vcard') !== 'off'; } catch (e) { return true; } })();
+  const perm = k => async cb => { if (cb.checked) { await ask(k); setTimeout(draw, 900); setTimeout(draw, 3000); } else { cb.checked = true; toast('بتطفيها من إعدادات الجوال نفسه'); } };
+  const draw = async () => {
+    const p = await permState().catch(() => ({}));
+    const L = [row('🔔', 'الإشعارات', 'لما حدا يطلب أو يختار', p.notif, perm('notif'), 'sNotif'), row('🎤', 'المايك', 'عشان المساعد', p.mic, perm('mic'), 'sMic')];
+    if (p.native) L.push(row('🪟', 'فوق التطبيقات', 'المساعد من أي مكان', p.overlay, perm('overlay'), 'sOver'));
+    L.push(row('🔊', 'الأصوات', 'ضغطات خفيفة ونغمة المايك', tapOn, cb => { try { localStorage.setItem('aklatna-tapsound', cb.checked ? 'on' : 'off'); } catch (e) {} }, 'sSound'));
+    L.push(row('💬', 'كرت النتيجة', 'بعد ما تحكي: كرت صغير فوق 5 ثواني', cardOn, cb => { try { localStorage.setItem('aklatna-vcard', cb.checked ? 'on' : 'off'); } catch (e) {} if (window.NativeBase) try { NativeBase(); } catch (e) {} }, 'sCard'));
+    box.replaceChildren(...L);
+  };
+  draw();
+  const help = btn('scard hhelp', [el('span', 'tem', '🩺'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'adv'; A.showView('house'); if (T()) Together.renderHouse(); });
+  help.id = 'hAdv'; help.children[1].append(el('b', null, 'إذا في مشكلة'), el('small', null, 'افحص الربط · زامن · النسخة ' + ((T() && Together.APP_VER) || '')));
+  m.append(help);
+  document.addEventListener('visibilitychange', function f() { if (!box.isConnected) { document.removeEventListener('visibilitychange', f); return; } if (document.visibilityState === 'visible') draw(); });
 }
 function stateBits(p) {
   const L = [['الإشعارات', p.notif], ['المايك', p.mic]]; if (p.native) L.push(['الظهور فوق التطبيقات', p.overlay]);
@@ -329,7 +375,7 @@ function mePage(m) {
   const save = btn('sbtn pri', 'احفظ', async () => {
     const v = inp.value.trim(); s.myName = v;
     if (s.link) { s.link.name = v; try { await Cloud.rpc('set_my_name', {p_house: s.link.house_id, p_name: v}); } catch (e) {} }
-    A.save(); toast('انحفظ ✅'); hsub = ''; A.showView('house');
+    A.save(); toast('تم الحفظ ✅'); hsub = ''; A.showView('house');
   });
   c.append(save);
   if (!linked()) c.append(btn('slink', 'غيّر دوري', () => onboard('role')));
@@ -349,7 +395,7 @@ function inviteLink() {
 async function sendInvite() {
   const link = inviteLink(); if (!link) return;
   const hn = (X().houseLabel && X().houseLabel(S().link.house_id)) || 'بيتنا';
-  const text = 'تعال انضم لـ' + hn + ' على أكلتنا 🍲\nمن هون منختار الأكل ومنبعت الطلبيات:\n' + link;
+  const text = 'تعال انضم لـ' + hn + ' على أكلتنا 🍲\nمن هون بنختار الأكل وبنبعت الطلبيات:\n' + link;
   if (window.NativeShareText) { try { await NativeShareText(text); return; } catch (e) {} }
   if (navigator.share) { try { await navigator.share({text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
@@ -366,7 +412,7 @@ function famPage(m) {
     (ms || []).filter(x => { const k = x.uid || (x.role + '|' + x.name); if (seen.has(k)) return false; seen.add(k); return true; }).forEach(x => {
       const p = permsOf(x), nOn = Object.values(p).filter(Boolean).length;
       const r = btn('hrow fam', [el('span', 'sav', avatar(x.role)), el('div', 'stx'), parent() && !x.me && x.uid ? I('chevron-left', 'sch') : el('i')], parent() && !x.me && x.uid ? () => editMember(x) : null);
-      r.children[1].append(el('b', null, (x.name || 'بدون اسم') + (x.me ? ' (إنت)' : '')), el('small', null, roleName(x.role) + ' · ' + nOn + ' من ' + PERMS.length + ' صلاحيات'));
+      r.children[1].append(el('b', null, (x.name || 'بدون اسم') + (x.me ? ' (إنت)' : '')), el('small', null, (x.perms && x.perms.both ? 'بطبخ وبتسوّق' : ROLE_N[x.role] || '') + ' · ' + nOn + ' من ' + PERMS.length + ' صلاحيات'));
       list.append(r);
     });
     if (!list.children.length) list.append(el('p', 'snote', 'لسا ما في حدا غيرك. ادعيهم من تحت 👇'));
@@ -375,8 +421,8 @@ function famPage(m) {
   if (window.Cloud && linked() && Date.now() - (famPage.t || 0) > 20000) famPage.t = Date.now(), Cloud.info(s.link.house_id).then(i => { if (!i) return; s.mem = i.members || []; A.save(); if (hsub === 'fam') draw(s.mem); }).catch(() => {});
 }
 function editMember(x) {
-  const sh = sheet('sPermSh', (x.name || 'بدون اسم')), p = permsOf(x), roles = [['wife', 'بطبخ'], ['husband', 'بتسوّق'], ['son', 'باكل بس'], ['daughter', 'بنت']];
-  let role = x.role;
+  const sh = sheet('sPermSh', (x.name || 'بدون اسم')), p = permsOf(x), roles = [['wife', 'بطبخ'], ['husband', 'بتسوّق'], ['both', 'الاتنين'], ['son', 'باكل بس'], ['daughter', 'بنت']];
+  let role = x.perms && x.perms.both ? 'both' : x.role;
   const rg = el('div', 'schips');
   roles.forEach(([k, n]) => { const b = btn('schip' + (k === role ? ' on' : ''), n, () => { role = k; [...rg.children].forEach(c => c.classList.toggle('on', c === b)); }); rg.append(b); });
   sh.card.append(el('label', null, 'دوره'), rg, el('label', null, 'شو بيقدر يعمل'));
@@ -385,9 +431,11 @@ function editMember(x) {
   sh.card.append(box);
   const save = btn('sbtn pri', 'احفظ', async () => {
     const np = {}; box.querySelectorAll('input').forEach(cb => { np[cb.dataset.k] = cb.checked; });
+    if (role === 'both') np.both = true;
+    const rr = role === 'both' ? 'wife' : role;
     try {
-      await Cloud.rpc('set_member', {p_house: S().link.house_id, p_user: x.uid, p_perms: np, p_role: role !== x.role ? role : null, p_remove: false});
-      x.perms = np; x.role = role; A.save(); sh.close(); toast('انحفظ ✅'); drawHouse();
+      await Cloud.rpc('set_member', {p_house: S().link.house_id, p_user: x.uid, p_perms: np, p_role: rr !== x.role ? rr : null, p_remove: false});
+      x.perms = np; x.role = rr; A.save(); sh.close(); toast('تم الحفظ ✅'); drawHouse();
     } catch (e) { toast(/function|does not exist|schema/i.test(String(e && e.message)) ? 'لازم يتشغّل ملف SQL v47 بـ Supabase أول' : 'ما قدرت أحفظ، جرّب كمان شوي'); }
   });
   const rm = btn('slink danger', 'طلّعه من البيت', async () => {
@@ -413,7 +461,7 @@ async function ask(k) {
   const P = NAK();
   if (P && P.askPerm) { try { await P.askPerm({kind: k}); } catch (e) {} if (k === 'notif') try { await X().askPush(false); } catch (e) {} return; }
   if (k === 'notif') { try { await X().askPush(true); } catch (e) {} return; }
-  if (k === 'mic') { try { const st = await navigator.mediaDevices.getUserMedia({audio: true}); st.getTracks().forEach(t => t.stop()); } catch (e) { toast('ما انسمح المايك. فعّله من إعدادات المتصفح'); } return; }
+  if (k === 'mic') { try { const st = await navigator.mediaDevices.getUserMedia({audio: true}); st.getTracks().forEach(t => t.stop()); } catch (e) { toast('المايك مش مسموح. فعّله من إعدادات المتصفح'); } return; }
   if (k === 'overlay' && P && P.setFloat) { try { await P.setFloat({on: true}); } catch (e) {} }
 }
 function phonePage(m, first, done) {
@@ -450,7 +498,7 @@ function drawDays() {
   const st = el('div', 'scard sstats');
   [[String(cooked), 'طبخة'], [String(rest), 'راحة'], [liked ? '😍' : fav ? '⭐' : '—', liked || fav || 'لسا']].forEach(([b, s]) => { const d = el('div'); d.append(el('b', null, b), el('small', null, s)); st.append(d); });
   const ls = el('div', 'scard hgroup');
-  if (!list.length) ls.append(el('p', 'snote', 'لسا فاضي. أول ما تختاروا أكلة بتنكتب هون.'));
+  if (!list.length) ls.append(el('p', 'snote', 'لسا فاضي. أول ما تختاروا أكلة بتظهر هون.'));
   list.forEach(([k, t, e], i) => {
     const r = el('div', 'drow'), tx = el('div', 'stx');
     const nm = e.how === 'closed' ? 'راحة — ' + ((e.meta && e.meta.reason) || '').replace(/^\S+\s/, '') : e.how === 'invite' ? 'معزومين عند ' + ((e.meta && e.meta.host) || 'الأهل') : e.food;
@@ -464,7 +512,14 @@ function drawDays() {
 /* ================= أول مرة: ترحيب، مين إنت، البيت ================= */
 let ob = null;
 let INV = null;
-try { const q = new URLSearchParams(location.search), j = q.get('j'); if (j) { INV = {code: j.replace(/\D/g, ''), hn: q.get('hn') || '', by: q.get('by') || ''}; history.replaceState(null, '', location.pathname + (location.hash || '#home')); } } catch (e) {}
+try { const q = new URLSearchParams(location.search), j = q.get('j');
+  /* an invite link opened in Chrome on Android: hand it to the app if it's installed (falls back to this page with &web=1) */
+  const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  if (j && !native && /Android/i.test(navigator.userAgent) && !q.get('web')) {
+    const back = location.origin + location.pathname + location.search + '&web=1' + (location.hash || '');
+    location.replace('intent://join?' + location.search.slice(1) + '#Intent;scheme=aklatna;package=com.aklatna.app;S.browser_fallback_url=' + encodeURIComponent(back) + ';end');
+  }
+  if (j) { INV = {code: j.replace(/\D/g, ''), hn: q.get('hn') || '', by: q.get('by') || ''}; history.replaceState(null, '', location.pathname + (location.hash || '#home')); } } catch (e) {}
 function onboard(start) {
   if (ob && $('sOnb') && !$('sOnb').hidden) return;   /* already open */
   ob = {step: start === 'house' ? 'house' : start === 'role' ? 'role' : 'hello', role: S().role || '', both: !!S().both, name: (S().link && S().link.name) || S().myName || '',
@@ -514,8 +569,8 @@ function drawOb() {
   } else if (ob.step === 'house') {
     pane.append(dots(2));
     const err = el('p', 'oerr'), busy = b => pane.querySelectorAll('button,input').forEach(x => { x.disabled = b; });
-    const finish = me => { const s = S(); s.link = me; if (X().firstProfile) X().firstProfile(me); A.save(); try { X().goLive(); X().loadInfo(); } catch (e) {} if (T()) Together.sync(true); ob.step = ob.join ? 'phone' : 'invite'; drawOb(); };
-    const fail = e => { busy(false); const m = String(e && e.message || e); err.textContent = /wrong code/.test(m) ? 'الكود غلط أو البيت انحذف' : navigator.onLine === false ? 'ما في نت. هالخطوة بدها نت.' : 'ما زبط: ' + m; };
+    const finish = me => { const s = S(); s.link = me; if (X().firstProfile) X().firstProfile(me); A.save(); if (s.both && window.Cloud) setTimeout(async () => { try { await Cloud.rpc('set_member', {p_house: me.house_id, p_user: await Cloud.uid(), p_perms: {both: true}, p_role: null, p_remove: false}); } catch (e) {} }, 600); try { X().goLive(); X().loadInfo(); } catch (e) {} if (T()) Together.sync(true); ob.step = ob.join ? 'phone' : 'invite'; drawOb(); };
+    const fail = e => { busy(false); const m = String(e && e.message || e); err.textContent = /wrong code/.test(m) ? 'الكود غلط أو البيت محذوف' : navigator.onLine === false ? 'ما في نت. هالخطوة بدها نت.' : 'ما زبط: ' + m; };
     if (ob.join && ob.join.code) {
       pane.append(el('h1', 'otitle', 'انضم للبيت'));
       const c = el('div', 'scard ojoin'); c.append(el('span', 'soe', '🏠'), el('div', 'stx')); c.lastChild.append(el('b', null, ob.join.hn || 'بيت على أكلتنا'), el('small', null, (ob.join.by ? 'دعاك ' + ob.join.by + ' · ' : '') + 'كود ' + ob.join.code));

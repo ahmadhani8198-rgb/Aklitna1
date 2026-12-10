@@ -10,7 +10,7 @@ const T = () => window.Together, A = window.App;
 let lastToken = '', lastErr = '';
 
 async function channel() {
-  try { await P.createChannel({id: 'aklatna_news', name: 'أخبار البيت', description: 'طلبيات، شو انطبخ، عزايم', importance: 5, visibility: 1, vibration: true, lights: true, lightColor: '#4C8A2B'}); } catch (e) {}
+  try { await P.createChannel({id: 'aklatna_news', name: 'أخبار البيت', description: 'طلبيات، شو طبخنا، عزايم', importance: 5, visibility: 1, vibration: true, lights: true, lightColor: '#4C8A2B'}); } catch (e) {}
 }
 async function enable(ask) {
   const linked = T() && T().linked && T().linked();
@@ -75,7 +75,7 @@ function base() {
   });
   let mode = 'ask'; try { mode = localStorage.getItem('aklatna-housemode') === 'current' ? 'current' : 'ask'; } catch (e) {}
   return {name: (X().myName && X().myName()) || '', catalog: E() && E().items ? E().items().map(x => x.n) : [], order, houses,
-    house_mode: mode, current: (A.S.link && A.S.link.house_id) || ''};
+    house_mode: mode, current: (A.S.link && A.S.link.house_id) || '', vcard: (() => { try { return localStorage.getItem('aklatna-vcard') !== 'off'; } catch (e) { return true; } })()};
 }
 /* what the active house looks like right now (straight from the phone, before the server even knows) */
 function local() {
@@ -114,6 +114,7 @@ function push(force) {
   } catch (e) {}
 }
 setTimeout(() => { push(true); N.refreshWidgets().catch(() => {}); }, 2500);
+window.NativeBase = () => push(true);
 setInterval(() => { if (document.visibilityState === 'visible') push(false); }, 5000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(true); });
 /* the Android share sheet for a file the app made (the Excel statement) */

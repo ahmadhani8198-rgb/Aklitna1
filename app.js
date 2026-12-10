@@ -417,7 +417,7 @@ function render() {
   }
   const lg = $('log'); lg.replaceChildren();
   const keys = Object.keys(S.plan).filter(k => k <= tk && TYPE_KEYS.some(x => S.plan[k][x] && !(S.plan[k][x].cooked === false && S.plan[k][x].how === 'random'))).sort().reverse().slice(0, 21);
-  if (!keys.length) lg.append(el('li', 'dempty', 'الدفتر لسا فاضي. أول ما تختاروا أكلة بتنكتب هون.'));
+  if (!keys.length) lg.append(el('li', 'dempty', 'الدفتر لسا فاضي. أول ما تختاروا أكلة بتظهر هون.'));
   const HOWN = {random: 'عشوائي', hand: 'بإيدها', wheel: 'العجلة', treat: 'عزومة', invite: 'عزومة', closed: 'مسكّر'};
   keys.forEach(k => {
     const p = S.plan[k], li = el('li');
@@ -690,7 +690,7 @@ async function sendMeals() {
 }
 $('sendCopy').onclick = async () => {
   const ta = $('sendMsg');
-  try { await navigator.clipboard.writeText(ta.value); $('sendCopy').textContent = 'انسخت ✓'; } catch (e) { ta.focus(); ta.select(); $('sendCopy').textContent = 'حدد النص وانسخه'; }
+  try { await navigator.clipboard.writeText(ta.value); $('sendCopy').textContent = 'تم النسخ ✓'; } catch (e) { ta.focus(); ta.select(); $('sendCopy').textContent = 'حدد النص وانسخه'; }
   setTimeout(() => { $('sendCopy').textContent = 'انسخ'; }, 2000);
 };
 $('sendClose').onclick = () => $('sendDlg').close();
@@ -836,7 +836,7 @@ $('shopSend').onclick = async () => {
 };
 $('shopCopy').onclick = async () => {
   const ta = $('shopMsg');
-  try { await navigator.clipboard.writeText(ta.value); $('shopCopy').textContent = 'انسخت ✓'; }
+  try { await navigator.clipboard.writeText(ta.value); $('shopCopy').textContent = 'تم النسخ ✓'; }
   catch (e) { ta.focus(); ta.select(); $('shopCopy').textContent = 'حدد النص وانسخه'; }
   setTimeout(() => { $('shopCopy').textContent = 'انسخ'; }, 2000);
 };
@@ -913,7 +913,7 @@ function setHead() {
   $('vTitle').textContent = vName(view);
   document.body.dataset.v = view; document.body.dataset.role = S.role || '';
   if (view === 'home' && window.Home) { const h = Home.head(); $('vTitle').textContent = h.t; $('sub').textContent = h.s; }
-  else $('sub').textContent = view === 'home' ? (window.Together && Together.hLabel ? Together.hLabel() + ' · ' : '') + 'أكلات اليوم · ' + longDay(mealDate()) : view === 'foods' ? (S.role === 'husband' ? 'شو بتحب وشو ما بتحب' : 'كل الأكلات اللي بتحبوها') : view === 'days' ? 'دفتر المطبخ' : view === 'house' ? 'البيت والعيلة والربط' : view === 'wallet' ? 'مصاري البيت: شو دخل وشو طلع' : 'اللي لازم ينشرى';
+  else $('sub').textContent = view === 'home' ? (window.Together && Together.hLabel ? Together.hLabel() + ' · ' : '') + 'أكلات اليوم · ' + longDay(mealDate()) : view === 'foods' ? (S.role === 'husband' ? 'شو بتحب وشو ما بتحب' : 'كل الأكلات اللي بتحبوها') : view === 'days' ? 'دفتر المطبخ' : view === 'house' ? 'البيت والعيلة والربط' : view === 'wallet' ? 'مصاري البيت: شو دخل وشو طلع' : 'اللي لازم نشتريه';
   const fb = document.querySelector('nav.bar button[data-v="foods"]');
   if (window.Simple) { /* the new 4-tab bar draws itself */ }
   else if (window.ICON) {

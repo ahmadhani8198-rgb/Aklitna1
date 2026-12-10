@@ -288,3 +288,145 @@ body.simple .hact{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 body.simple .hbtn{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:18px!important;color:var(--ink)!important}
 body.simple .hbtn span{font-size:24px}
 body.simple .mail,body.simple #inbox .hcard{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+
+/* ===================== v48 · the final design: bold outlines, food colours, the olive ===================== */
+body.simple{--ol:#EC6526;--ol2:#D6561B;--olt:#FFE9DC;--cu:#EC6526;--bg:#F2F1EC;--card:#FFFFFF;--ink:#2E4A1F;--soft:#7A857B;--soft2:#99A39A;--line:rgba(46,74,31,.12);
+  --f1:#FFDC9A;--f2:#C8E3A4;--f3:#FFC3A6;--f4:#BFD9F5;--f5:#E7E1D3;--note:#FFE8A3;--bw:2.5px;--sh:0 4px 0 #2E4A1F;--sh3:0 3px 0 #2E4A1F;--r:24px}
+html body.simple[data-v][data-v][data-v],html body.simple[data-role][data-role][data-role],html:has(body.simple){background:#F2F1EC!important}
+body.simple .olv{width:100%;height:100%;display:block}
+/* houses on top */
+body.simple .shouses{display:flex;align-items:center;gap:7px;margin:2px 0 6px;overflow-x:auto;scrollbar-width:none}
+body.simple .slogo{width:30px;height:30px;flex:none;margin-left:2px}
+body.simple .htab{border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:900;background:#E2E5DD;color:var(--soft);white-space:nowrap}
+body.simple .htab.on{background:var(--ink);color:#fff}
+body.simple .htab.add{padding:6px 11px}
+body.simple #houseBar,body.simple #hsChip{display:none!important}
+body.simple .top h1,body.simple[data-v=home] .top h1{font-size:26px!important}
+/* the bar: a white capsule, the olive in the middle */
+body.simple nav.bar{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;border:var(--bw) solid var(--ink)!important;border-radius:24px!important;box-shadow:var(--sh)!important;padding:6px 4px 8px!important;grid-template-columns:1fr 1fr 86px 1fr 1fr}
+body.simple nav.bar button{color:var(--soft)!important;font-weight:800}
+body.simple nav.bar button span{padding:2px 12px;border-radius:12px}
+body.simple nav.bar button[aria-current=page]{color:var(--ink)!important}
+body.simple nav.bar button[aria-current=page] span{background:var(--ink)!important;color:#fff}
+body.simple #vFab,body.simple .vfab2{background:none!important;border:0!important;box-shadow:none!important;width:76px!important;height:76px!important;margin-top:-44px;padding:0!important;filter:drop-shadow(0 6px 8px rgba(46,74,31,.35))}
+body.simple #vFab .olv{width:76px;height:76px}
+body.simple main{padding-bottom:110px}
+/* blocks */
+body.simple .scard,body.simple button.scard{border:var(--bw) solid var(--ink)!important;border-radius:var(--r);box-shadow:var(--sh)}
+body.simple .sbtn{border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh3);border-radius:18px}
+body.simple .sbtn.pri{background:var(--ol);color:#fff}
+body.simple .sbtn.sec{background:#fff}
+body.simple .sbtn:active,body.simple .stile:active,body.simple .htile:active{transform:translateY(2px);box-shadow:0 1px 0 #2E4A1F}
+body.simple .slink{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* اليوم */
+body.simple .smain .skick{color:var(--soft)}
+body.simple .swheel{width:150px;height:150px;border-radius:50%;margin:4px auto 6px;border:3px solid var(--ink);position:relative;box-shadow:var(--sh);
+  background:conic-gradient(#EC6526 0 60deg,#FFDC9A 60deg 120deg,#98C35E 120deg 180deg,#BFD9F5 180deg 240deg,#FFC3A6 240deg 300deg,#3F6A22 300deg 360deg)}
+body.simple .swheel:before{content:"";position:absolute;top:-15px;left:50%;transform:translateX(-50%);border:10px solid transparent;border-top:17px solid var(--ink)}
+body.simple .swheel span{position:absolute;inset:40px;border-radius:50%;background:#FBF4E6;border:3px solid var(--ink);padding:9px}
+body.simple .smain.ask .sq{text-align:center}
+body.simple .stiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body.simple .stile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:var(--bw) solid var(--ink);border-radius:22px;box-shadow:var(--sh);padding:12px 14px;font:inherit;color:var(--ink);text-align:start;min-height:104px;justify-content:flex-end;background:#fff}
+body.simple .stile .tem{font-size:30px;line-height:1;margin-bottom:auto}
+body.simple .stile b{font-weight:900;font-size:17px}
+body.simple .stile small{color:#3E4A40;font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.simple .stile.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+body.simple .stile.wide .tem{margin:0;font-size:26px}
+body.simple .stile.wide small{flex-basis:100%;margin-right:36px}
+body.simple .stile.t-lunch{background:var(--f4)!important}body.simple .stile.t-dinner{background:var(--f2)!important}body.simple .stile.t-sweet{background:var(--f1)!important}body.simple .stile.t-shop{background:var(--f3)!important}
+body.simple .stiles{display:grid!important;grid-template-columns:1fr 1fr!important}body.simple .stiles>.stile{width:auto!important;margin:0!important;border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh)!important}body.simple .stiles>.stile.wide{grid-column:1/-1!important}
+body.simple .stile.tnone b:after{content:" · اختاري";color:var(--ol);font-size:13px}
+body.simple .srecent{background:#fff}
+body.simple .sdish{border-radius:18px}
+/* sheets */
+body.simple .scardsh{border:var(--bw) solid var(--ink);border-bottom:0}
+body.simple .sopt{border:var(--bw) solid var(--ink);box-shadow:var(--sh3)}
+body.simple .sopt:first-of-type .soe{background:var(--f1)}body.simple .sopt:nth-of-type(2) .soe{background:var(--f2)}
+body.simple .schip{border:var(--bw2,2px) solid var(--ink);box-shadow:var(--sh3);font-weight:900}
+body.simple .schips .schip:nth-child(4n+1){background:var(--f1)}body.simple .schips .schip:nth-child(4n+2){background:var(--f2)}body.simple .schips .schip:nth-child(4n+3){background:var(--f3)}body.simple .schips .schip:nth-child(4n+4){background:var(--f4)}
+body.simple .schips .schip.more{background:#fff!important}
+body.simple .stoggle i,body.simple .tgc .sw{width:50px;height:30px;border-radius:15px;border:var(--bw) solid var(--ink);background:#fff;position:relative;flex:none}
+body.simple .stoggle i:after,body.simple .tgc .sw:after{content:"";position:absolute;top:2px;right:2px;width:21px;height:21px;border-radius:50%;background:var(--ink);transition:right .2s}
+body.simple .stoggle input:checked + i,body.simple .tgc input:checked + .sw{background:#98C35E}
+body.simple .stoggle input:checked + i:after,body.simple .tgc input:checked + .sw:after{right:22px}
+/* الطلبية */
+body.simple .sadd{background:#fff}
+body.simple .sadd-go{background:#98C35E;color:var(--ink);border:var(--bw) solid var(--ink)}
+body.simple #shopBody{background:var(--note)!important;border:var(--bw) solid var(--ink)!important;border-radius:6px 24px 24px 24px!important;box-shadow:var(--sh)!important}
+body.simple #shopList li,body.simple #receiptBox .rlist li{border-bottom:2px dashed rgba(46,74,31,.2)!important}
+body.simple #shopList input,body.simple #receiptBox .rlist input{accent-color:var(--ink)}
+body.simple .sgot{background:rgba(255,255,255,.6);border:2px solid var(--ink)}
+body.simple #receiptBox .receipt{background:var(--note)!important;border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh)!important}
+body.simple #receiptBox .prog i.on{background:var(--ink)!important}
+body.simple #receiptBox .btn.bigok,body.simple #shopAll{background:var(--ol)!important;border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh3)!important}
+body.simple #wShopBtn{border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh3)!important;color:var(--ink)!important;background:var(--f3)!important}
+/* الدفتر */
+body.simple .wseg2 button{border-radius:999px;padding:5px 14px;border:2px solid var(--ink)!important;background:#fff;font-size:14px}
+body.simple .wseg2 button[aria-pressed=true]{background:var(--ink);color:#fff}
+body.simple .wmonth2{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:0 4px}
+body.simple .wmore{border:2px solid var(--ink)}
+body.simple .wbal{align-items:center;text-align:center;background:linear-gradient(135deg,#4E7F2B,#2E4A1F 80%);color:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--sh)}
+body.simple .wbal .wbig{color:#fff;direction:ltr;text-align:center;font-size:38px}
+body.simple .wbal small{color:#C9D3C8!important}
+body.simple .wring{width:116px;height:116px;border-radius:50%;background:conic-gradient(#EC6526 0 var(--p,260deg),rgba(255,255,255,.15) var(--p,260deg));display:grid;place-items:center;border:3px solid #fff}
+body.simple .wring span{width:76px;height:76px;border-radius:50%;background:#2E4A1F;border:3px solid #fff;display:grid;place-items:center;font-size:28px}
+body.simple .wbal .wbar{display:none}
+body.simple .wtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body.simple .wbtn{border:var(--bw) solid var(--ink);border-radius:18px;box-shadow:var(--sh3);padding:13px;font:inherit;font-weight:900;font-size:16px;color:var(--ink);background:#fff}
+body.simple .wbtn.out{background:var(--ol);color:#fff}
+body.simple .wled2{background:transparent;border:0;padding:0}
+body.simple .wled2 .wr{background:#fff;border:var(--bw) solid var(--ink)!important;border-radius:18px;box-shadow:var(--sh3);padding:9px 12px;margin-bottom:10px}
+body.simple .wled2 .we{border:2px solid var(--ink);background:var(--f2)}
+body.simple .wled2 .wr:nth-child(3n) .we{background:var(--f4)}body.simple .wled2 .wr:nth-child(3n+1) .we{background:var(--f1)}
+body.simple .wshoprow{border:var(--bw) dashed var(--ink)}
+body.simple .wcard2,body.simple .wstat,body.simple .wsc{border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh)!important;border-radius:22px!important}
+/* البيت */
+body.simple .hme{display:flex;align-items:center;gap:12px;background:var(--f5)}
+body.simple .sav.big{width:52px;height:52px;font-size:30px;background:#fff;border:2px solid var(--ink)}
+body.simple .hedit{border:2px solid var(--ink);border-radius:12px;padding:3px 10px;font-weight:900;font-size:12.5px;background:#fff}
+body.simple .htiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body.simple .htile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;min-height:112px;border:var(--bw) solid var(--ink);border-radius:24px;box-shadow:var(--sh);padding:12px 14px;font:inherit;color:var(--ink);text-align:start}
+body.simple .htile .tem{font-size:32px;margin-bottom:auto}
+body.simple .htile b{font-weight:900;font-size:16px}
+body.simple .htile small{color:#3E4A40;font-weight:700;font-size:12px}
+body.simple .t-fam{background:var(--f3)}body.simple .t-houses{background:var(--f2)}body.simple .t-foods{background:var(--f1)}body.simple .t-days{background:var(--f4)}
+body.simple .hrow2,body.simple .hhelp{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;background:#fff;padding:14px}
+body.simple .hrow2 .tem,body.simple .hhelp .tem,body.simple .tgc .tem{font-size:24px}
+body.simple .hhelp{background:var(--f4)}
+body.simple .tgs{display:flex;flex-direction:column;gap:12px}
+body.simple .tgc{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;background:#fff}
+body.simple .tgc input{position:absolute;opacity:0;pointer-events:none}
+body.simple .hgroup{background:#fff}
+/* شو طبخنا · أكلاتنا */
+body.simple .sstats{background:var(--f1)}
+body.simple .dnum{border:2px solid var(--ink);background:var(--f2)}
+body.simple[data-v=foods] .grid .tile{border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh3)!important;border-radius:20px!important}
+body.simple #chips .chip{border:2px solid var(--ink)!important}
+body.simple #chips .chip[aria-pressed=true]{background:var(--ink)!important}
+/* the old dialogs (pick by hand, reveal, shelf…) get the same look */
+body.simple dialog,body.simple .sheet>.card,body.simple .sheet .sc{border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh)!important;border-radius:26px 26px 0 0}
+body.simple dialog .go,body.simple .sheet .go{background:var(--ol)!important;border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh3)!important;color:#fff!important}
+body.simple .go,body.simple .q.main{background:var(--ol)!important;border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh3)!important}
+body.simple .pick .pf,body.simple .chooseGrid .pf,body.simple .ptile{border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh3)!important}
+body.simple .jar{border:2px solid var(--ink)!important}
+/* first run */
+body.simple .opane.hello{background:linear-gradient(180deg,#FFDC9A 0%,#F2F1EC 70%)}
+body.simple .ologo{color:var(--ink)}
+body.simple .orole{border:var(--bw) solid var(--ink);box-shadow:var(--sh3)}
+body.simple .orole.on{border:3px solid var(--ink);background:var(--f1)}
+body.simple .odots i.on{background:var(--ink)}
+body.simple .otitle{color:var(--ink)}
+body.simple .sonb input{border:var(--bw) solid var(--ink)}
+body.simple #sNoCook{margin-top:4px}
+body.simple .hbtn{border:var(--bw) solid var(--ink)!important;box-shadow:var(--sh)!important;border-radius:22px!important;color:var(--ink)!important}
+body.simple .hbtn.wish{background:var(--f5)!important}
+body.simple .hbtn:not(.wish){background:var(--f4)!important}
+body.simple .hbtn small{color:#3E4A40!important}
+/* active tab: the whole button turns olive */
+body.simple{--oliv:#3F6A22}
+body.simple nav.bar button{border-radius:18px!important;margin:0 3px;transition:background .2s,color .2s}
+body.simple nav.bar button span{background:none!important;padding:0!important}
+body.simple nav.bar button[aria-current=page]{background:var(--oliv)!important;color:#fff!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+body.simple nav.bar button[aria-current=page] span,body.simple nav.bar button[aria-current=page] svg{color:#fff!important;stroke:#fff}
+body.simple .htab.on,body.simple .wseg2 button[aria-pressed=true],body.simple #chips .chip[aria-pressed=true]{background:var(--oliv)!important;color:#fff!important}
+html body.simple nav.bar button[aria-current=page] > span,html body.simple nav.bar button > span{background:transparent!important;box-shadow:none!important}

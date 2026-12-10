@@ -316,12 +316,15 @@ function logPage() {
   const P = period(U.m), wrap = el('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px';
   const avail = r2(P.open + P.inn), frac = avail > 0 ? Math.min(1, Math.max(0, P.close / avail)) : 0;
   const bal = btn('wbal' + (P.close < 0 ? ' neg' : ''), '', () => openBalance(P));
-  const bar = el('div', 'wbar'), fill = el('i'); fill.style.width = Math.round(frac * 100) + '%'; bar.append(fill);
-  bal.append(el('small', null, P.close >= 0 ? 'ضايل معكم' : 'زايدين عن المحفظة'), el('b', 'wbig', fmt(Math.abs(P.close)) + ' ₪'), bar,
-    el('small', 'wline', 'صرفتوا ' + fmt(P.out) + ' · دخل ' + fmt(P.inn) + ' · أول الشهر ' + fmt(P.open)));
+  /* the ring: how much of what we had is still there */
+  const ring = el('div', 'wring'); ring.style.setProperty('--p', Math.round(frac * 360) + 'deg'); ring.append(el('span', null, '💰'));
+  bal.append(ring, el('b', 'wbig', fmt(Math.abs(P.close)) + ' ₪'),
+    el('small', 'wline', (P.close >= 0 ? 'ضايل معكم' : 'زايدين عن المحفظة') + ' · صرفتوا ' + fmt(P.out) + ' من ' + fmt(r2(P.open + P.inn))));
   wrap.append(bal);
-  wrap.append(btn('go big wgo', '+ سجّل', () => openForm(null, 'out')));
-  const sh = shopDone(); if (sh.length) wrap.append(btn('wshoprow', '🛒 سجّل الطلبية اللي انشرت (' + sh.length + ' أغراض)', fromShop));
+  const two = el('div', 'wtwo');
+  two.append(btn('wbtn out', '➖ مصروف', () => openForm(null, 'out')), btn('wbtn in', '➕ إيداع', () => openForm(null, 'in')));
+  wrap.append(two);
+  const sh = shopDone(); if (sh.length) wrap.append(btn('wshoprow', '🛒 سجّل الأغراض اللي اشتريناها (' + sh.length + ' أغراض)', fromShop));
 
   if (P.rows.length > 8) {
     const q = el('input'); q.id = 'wSearch'; q.type = 'search'; q.placeholder = '🔍 دوّر: دجاج، سوبرماركت، كهربا…'; q.value = U.q; q.enterKeyHint = 'search';
@@ -384,7 +387,7 @@ function openDetail(id) {
   const dl = btn('del', '🗑', () => {
     if (!dl.classList.contains('sure')) { dl.classList.add('sure'); dl.textContent = '🗑 متأكد؟ احذفها'; return; }
     const copy = Object.assign({}, t, {del: true}); saveTx(copy, 'حذف (' + fmt(t.amount) + ')');
-    closeSheet('wDetail'); toast('انحذفت، وضلّت بسجل التعديلات'); render();
+    closeSheet('wDetail'); toast('تم الحذف، وبتضل بسجل التعديلات'); render();
   });
   dl.setAttribute('aria-label', 'حذف');
   bs.append(ed, dl); card.append(bs);
@@ -474,7 +477,7 @@ function openForm(t, kind) {
     if (f.fromShop) { W().shopSig = f.fromShop; }
     saveTx(rec, what);
     closeSheet('wForm'); U.m = mOf(rec.day); render();
-    const P = period(U.m); toast((f.kind === 'in' ? 'انضاف للدفتر ✅' : 'انسجّل ✅') + ' · الرصيد ' + sgn(P.close));
+    const P = period(U.m); toast((f.kind === 'in' ? 'تسجّل بالدفتر ✅' : 'انسجّل ✅') + ' · الرصيد ' + sgn(P.close));
   }
   card.append(kd, amt, title, catBox, r2b, itemsBox, note, err, goW);
   setK(f.kind); drawItems();
@@ -513,7 +516,7 @@ function openFormWith(f) {
   g.fromShop = f.fromShop;
   /* openForm treats a passed record as an edit: turn it back into a new one */
   const card = $('wForm').querySelector('.wcard');
-  const h = card.querySelector('.wdh'); if (h) h.textContent = '🛒 الطلبية اللي انشرت';
+  const h = card.querySelector('.wdh'); if (h) h.textContent = '🛒 الأغراض اللي اشتريناها';
   const go = card.querySelector('.wform-go .go'); if (go) go.textContent = '✔️ سجّل بالدفتر';
   g.isNew = true;
 }
@@ -642,7 +645,7 @@ function openSettings() {
     if (!w.set.start) w.set.start = startM();
     const cb = {}; Object.keys(ins).forEach(k => { const v = parseFloat(ins[k].value); if (v > 0) cb[k] = v; }); w.set.cb = cb;
     w.setAt = Date.now(); A.save(); pushSet();
-    closeSheet('wSet'); toast('انحفظ ✅'); render();
+    closeSheet('wSet'); toast('تم الحفظ ✅'); render();
   });
   goW.append(go); card.append(goW);
   sh.open();
@@ -812,7 +815,7 @@ function askPrice(auto) {
   askedSig = sig;
   const sh = bottom('wPrice'), card = sh.card; card.classList.add('wf');
   const hd = el('div', 'wdh'); hd.append(el('span', 'we', '🛒'), el('div', null, ''));
-  hd.lastChild.append(el('b', null, 'بكم جبتهم؟'), el('small', null, items.length + ' أغراض انشرت · بتنسجّل بدفتر البيت'));
+  hd.lastChild.append(el('b', null, 'بكم جبتهم؟'), el('small', null, items.length + ' أغراض اشتريناها · بتتسجّل بدفتر البيت'));
   const chips = el('div', 'wcats'); items.slice(0, 12).forEach(i => chips.append(el('span', 'wpchip', emo(i.t) + ' ' + i.t)));
   if (items.length > 12) chips.append(el('span', 'wpchip', '+' + (items.length - 12)));
   /* a guess from the last prices, when there is one */
@@ -918,7 +921,7 @@ function voiceDelete(a) {
 }
 function voiceShop(a) {
   if (!couple()) return null;
-  const items = shopDone(); if (!items.length) return {err: 'ما في أغراض معلّمة إنها انشرت'};
+  const items = shopDone(); if (!items.length) return {err: 'ما في أغراض معلّم عليها ✓'};
   const sig = items.map(i => i.t + ':' + (i.q || '') + (i.u || '')).sort().join('|');
   const its = items.map(i => { const lp = lastPrice(i.t), u = i.u || (lp && lp.u) || 'حبة', q = +i.q || (u === 'شيكل' ? 0 : 1), p = lp && lp.u === u ? lp.p : 0;
     return {n: i.t, q, u, p: u === 'شيكل' ? null : p || null, t: u === 'شيكل' ? q : r2(q * p)}; });

@@ -60,7 +60,7 @@ function cook(box) {
   const acts = el('div', 'q4');
   if (!e) {
     const p = el('div', 'hdash'); p.append(I(TYPE_ICON[type]));
-    box.append(hero(type, 'empty', p, tn + ' اليوم · لسا ما انختار', 'شو بدك؟', has ? 'اختاري تحت' + (linked() ? '، و' + otherName() + ' بيوصله إشعار' : '') : 'زيدي أكلات ' + tn + ' من أكلاتنا أول'));
+    box.append(hero(type, 'empty', p, tn + ' اليوم · لسّا ما اخترتي', 'شو بدك؟', has ? 'اختاري تحت' + (linked() ? '، و' + otherName() + ' بيوصله إشعار' : '') : 'زيدي أكلات ' + tn + ' من أكلاتنا أول'));
     acts.append(
       q('dice-5', 'عشوائي', 'وبينكشف لحاله', () => { if (!has) { A.showView('foods'); return; } A.randomPick ? A.randomPick(type) : A.openPick(type); }, 'main', 'hRand'),
       q('hand-finger', 'بإيدي', 'بتختاري لحالك', () => A.openChoose ? A.openChoose(type) : A.openPick(type), 'lu', 'hHand'),
@@ -123,7 +123,7 @@ function eaterHome(box) {
     const pic = el('div', 'mpic');
     if (e && !isGift(e) && !['closed', 'invite', 'treat'].includes(e.how)) pic.append(dishPic(e)); else pic.append(I(e && e.how === 'closed' ? 'door-off' : e && isGift(e) ? 'gift' : TYPE_ICON[t]));
     const tx = el('div', 'mtx'); tx.append(el('small', null, tn));
-    if (!e) tx.append(el('b', 'wait', 'لسا ما انختار'));
+    if (!e) tx.append(el('b', 'wait', 'لسّا ما تحدّد'));
     else if (isGift(e)) { tx.append(el('b', null, 'مفاجأة من ' + by(e))); }
     else if (e.how === 'closed') tx.append(el('b', null, 'المطبخ مسكّر'), el('span', null, (e.meta && e.meta.reason) || ''));
     else if (e.how === 'invite') tx.append(el('b', null, 'معزومين عند ' + ((e.meta && e.meta.host) || 'الأهل')));

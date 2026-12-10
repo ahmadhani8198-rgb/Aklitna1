@@ -59,7 +59,7 @@ async function mealCooked(type) {
   await Cloud.queue({key: 'meal:' + day + ':' + type, method: 'POST', path: '/rest/v1/meals?on_conflict=house_id,day,type', prefer: 'resolution=merge-duplicates,return=minimal',
     body: {house_id: h.house_id, day, type, food: e.food, sides: e.sides || [], meta, how, cooked_at: e.cooked_at, updated_at: new Date().toISOString()},
     notify: {title: nb[0], body: nb[1], url: '#home', tag: 'meal-' + type}});
-  toast(navigator.onLine ? 'انبعتت لأهل البيت 🔔' : 'رح تنبعت أول ما يرجع النت 🔔');
+  toast(navigator.onLine ? 'وصلت لأهل البيت 🔔' : 'بتوصل أول ما يرجع النت 🔔');
 }
 async function nudge(type) {
   if (!linked()) return false;
@@ -118,7 +118,7 @@ function ticksLine() {
   const k = ticks(null), tm = k.at ? new Date(k.at).toLocaleTimeString('ar', {hour: 'numeric', minute: '2-digit'}) : '';
   const names = k.who.map(r => r.n).filter(Boolean).join(' و');
   const line = el('li', 'ticks ' + k.c);
-  line.append(el('b', null, k.t), document.createTextNode(' ' + (k.c === 'sent' ? 'انبعتت · لسا ما وصلت لجوال حدا' : k.c === 'got' ? 'وصلت لجوال ' + (names || 'المشتري') + (tm ? ' · ' + tm : '') : 'شافها ' + (names || 'المشتري') + (tm ? ' · ' + tm : ''))));
+  line.append(el('b', null, k.t), document.createTextNode(' ' + (k.c === 'sent' ? 'انبعتت · لسّا ما وصلت لحدا' : k.c === 'got' ? 'وصلت لجوال ' + (names || 'المشتري') + (tm ? ' · ' + tm : '') : 'شافها ' + (names || 'المشتري') + (tm ? ' · ' + tm : ''))));
   return line;
 }
 function shopChanged(hid) {
@@ -301,7 +301,7 @@ async function renderHouse() {
   else n.append(el('p', 'mnote', 'عشان يوصلك خبر أول ما يصير إشي.'), btn('🔔 فعّل الإشعارات', 'go big', () => askPush(true)));
 
   const q = card();
-  q.append(el('h3', null, '☁️ المزامنة'), el('p', 'mnote', pend ? pend + ' أشياء رح تنرفع أول ما يرجع النت.' : 'كل إشي مرفوع ✓'));
+  q.append(el('h3', null, '☁️ المزامنة'), el('p', 'mnote', pend ? pend + ' أشياء بتترفع أول ما يرجع النت.' : 'كل إشي مرفوع ✓'));
   const lv0 = Cloud.liveState ? Cloud.liveState() : 'off';
   q.append(el('p', 'mnote', lv0 === 'on' ? '⚡ التحديث الفوري شغّال' : 'التحديث كل ١٥ ثانية والتطبيق مفتوح'));
   q.append(btn('🔄 زامن هلأ', 'lnk', () => { Cloud.flush(); sync(); }));
@@ -313,7 +313,7 @@ async function renderHouse() {
     res.replaceChildren(el('p', 'mnote', 'عم نبعت…'));
     const r = await Cloud.testPush(s.link.house_id);
     if (r.ok && !r.sent && r.failed && r.failed.length) { res.replaceChildren(line(false, 'الدالة شغّالة بس جوجل رفض الإشعار (' + r.failed.join('، ') + '). ' + (r.failed.some(x => x === '403' || x === '401') ? 'مفتاح VAPID_PUBLIC_KEY بالـ Secrets مش نفس اللي بالتطبيق، أو مش زوج مع المفتاح الخاص.' : 'على الجوال التاني: ⚙️ ← فعّل الإشعارات من جديد.'))); return; }
-    res.replaceChildren(line(r.ok && r.sent > 0, r.ok ? (r.sent > 0 ? 'انبعت لـ ' + r.sent + ' جوال. إذا ما وصل خلال دقيقة: شيك إعدادات إشعارات Chrome عالجوال التاني.' : 'الدالة شغّالة بس الجوال التاني مش مسجّل للإشعارات. افتح أكلتنا عنده ← ⚙️ ← فعّل الإشعارات.') : notifyHelp(r)));
+    res.replaceChildren(line(r.ok && r.sent > 0, r.ok ? (r.sent > 0 ? 'وصل لـ ' + r.sent + ' جوال. إذا ما وصل خلال دقيقة: شيك إعدادات إشعارات Chrome عالجوال التاني.' : 'الدالة شغّالة بس الجوال التاني مش مسجّل للإشعارات. افتح أكلتنا عنده ← ⚙️ ← فعّل الإشعارات.') : notifyHelp(r)));
   }));
   dg.append(r2);
   const ver = card(); ver.append(el('h3', null, '📦 النسخة'), el('p', 'mnote', 'هالجوال شغّال على: ' + APP_VER));
@@ -368,7 +368,7 @@ async function runCheck(res) {
   const ms = uniqMembers(c.info && c.info.members);
   const hasCook = ms.some(m => COOKS.includes(m.role)), hasMan = ms.some(m => MEN.includes(m.role));
   L.push(line(hasCook && hasMan, c.info ? 'البيت ' + c.info.code + ': ' + ms.map(m => (ROLE[m.role] || ROLE.wife).e + ' ' + (m.name || (ROLE[m.role] || ROLE.wife).n)).join(' · ') : 'ما قدرنا نجيب معلومات البيت: ' + (c.infoErr || '')));
-  L.push(line(!c.pending, c.pending ? c.pending + ' أشياء عالقة ما انرفعت' : 'كل إشي مرفوع · آخر رفع ' + ago(c.lastOk), c.pending && navigator.onLine === false));
+  L.push(line(!c.pending, c.pending ? c.pending + ' أشياء عالقة ما ترفّعت' : 'كل إشي مرفوع · آخر رفع ' + ago(c.lastOk), c.pending && navigator.onLine === false));
   if (c.lastErr && Date.now() - c.lastErr.at < 864e5) L.push(line(false, 'آخر خطأ رفع (' + ago(c.lastErr.at) + '): ' + c.lastErr.status + ' ' + c.lastErr.msg + ' ← ' + (c.lastErr.path || '').split('?')[0], true));
   const NV = window.Voice && Voice.NATIVE;
   if (NV) {
@@ -394,7 +394,7 @@ async function runCheck(res) {
     L.push(line(ai && ai.ok, ai && ai.ok ? 'المساعد الذكي جاهز 🧠' + (ai.model ? ' · ' + ai.model + (ai.ms ? ' · ' + (ai.ms / 1000).toFixed(1) + ' ثانية' : '') : '') : 'المساعد الذكي مش شغّال: ' + (why[ai && ai.err] || (ai && (ai.err || ai.error)) || 'الدالة قديمة، حط notify.ts الجديد') + ' (بيشتغل المساعد البسيط بداله)', true));
   }
   const n = c.lastNotify;
-  if (n) L.push(line(n.ok && n.res && n.res.sent > 0, n.ok ? 'آخر إشعار (' + ago(n.at) + '): انبعت لـ ' + ((n.res && n.res.sent) || 0) + ' جوال' + (!(n.res && n.res.sent) ? ' ← الجوال التاني مش مسجّل للإشعارات' : '') : 'آخر إشعار فشل (' + ago(n.at) + '): ' + notifyHelp(n), n.ok));
+  if (n) L.push(line(n.ok && n.res && n.res.sent > 0, n.ok ? 'آخر إشعار (' + ago(n.at) + '): وصل لـ ' + ((n.res && n.res.sent) || 0) + ' جوال' + (!(n.res && n.res.sent) ? ' ← الجوال التاني مش مسجّل للإشعارات' : '') : 'آخر إشعار فشل (' + ago(n.at) + '): ' + notifyHelp(n), n.ok));
   L.push(line(c.live === 'on', c.live === 'on' ? 'التحديث الفوري شغّال ⚡' : 'التحديث الفوري مش شغّال' + (c.liveErr ? ' (' + c.liveErr + ')' : '') + ' ← شغّل ملف aklatna-realtime.sql مرة وحدة. لحد هداك بيتحدث كل ١٥ ثانية.', true));
   res.replaceChildren(...L);
 }
@@ -409,15 +409,15 @@ function errText(e) {
 async function askPush(force) {
   if (window.NativePush) {
     try { await NativePush.enable(true); if (force) toast('الإشعارات مفعّلة 🔔'); }
-    catch (e) { if (force) toast(String(e && e.message) === 'denied' ? 'ما انسمحت الإشعارات: الإعدادات ← التطبيقات ← أكلتنا ← الإشعارات' : 'ما قدرنا نفعّل الإشعارات'); }
+    catch (e) { if (force) toast(String(e && e.message) === 'denied' ? 'الإشعارات مش مسموحة: الإعدادات ← التطبيقات ← أكلتنا ← الإشعارات' : 'ما قدرنا نفعّل الإشعارات'); }
     if (A.view() === 'house') renderHouse(); return;
   }
   try { await Cloud.enablePush(); if (force) toast('الإشعارات مفعّلة 🔔'); }
-  catch (e) { if (force) toast(e.message === 'denied' ? 'ما انسمحت الإشعارات' : 'ما قدرنا نفعّل الإشعارات هون'); }
+  catch (e) { if (force) toast(e.message === 'denied' ? 'الإشعارات مش مسموحة' : 'ما قدرنا نفعّل الإشعارات هون'); }
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v47';
+const APP_VER = 'v48';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
@@ -439,7 +439,7 @@ function husbandHome(box) {
     const kick = el('div', 'kick'); kick.append(el('i'), document.createTextNode(A.TYPES[type].n + ' اليوم')); body.append(kick);
     if (!e) {
       pic.innerHTML = A.PLATE;
-      body.append(el('h3', 'mname wait', 'لسا ما انطبخ ' + A.TYPES[type].n), el('div', 'mnote', linked() ? 'رح يوصلك إشعار أول ما ينطبخ 🔔' : 'اربط مع البيت من تاب البيت.'));
+      body.append(el('h3', 'mname wait', (cookName() || 'الطبّاخة') + ' لسّا ما اختارت ال' + A.TYPES[type].n), el('div', 'mnote', linked() ? 'بيوصلك إشعار أول ما تختار 🔔' : 'اربط مع البيت من تاب البيت.'));
     } else if (e.how === 'invite') {
       pic.append(el('span', 'emo', '🍽️')); card.classList.add('treat');
       body.append(el('h3', 'mname', 'معزومين عند ' + ((e.meta && e.meta.host) || 'الأهل')), el('div', 'mnote', (e.meta && e.meta.food ? 'على ' + e.meta.food + ' · ' : '') + 'صحتين وعافية 🤲'));
@@ -479,8 +479,8 @@ function revealedByHusband(type) {
 function afterClose() { if (pendingReact) { const t = pendingReact; pendingReact = null; setTimeout(() => openReact(t), 150); } }
 const PHRASES = {
   3: ['يسلمو إيديكِ ❤️', 'أطيب من أكل المطاعم 😋', 'إنتِ ملكة المطبخ 👑', 'بدي زيادة بكرا 😍'],
-  2: ['يسلمو إيديكِ ❤️', 'تعبتي حالك، شكراً 🌹', 'الله يعطيكِ العافية 🙏', 'من إيدك كل إشي بينوكل 😊'],
-  1: ['يسلمو إيديكِ على كل حال ❤️', 'مش من أكلاتي بس من إيدك بتنوكل 😅', 'بكرا أنا بعزمك برّا 😎', 'المهم إنتِ ما تتعبي 🌹']
+  2: ['يسلمو إيديكِ ❤️', 'تعبتي حالك، شكراً 🌹', 'الله يعطيكِ العافية 🙏', 'من إيدك كل إشي طيب 😊'],
+  1: ['يسلمو إيديكِ على كل حال ❤️', 'مش من أكلاتي، بس من إيدك بتزبط 😅', 'بكرا أنا بعزمك برّا 😎', 'المهم إنتِ ما تتعبي 🌹']
 };
 const STICKERS = ['❤️', '😋', '👑', '🌹', '🙏', '😂', '🔥', '👏'];
 function openReact(type, rateOnly, expressOnly) {
@@ -599,7 +599,7 @@ function receipt(box) {
     const ql = window.Extras && Extras.qtyLabel ? Extras.qtyLabel(it) : '';
     if (ql) { const qb = el('button', 'qty', ql); qb.type = 'button'; qb.setAttribute('aria-label', 'الكمية: ' + ql); qb.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); Extras.openQty(it, () => { A.save(); shopChanged(hid); A.render(); }); }; nm.append(qb); }
     if (it.n && !it.done && Date.now() - (it.at || 0) < 6 * 3600e3) nm.append(el('b', 'xnew', 'جديد'));
-    if (it.st && !it.done) nm.append(el('small', null, it.st === 'nf' ? ' · ما انلقى' : ' · بكرا'));
+    if (it.st && !it.done) nm.append(el('small', null, it.st === 'nf' ? ' · ما لقيناه' : ' · بكرا'));
     lb.append(cb, nm); row.append(lb);
     if (!it.done) ['tm', 'nf'].forEach(k => {
       const b = el('button', 'xst' + (it.st === k ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', k === 'nf' ? 'ما لقيته' : 'بكرا');
@@ -863,7 +863,7 @@ function stats(box) {
   const mood = !avg ? '—' : avg >= 2.5 ? '😍' : avg >= 1.7 ? '😐' : '😤';
   box.append(el('h2', 'sec', 'آخر ٣٠ يوم'));
   const g = el('div', 'stgrid');
-  [[cooked.length, 'طبخة انطبخت 🍲'], [treats.length, 'إجازة وعزومة 🎁'], [mood, 'رأيكم'], [(s.inbox || []).length, 'رسالة حلوة 💌']].forEach(([n, l]) => { const c = el('div', 'stat'); c.append(el('b', null, String(n)), el('small', null, l)); g.append(c); });
+  [[cooked.length, 'طبخة جديدة 🍲'], [treats.length, 'إجازة وعزومة 🎁'], [mood, 'رأيكم'], [(s.inbox || []).length, 'رسالة حلوة 💌']].forEach(([n, l]) => { const c = el('div', 'stat'); c.append(el('b', null, String(n)), el('small', null, l)); g.append(c); });
   box.append(g);
   if (top.length) {
     const tl = el('div', 'toplist'); tl.append(el('h3', null, 'الأكثر طبخاً 🏆'));
@@ -994,14 +994,14 @@ function housesCard(c) {
     const cd = code.value.replace(/\D/g, '');
     if (cd.length !== 6) { err.textContent = 'الكود لازم يكون ٦ أرقام.'; return; }
     if (cd === (S().link && S().link.code)) { err.textContent = 'هاد كود البيت اللي إنت فيه هلأ.'; return; }
-    try { join.disabled = true; const me = await addHouse('join', cd, role, nm.value.trim()); err.textContent = ''; toast('انضميت لـ' + (me.hname || 'البيت') + ' ✓'); renderHouse(); }
+    try { join.disabled = true; const me = await addHouse('join', cd, role, nm.value.trim()); err.textContent = ''; toast('صرت من أهل ' + (me.hname || 'البيت') + ' ✓'); renderHouse(); }
     catch (e) { err.textContent = errText(e); } finally { join.disabled = false; }
   };
   const hn = el('input'); hn.type = 'text'; hn.maxLength = 30; hn.placeholder = 'أو اسم بيت جديد'; hn.id = 'addHName';
   const mk = el('button', 'lnk', '🏠 اعمل بيت جديد'); mk.type = 'button';
   mk.onclick = async () => {
     if (!hn.value.trim()) { err.textContent = 'اكتب اسم للبيت الجديد.'; return; }
-    try { mk.disabled = true; const me = await addHouse('create', '', role, nm.value.trim(), hn.value.trim()); toast('انعمل ' + (me.hname || 'البيت') + ' · الكود ' + me.code); renderHouse(); }
+    try { mk.disabled = true; const me = await addHouse('create', '', role, nm.value.trim(), hn.value.trim()); toast('تم إنشاء ' + (me.hname || 'البيت') + ' · الكود ' + me.code); renderHouse(); }
     catch (e) { err.textContent = errText(e); } finally { mk.disabled = false; }
   };
   f.append(el('p', 'mnote', 'دورك بهالبيت:'), chips, nm, code, join, hn, mk, err);
@@ -1033,7 +1033,7 @@ function renderFamily(box, info) {
   box.replaceChildren();
   const s = S(), c = el('div', 'hcard'); box.append(c);
   const links = (info && info.links) || s.links || [];
-  c.append(el('h3', null, '👨‍👩‍👧 العيلة المربوطة'), el('p', 'mnote', 'اربطوا بيتكم مع بيت الأهل عشان تعزموا بعض. أكل كل بيت بيضل إله، اللي بينشاف بس العزايم.'));
+  c.append(el('h3', null, '👨‍👩‍👧 العيلة المربوطة'), el('p', 'mnote', 'اربطوا بيتكم مع بيت الأهل عشان تعزموا بعض. أكل كل بيت بيضل إله، وبتشوفوا بس العزايم.'));
   if (links.length) {
     links.forEach(l => {
       const row = el('div', 'hsrow'); row.append(el('span', 'hse', '🏡'), el('div', null, '')); row.children[1].append(el('b', null, l.name || 'بيت مربوط'), el('small', null, 'مربوط ✓'));
@@ -1064,7 +1064,7 @@ function renderFamily(box, info) {
       if (nmIn) { await Cloud.setName(s.link.house_id, nmIn.value.trim()); s.hname = nmIn.value.trim(); const P = prof(); P.names[s.link.house_id] = s.hname; saveProf(P); }
       const o = await Cloud.link(s.link.house_id, code);
       s.links = (s.links || []).filter(x => x.id !== o.id).concat({id: o.id, name: o.name}); A.save();
-      toast('انربطتوا مع ' + (o.name || 'البيت') + ' 🔗'); renderHouse();
+      toast('صرتوا مربوطين مع ' + (o.name || 'البيت') + ' 🔗'); renderHouse();
     } catch (e) { err.textContent = /same house/.test(e.message) ? 'هاد نفس البيت.' : errText(e); } finally { go.disabled = false; }
   };
   f.append(cd, go, err); c.append(f);
@@ -1131,7 +1131,7 @@ function inviteCards(box) {
   });
   if (!COOKS.includes(s.role)) return;
   (s.invites || []).filter(i => i.from_house === h && i.day >= A.keyOf(A.today()) && !seen.has(i.id + i.status)).forEach(i => {
-    const st = {pending: '⏳ بانتظار الرد', yes: '✅ جايين', no: '🙏 اعتذروا', cancel: 'انلغت'}[i.status] || '';
+    const st = {pending: '⏳ بانتظار الرد', yes: '✅ جايين', no: '🙏 اعتذروا', cancel: 'تلغّت'}[i.status] || '';
     const c = el('div', 'invcard out'); c.append(el('span', 'ie', i.status === 'yes' ? '🥳' : '📨'));
     const t = el('div', 'mtxt'); t.append(el('b', null, 'عزمتي ' + (i.to_name || 'الأهل')), el('p', null, A.TYPES[i.type].n + ' ' + dl(i.day) + ' · ' + st));
     c.append(t);
@@ -1165,7 +1165,7 @@ function cookActions(box) {
 
 /* ---------- boot ---------- */
 window.Together = {mealCooked, nudge, shopSent, shopChanged, husbandHome, revealedByHusband, afterClose, receipt, inbox, renderHouse, sync, linked, isHusband, FACES, onboard, openReact, tasteGrid, stats, openTreat, openWish,
-  headChip, hLabel, switchTo, goHouse, openInvite, ROLE, setRating, ticks, ticksLine, markShopSeen,
+  headChip, hLabel, switchTo, goHouse, openInvite, ROLE, setRating, ticks, ticksLine, markShopSeen, APP_VER,
   X: {house, myName, toast, linked, pushShop, MEN, COOKS, ROLE, DEV, prof, houseLabel, cookName, shopName, nameFor, addHouse, firstProfile, askPush, goLive, loadInfo, houseCount, seedFoods}};
 (async () => {
   if (routeFromUrl()) return;
