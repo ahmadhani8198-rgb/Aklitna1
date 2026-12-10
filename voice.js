@@ -273,11 +273,17 @@ async function listenLive() {
       }
     }
     if (m.toolCall && m.toolCall.functionCalls) {
-      const res = m.toolCall.functionCalls.map(fc => {
+      const res = await Promise.all(m.toolCall.functionCalls.map(async fc => {
+        if (fc.name === 'remember' || fc.name === 'forget') {           /* the memory lives on our server */
+          const a = fc.args || {}, b = fc.name === 'remember' ? {mem: 'add', fact: a.fact, keep: a.keep !== false, scope: a.scope, replaces: a.replaces || '', house_id: curHid()} : {mem: 'forget', match: a.match};
+          let r; try { r = await ask1(b, 6000); } catch (e) { r = {ok: false, done: 'ما انحفظت، النت'}; }
+          return {id: fc.id, name: fc.name, response: {result: r || {ok: false}}};
+        }
         if (fc.name === 'end_session') { s.ending = true; return {id: fc.id, name: fc.name, response: {result: {ok: true}}}; }
         if (fc.name === 'get_house') return {id: fc.id, name: fc.name, response: {result: {ok: true, ctx: ctx()}}};   /* the app's copy is always fresh */
         return {id: fc.id, name: fc.name, response: {result: runLive(s, fc.args || {})}};
-      });
+      }));
+      if (Ls !== s || s.over) return;
       try { ws.send(JSON.stringify({toolResponse: {functionResponses: res}})); } catch (e) {}
       s.last = Date.now();
       if (s.ending) setTimeout(() => endConv(s), 6000);                /* the goodbye has time to play */

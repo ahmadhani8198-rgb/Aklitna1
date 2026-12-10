@@ -73,7 +73,7 @@ function head(v) {
     const h = new Date().getHours(), nm = (X().myName && S().link && S().link.name) || S().myName || '';
     t.textContent = (h < 12 ? 'صباح الخير' : 'مسا الخير') + (nm ? ' يا ' + nm : '');
     t.textContent += ' 👋';
-  } else t.textContent = v === 'foods' && S().role === 'husband' ? 'ذوقي 😋' : v === 'house' && hsub === 'set' ? 'الإعدادات ⚙️' : v === 'house' && hsub === 'fam' ? 'العيلة 👨‍👩‍👧' : v === 'house' && hsub === 'me' ? 'أنا' : TITLES[v] || 'أكلتنا';
+  } else t.textContent = v === 'foods' && S().role === 'husband' ? 'ذوقي 😋' : v === 'house' && hsub === 'set' ? 'الإعدادات ⚙️' : v === 'house' && hsub === 'fam' ? 'العيلة 👨‍👩‍👧' : v === 'house' && hsub === 'me' ? 'أنا' : v === 'house' && hsub === 'mem' ? 'شو بيعرف عني 🧠' : TITLES[v] || 'أكلتنا';
   houseTabs();
   sub.textContent = ''; sub.hidden = true;
   document.querySelectorAll('nav.bar button[data-v]').forEach(b => { const on = b.dataset.v === (SUBS[v] || v); b.setAttribute('aria-current', on ? 'page' : 'false'); });
@@ -82,7 +82,7 @@ function head(v) {
   const c = $('hsChip'); if (c && false) { c.hidden = false; c.textContent = (X().houseLabel ? X().houseLabel(S().link.house_id) : 'بيتي') + ' ▾'; c.classList.add('hsdot'); }
   /* back from a page that lives inside البيت */
   let bk = $('sBack');
-  if (!bk) { bk = btn('sback', ['‹ ', 'رجوع'], () => { if (hsub === 'adv' || hsub === 'phone') { hsub = 'set'; A.showView('house'); } else if (hsub) { hsub = ''; A.showView('house'); } else A.showView('house'); }); bk.id = 'sBack'; document.querySelector('#top .hbtns').prepend(bk); }
+  if (!bk) { bk = btn('sback', ['‹ ', 'رجوع'], () => { if (hsub === 'adv' || hsub === 'phone' || hsub === 'mem') { hsub = 'set'; A.showView('house'); } else if (hsub) { hsub = ''; A.showView('house'); } else A.showView('house'); }); bk.id = 'sBack'; document.querySelector('#top .hbtns').prepend(bk); }
   bk.hidden = !(SUBS[v] || (v === 'house' && hsub));
   if (SUBS[v] || (v === 'house' && hsub)) { if (c) c.hidden = true; }
   if (v === 'house') { drawHouse(); }
@@ -319,6 +319,7 @@ function drawHouse() {
   if (hsub === 'me') { mePage(m); return; }
   if (hsub === 'phone') { phonePage(m, false); return; }
   if (hsub === 'set') { setPage(m); return; }
+  if (hsub === 'mem') { memPage(m); return; }
   const s = S(), nm = (s.link && s.link.name) || s.myName || '';
   if (!linked() && window.Cloud && Cloud.ready()) {
     const c = el('div', 'scard slinkcard');
@@ -360,10 +361,30 @@ function setPage(m) {
   draw();
   if (window.Voice && Voice.NATIVE) { const ph = btn('scard hrow2', [el('span', 'tem', '📱'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'phone'; A.showView('house'); });
     ph.id = 'hPhone'; ph.children[1].append(el('b', null, 'جهّز جوالك'), el('small', null, 'الزر العايم، البطارية، الويدجت')); m.append(ph); }
+  if (linked() && window.Cloud) { const mm = btn('scard hrow2', [el('span', 'tem', '🧠'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'mem'; A.showView('house'); });
+    mm.id = 'hMem'; mm.children[1].append(el('b', null, 'شو بيعرف عني'), el('small', null, 'اللي حفظه المساعد عنك وعن البيت · بتمسح اللي بدك')); m.append(mm); }
   const help = btn('scard hhelp', [el('span', 'tem', '🩺'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'adv'; A.showView('house'); if (T()) Together.renderHouse(); });
   help.id = 'hAdv'; help.children[1].append(el('b', null, 'إذا في مشكلة'), el('small', null, 'افحص الربط · زامن · النسخة ' + ((T() && Together.APP_VER) || '')));
   m.append(help);
   document.addEventListener('visibilitychange', function f() { if (!box.isConnected) { document.removeEventListener('visibilitychange', f); return; } if (document.visibilityState === 'visible') draw(); });
+}
+/* «شو بيعرف عني 🧠»: what the assistant remembers. «دايماً» stays, «اليوم» goes after a day; «البيت» = everyone in the house knows it */
+function memPage(m) {
+  const box = el('div', 'memlist'); m.append(el('p', 'memhint', 'المساعد بيحفظ اللي بتقله «تذكّر» وتصحيحاتك، ومعلومات اليوم بتنمسح لحالها بعد يوم. بتقله «انسى إنه…» أو بتمسح من هون.'), box);
+  box.append(el('p', 'memhint', 'ثانية… 🧠'));
+  const req = b => Cloud.req('POST', '/functions/v1/notify', b);
+  const draw = r => {
+    const items = (r && r.items) || [];
+    if (!r || !r.ok) { box.replaceChildren(el('p', 'memhint', 'ما قدرت أجيب الذاكرة هلأ 📶')); return; }
+    if (!items.length) { box.replaceChildren(el('p', 'memhint', 'لسا ما حفظ إشي. احكيله مثلاً: «تذكّر إنه أبوي ما بياكل حار» 🫒')); return; }
+    box.replaceChildren(...items.map(it => {
+      const c = el('div', 'scard memrow'), tx = el('div', 'stx');
+      tx.append(el('b', null, it.fact), el('small', null, (it.keep ? 'دايماً' : 'لليوم') + ' · ' + (it.scope === 'house' ? 'البيت كله' : 'إلك') + (it.mine ? '' : ' · حفظها حدا من البيت')));
+      const x = btn('memdel', '✕', async () => { x.disabled = true; try { const d = await req({mem: 'del', id: it.id}); if (d && d.deleted) { c.remove(); toast('انمسحت ✅'); } else { x.disabled = false; toast('ما انمسحت'); } } catch (e) { x.disabled = false; toast('بدّه نت 📶'); } });
+      c.append(tx, x); return c;
+    }));
+  };
+  req({mem: 'list'}).then(draw).catch(() => draw(null));
 }
 function stateBits(p) {
   const L = [['الإشعارات', p.notif], ['المايك', p.mic]]; if (p.native) L.push(['الظهور فوق التطبيقات', p.overlay]);
