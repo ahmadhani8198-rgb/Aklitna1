@@ -227,6 +227,9 @@ async function listenLive() {
   try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}); }
   catch (e) { liveFail(s, /NotAllowed|Permission|Security/i.test(e.name + e.message) ? 'اسمح للتطبيق يستعمل المايك 🎤 (من إعدادات الجوال)' : 'ما قدرت أفتح المايك (' + (e.name || 'خطأ') + ')'); return; }
   if (Ls !== s || s.over) { stream.getTracks().forEach(t => t.stop()); return; }
+  /* in the phone app: call mode, so the phone removes the echo of its voice (like a WhatsApp call) and you can still cut in */
+  const talk = on => { try { const k = NP('Aklatna'); if (k && k.talkMode) Promise.resolve(k.talkMode({on})).catch(() => {}); } catch (e) {} };
+  talk(true);
   const AC = window.AudioContext || window.webkitAudioContext;
   let ac; try { ac = new AC({sampleRate: LIVE_RATE}); } catch (e) { ac = new AC(); }
   try { s.out = new AC({sampleRate: OUT_RATE}); } catch (e) { s.out = new AC(); }
@@ -245,7 +248,7 @@ async function listenLive() {
     if (s.ready && s.ws && s.ws.readyState === 1) s.ws.send(msg); else if (s.q.length < 200) s.q.push(msg);
   };
   src.connect(proc); proc.connect(ac.destination);
-  s.stop = () => { clearInterval(s.idle); try { proc.disconnect(); src.disconnect(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); try { ac.close(); } catch (e) {} quiet(s); try { s.out.close(); } catch (e) {} try { s.ws && s.ws.close(); } catch (e) {} };
+  s.stop = () => { talk(false); clearInterval(s.idle); try { proc.disconnect(); src.disconnect(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); try { ac.close(); } catch (e) {} quiet(s); try { s.out.close(); } catch (e) {} try { s.ws && s.ws.close(); } catch (e) {} };
   s.deaf = setTimeout(() => { if (Ls === s && !s.over && s.peak === 0) liveFail(s, 'الجوال مسكّر المايك على التطبيق 🎤 سكّر التطبيق وافتحه وجرّب'); }, 1500);
   const tok = await tokP;
   if (Ls !== s || s.over) return;
@@ -272,6 +275,7 @@ async function listenLive() {
     if (m.toolCall && m.toolCall.functionCalls) {
       const res = m.toolCall.functionCalls.map(fc => {
         if (fc.name === 'end_session') { s.ending = true; return {id: fc.id, name: fc.name, response: {result: {ok: true}}}; }
+        if (fc.name === 'get_house') return {id: fc.id, name: fc.name, response: {result: {ok: true, ctx: ctx()}}};   /* the app's copy is always fresh */
         return {id: fc.id, name: fc.name, response: {result: runLive(s, fc.args || {})}};
       });
       try { ws.send(JSON.stringify({toolResponse: {functionResponses: res}})); } catch (e) {}
