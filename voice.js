@@ -244,7 +244,7 @@ async function listenLive() {
   s.deaf = setTimeout(() => { if (Ls === s && !s.over && s.peak === 0) liveFail(s, 'الجوال مسكّر المايك على التطبيق 🎤 سكّر التطبيق وافتحه وجرّب'); }, 1500);
   const tok = await tokP;
   if (Ls !== s || s.over) return;
-  if (!tok || tok.err || !tok.token) { const why = {no_key: 'المساعد مش مربوط بجوجل لسا (المفتاح) ⚙️', bad_key: 'مفتاح جوجل غلط أو مش مفعّل ⚙️', limit: 'خلص الحد اليومي للمساعد', busy: 'جوجل مشغول هلأ أو خلص الحد المجاني، جرّب بعد شوي'}; liveFail(s, why[tok && tok.err] || 'ما قدرت أوصل لجوجل 📶 عيدها'); return; }
+  if (!tok || tok.err || !tok.token) { const why = {no_key: 'المساعد مش مربوط بجوجل لسا (المفتاح) ⚙️', bad_key: 'مفتاح جوجل غلط أو مش مفعّل ⚙️', limit: 'خلص الحد اليومي للمساعد', busy: 'جوجل مشغول هلأ أو خلص الحد المجاني، جرّب بعد شوي'}; liveFail(s, (why[tok && tok.err] || 'ما قدرت أوصل لجوجل 📶 عيدها') + (tok && tok.detail ? ' (' + String(tok.detail).slice(0, 140) + ')' : '')); return; }
   const ws = s.ws = new WebSocket(tok.ws + encodeURIComponent(tok.token));
   ws.onopen = () => ws.send(JSON.stringify({setup: {model: 'models/' + tok.model}}));
   ws.onmessage = async ev => {
@@ -275,7 +275,7 @@ async function listenLive() {
     }
   };
   ws.onerror = () => { if (Ls === s && !s.over) liveFail(s, 'انقطع الاتصال بجوجل 📶 عيدها'); };
-  ws.onclose = ev => { if (Ls === s && !s.over) { if (s.ending || s.said) endConv(s); else liveFail(s, ev.code === 1008 || ev.code === 1007 ? 'جوجل رفض الطلب (' + (ev.reason || ev.code) + ')' : 'انقطع الاتصال بجوجل 📶 عيدها'); } };
+  ws.onclose = ev => { if (Ls === s && !s.over) { if (s.ending || s.said) endConv(s); else liveFail(s, (ev.code === 1008 || ev.code === 1007 ? 'جوجل رفض الطلب' : 'انقطع الاتصال بجوجل 📶 عيدها') + ' (' + ev.code + (ev.reason ? ' ' + ev.reason.slice(0, 140) : '') + ')'); } };
 }
 function playPcm(s, data) {
   try {
