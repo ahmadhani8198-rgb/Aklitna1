@@ -3,12 +3,11 @@
 'use strict';
 const A = window.App, el = A.el, S = () => A.S;
 const T = () => window.Together, E = () => window.Extras, X = () => (window.Together && Together.X) || {};
-const SRC = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 /* inside the real Android app (Capacitor) we use the phone's own microphone + a truly pinned notification */
 const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
 const NPC = {};
 const NP = n => { if (!NATIVE) return null; if (NPC[n]) return NPC[n]; try { NPC[n] = (CAP.Plugins && CAP.Plugins[n]) || (CAP.registerPlugin ? CAP.registerPlugin(n) : null); } catch (e) { NPC[n] = null; } return NPC[n]; };
-const CAN_HEAR = () => !!(SRC() || NP('SpeechRecognition') || (navigator.mediaDevices && window.MediaRecorder));
+const CAN_HEAR = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.WebSocket && (window.AudioContext || window.webkitAudioContext));
 const COOKS = ['wife', 'daughter'];
 const isCook = () => !A.eater();
 
@@ -132,6 +131,7 @@ function card(items, go, goLabel) {
 }
 function say(text, opts) {
   opts = opts || {};
+  if (CONVO && !opts.err) return;                         /* in a voice conversation Gemini says it itself */
   if (opts.err) mini(false);
   bubble(text, 'ai', opts.err ? 'err' : '');
   chime(!opts.err);
@@ -188,7 +188,7 @@ function heard(s) {
 function finish(cancel) {
   const s = Ls; if (!s || s.over) return; s.over = true; Ls = null;
   clearTimeout(s.sil); clearTimeout(s.none);
-  if (s.kind === 'r') { recDone(s, cancel); return; }
+  if (s.kind === 'l') { liveDone(s); return; }
   listening = false; build().w.classList.remove('on');
   try { s.stop(); } catch (e) {}
   const t = textOf(s); if (s.bub) s.bub.remove();
@@ -204,125 +204,125 @@ function begin(kind, stop) {
   return s;
 }
 let listenOpts = {};
-/* the phone's own recognizer (real app). Android stops at every little pause, so we quietly start it again
-   and glue the pieces together until you've been quiet for a second. */
-async function listenNative() {
-  const R = NP('SpeechRecognition');
-  try { const p = await R.requestPermissions(); if (p && p.speechRecognition && p.speechRecognition !== 'granted') { status('اسمح للتطبيق يستعمل المايك 🎤'); return; } } catch (e) {}
-  if (!nativeHooked) {
-    nativeHooked = true;
-    try {
-      R.addListener('partialResults', d => {
-        const s = Ls; if (!s || s.over || s.kind !== 'n') return;
-        const m = ((d && d.matches) || []).filter(Boolean); if (!m.length) return;
-        if (s.done.length && m[0] === s.done[s.done.length - 1]) return;      /* late final copy of the last piece */
-        s.cur = m[0]; s.alts = m.slice(1); heard(s);
-      });
-      R.addListener('listeningState', d => {
-        const s = Ls; if (!s || s.over || s.kind !== 'n' || !d || d.status !== 'stopped') return;
-        s.paused = true; clearTimeout(s.sil);                                 /* don't count the restart as silence */
-        setTimeout(() => { if (Ls !== s || s.over) return; if (s.cur) { s.done.push(s.cur); s.cur = ''; } nStart(s); }, 220);
-      });
-    } catch (e) {}
-  }
-  /* stop() of this plugin never answers, so never wait for it */
-  try { const st = R.stop(); if (st && st.catch) st.catch(() => {}); } catch (e) {}
-  const s = begin('n', () => { const st = R.stop(); if (st && st.catch) st.catch(() => {}); });
-  nStart(s);
+/* ================= Gemini Live: your voice streams straight to Gemini while you talk =================
+   The server hands us a one-use token (the key stays there). Gemini hears you, knows when you stopped, and calls
+   do_actions once with what you said and what to do. Nothing else listens: no phone recognizer, no recording file. */
+const LIVE_RATE = 16000;
+function b64(i16) { const u = new Uint8Array(i16.buffer); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t); }
+function pcm16(f32, from) {
+  const k = from / LIVE_RATE, n = Math.floor(f32.length / k), o = new Int16Array(n);
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, f32[Math.floor(i * k)])); o[i] = x < 0 ? x * 0x8000 : x * 0x7fff; }
+  return o;
 }
-async function nStart(s, retry) {
-  const R = NP('SpeechRecognition'); if (Ls !== s || s.over) return;
-  try { await R.start({language: 'ar-JO', maxResults: 3, partialResults: true, popup: false}); s.paused = false; arm(s); }
-  catch (e) {
-    if (Ls !== s || s.over) return;
-    if (!retry) { setTimeout(() => nStart(s, true), 400); return; }
-    if (textOf(s)) finish(); else { finish(true); status(/permission/i.test(String(e && e.message)) ? 'اسمح للتطبيق يستعمل المايك 🎤' : 'المايك مش جاهز، اضغط كمان مرة 🎤'); }
-  }
-}
-/* the browser's recognizer */
-function listenWeb() {
-  try { rec && rec.abort(); } catch (e) {}
-  rec = new (SRC())(); rec.lang = 'ar-JO'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = true;
-  const r = rec, s = begin('w', () => { try { r.stop(); } catch (e) {} });
-  r.onresult = ev => {
-    if (s.over) return; const fin = []; let interim = '', alts = [];
-    for (let i = 0; i < ev.results.length; i++) { const x = ev.results[i]; if (x.isFinal) { fin.push(x[0].transcript); alts = [...x].slice(1).map(a => a.transcript); } else interim += x[0].transcript; }
-    s.done = s.base.concat(fin); s.cur = interim; s.alts = alts; heard(s);
-  };
-  r.onerror = e => {
-    if (s.over) return;
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { finish(true); status('اسمح للمايك بالمتصفح 🎤'); }
-    else if (e.error === 'network') { if (textOf(s)) finish(); else { finish(true); status('في مشكلة بالنت 📶'); } }
-  };
-  r.onend = () => {
-    if (s.over || Ls !== s) return;
-    s.base = s.done.slice(); if (s.cur) { s.base.push(s.cur); s.done = s.base.slice(); s.cur = ''; }
-    s.paused = true; clearTimeout(s.sil);
-    try { r.start(); } catch (e) { s.paused = false; finish(); }
-  };
-  r.onstart = () => { s.paused = false; arm(s); };
-  try { r.start(); } catch (e) { finish(true); status('اضغط على المايك وبلّش احكي 🎤'); }
-}
-/* ---------- the new ears: record, then Whisper (on our server) writes it down ----------
-   Much better with dialect and noise than the phone's recognizer. We only decide here when you're done:
-   a little level meter watches the sound, and 5 seconds after your voice stops, the recording goes. */
-const earsOff = () => { try { return sessionStorage.getItem('aklatna-ears') === 'off' || localStorage.getItem('aklatna-ears') === 'off'; } catch (e) { return false; } };
-/* recording + Whisper is kept only as an option (localStorage aklatna-ears = whisper): by default the phone writes your words live while you talk */
-/* v54: the AI hears the voice itself by default; aklatna-ears = live → the phone writes the words */
-const CAN_REC = () => !earsOff() && (() => { try { return localStorage.getItem('aklatna-ears') !== 'live'; } catch (e) { return true; } })() && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-const recMime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
-async function listenRec() {
-  const s = begin('r', () => {}); s.chunks = []; s.started = false;
+/* a real conversation: Gemini talks back (its voice plays here), you can cut in and correct it,
+   every clear request runs straight away, and it ends when you say "خلص" or stay quiet */
+const OUT_RATE = 24000, IDLE = 15000;
+let CONVO = false;
+async function listenLive() {
+  const s = begin('l', () => {}); clearTimeout(s.none);
+  Object.assign(s, {q: [], ready: false, peak: 0, me: '', ai: '', meB: null, aiB: null, srcs: [], playT: 0, last: Date.now()});
+  status('ثانية… عم بوصل 🫒', true);
+  const tokP = ask1({ai: true, live_token: true, ctx: ctx(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))}, 9000).catch(() => ({err: 'net'}));
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}); }
-  catch (e) {
-    if (Ls === s) { s.over = true; Ls = null; clearTimeout(s.none); listening = false; build().w.classList.remove('on'); }
-    if (e && /NotAllowed|Permission/i.test(e.name + e.message)) { status('اسمح للتطبيق يستعمل المايك 🎤'); return; }
-    try { sessionStorage.setItem('aklatna-ears', 'off'); } catch (x) {}
-    listen(listenOpts); return;                                    /* this phone can't record here: the old way */
-  }
+  catch (e) { liveFail(s, /NotAllowed|Permission|Security/i.test(e.name + e.message) ? 'اسمح للتطبيق يستعمل المايك 🎤 (من إعدادات الجوال)' : 'ما قدرت أفتح المايك (' + (e.name || 'خطأ') + ')'); return; }
   if (Ls !== s || s.over) { stream.getTracks().forEach(t => t.stop()); return; }
-  const mime = recMime(); let rec;
-  try { rec = new MediaRecorder(stream, mime ? {mimeType: mime, audioBitsPerSecond: 32000} : undefined); } catch (e) { rec = new MediaRecorder(stream); }
-  s.rec = rec; s.mime = rec.mimeType || mime || 'audio/webm';
-  rec.ondataavailable = ev => { if (ev.data && ev.data.size) s.chunks.push(ev.data); };
-  rec.start(250);
-  /* the level meter: knows when you're talking without understanding a word */
-  let ctx = null, an = null, buf = null, floor = 0.01;
-  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); const src = ctx.createMediaStreamSource(stream); an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an); buf = new Float32Array(an.fftSize); } catch (e) {}
-  const t0 = Date.now(); let last = Date.now(), loud = 0;
-  if (!s.bub) s.bub = bubble('', 'me', 'live');
-  s.meter = setInterval(() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ac; try { ac = new AC({sampleRate: LIVE_RATE}); } catch (e) { ac = new AC(); }
+  try { s.out = new AC({sampleRate: OUT_RATE}); } catch (e) { s.out = new AC(); }
+  const src = ac.createMediaStreamSource(stream), proc = ac.createScriptProcessor(4096, 1, 1);
+  proc.onaudioprocess = ev => {
     if (s.over) return;
-    let rms = 0.05;
-    if (an) { an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]; rms = Math.sqrt(sum / buf.length); }
-    if (Date.now() - t0 < 400) floor = Math.max(floor, rms * 0.9);           /* the room's own noise */
-    else if (rms < floor) floor = floor * 0.95 + rms * 0.05;
-    const talking = an ? rms > Math.max(0.018, floor * 2.6) : true;
-    if (talking) { loud++; if (loud >= 2) { last = Date.now(); if (!s.started) { s.started = true; clearTimeout(s.none); status('عم بسمعك… خلصت؟ اكبس المايك 🎤', true); } } } else loud = 0;
-    const lv = Math.min(1, rms / Math.max(0.05, floor * 6)), bars = '▁▂▃▄▅▆▇'.slice(0, 1 + Math.round(lv * 6));
-    s.bub.textContent = (s.started ? '🎙️ ' : '🎙️ احكي… ') + bars;
-    if (s.started && Date.now() - last > 1300) finish();          /* a short pause to think doesn't cut you */
-    if (Date.now() - t0 > 90000) finish();                                  /* a minute and a half is plenty */
-  }, 100);
-  s.stop = () => { clearInterval(s.meter); try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); try { ctx && ctx.close(); } catch (e) {} };
-}
-function recDone(s, cancel) {
-  listening = false; build().w.classList.remove('on');
-  const rec = s.rec;
-  const go = () => {
-    try { s.stop(); } catch (e) {}
-    if (s.bub) s.bub.remove();
-    if (s.follow && (cancel || !s.started)) { goNow(); return; }
-    if (cancel) { status('اضغط على المايك واحكي'); return; }
-    if (!s.started) { status('ما سمعت إشي، اضغط على المايك واحكي 🎤'); return; }
-    const blob = new Blob(s.chunks, {type: s.mime});
-    const fr = new FileReader();
-    fr.onload = () => brain('', [], {audio: String(fr.result).split(',')[1] || '', mime: s.mime});
-    fr.readAsDataURL(blob);
+    const f = ev.inputBuffer.getChannelData(0); let pk = 0;
+    for (let i = 0; i < f.length; i++) { const x = Math.abs(f[i]); if (x > pk) pk = x; }
+    s.peak = Math.max(s.peak, pk);
+    const msg = JSON.stringify({realtimeInput: {audio: {data: b64(pcm16(f, ac.sampleRate)), mimeType: 'audio/pcm;rate=' + LIVE_RATE}}});
+    if (s.ready && s.ws && s.ws.readyState === 1) s.ws.send(msg); else if (s.q.length < 200) s.q.push(msg);
   };
-  if (rec && rec.state !== 'inactive') { rec.onstop = go; try { rec.requestData(); } catch (e) {} try { rec.stop(); } catch (e) { go(); } } else go();
+  src.connect(proc); proc.connect(ac.destination);
+  s.stop = () => { clearInterval(s.idle); try { proc.disconnect(); src.disconnect(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); try { ac.close(); } catch (e) {} quiet(s); try { s.out.close(); } catch (e) {} try { s.ws && s.ws.close(); } catch (e) {} };
+  s.deaf = setTimeout(() => { if (Ls === s && !s.over && s.peak === 0) liveFail(s, 'الجوال مسكّر المايك على التطبيق 🎤 سكّر التطبيق وافتحه وجرّب'); }, 1500);
+  const tok = await tokP;
+  if (Ls !== s || s.over) return;
+  if (!tok || tok.err || !tok.token) { const why = {no_key: 'المساعد مش مربوط بجوجل لسا (المفتاح) ⚙️', bad_key: 'مفتاح جوجل غلط أو مش مفعّل ⚙️', limit: 'خلص الحد اليومي للمساعد', busy: 'جوجل مشغول هلأ أو خلص الحد المجاني، جرّب بعد شوي'}; liveFail(s, why[tok && tok.err] || 'ما قدرت أوصل لجوجل 📶 عيدها'); return; }
+  const ws = s.ws = new WebSocket(tok.ws + encodeURIComponent(tok.token));
+  ws.onopen = () => ws.send(JSON.stringify({setup: {model: 'models/' + tok.model}}));
+  ws.onmessage = async ev => {
+    let m; try { m = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text()); } catch (e) { return; }
+    if (Ls !== s || s.over) return;
+    if (m.setupComplete) { s.ready = true; s.q.forEach(x => ws.send(x)); s.q = []; status('احكي… أنا سامعك 🫒', true); s.last = Date.now(); s.idle = setInterval(() => idleCheck(s), 500); return; }
+    const sc = m.serverContent;
+    if (sc) {
+      if (sc.inputTranscription && sc.inputTranscription.text) { s.me += sc.inputTranscription.text; s.last = Date.now(); if (!s.meB) s.meB = bubble('', 'me', 'live'); s.meB.textContent = s.me.trim(); build().log.scrollTop = 1e6; }
+      if (sc.outputTranscription && sc.outputTranscription.text) { s.ai += sc.outputTranscription.text; if (!s.aiB) s.aiB = bubble('', 'ai'); s.aiB.textContent = s.ai.trim(); build().log.scrollTop = 1e6; }
+      if (sc.modelTurn && sc.modelTurn.parts) sc.modelTurn.parts.forEach(p => { if (p.inlineData && p.inlineData.data) playPcm(s, p.inlineData.data); });
+      if (sc.interrupted) quiet(s);                                   /* you cut in: it stops talking */
+      if (sc.turnComplete) {
+        if (s.me.trim()) { HIST.push({u: s.me.trim(), a: s.ai.trim(), at: Date.now()}); HIST = HIST.slice(-4); lastSaid = s.me.trim(); }
+        if (s.meB) s.meB.classList.remove('live');
+        s.me = ''; s.ai = ''; s.meB = null; s.aiB = null; s.last = Date.now();
+        if (s.ending) setTimeout(() => endConv(s), Math.max(300, (s.playT - s.out.currentTime) * 1000 + 300));
+      }
+    }
+    if (m.toolCall && m.toolCall.functionCalls) {
+      const res = m.toolCall.functionCalls.map(fc => {
+        if (fc.name === 'end_session') { s.ending = true; return {id: fc.id, name: fc.name, response: {result: {ok: true}}}; }
+        return {id: fc.id, name: fc.name, response: {result: runLive(s, fc.args || {})}};
+      });
+      try { ws.send(JSON.stringify({toolResponse: {functionResponses: res}})); } catch (e) {}
+      s.last = Date.now();
+      if (s.ending) setTimeout(() => endConv(s), 6000);                /* the goodbye has time to play */
+    }
+  };
+  ws.onerror = () => { if (Ls === s && !s.over) liveFail(s, 'انقطع الاتصال بجوجل 📶 عيدها'); };
+  ws.onclose = ev => { if (Ls === s && !s.over) { if (s.ending || s.said) endConv(s); else liveFail(s, ev.code === 1008 || ev.code === 1007 ? 'جوجل رفض الطلب (' + (ev.reason || ev.code) + ')' : 'انقطع الاتصال بجوجل 📶 عيدها'); } };
 }
+function playPcm(s, data) {
+  try {
+    const bin = atob(data), n = bin.length >> 1, f = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 0x8000) v -= 0x10000; f[i] = v / 0x8000; }
+    const buf = s.out.createBuffer(1, n, OUT_RATE); buf.copyToChannel(f, 0);
+    const src = s.out.createBufferSource(); src.buffer = buf; src.connect(s.out.destination);
+    const at = Math.max(s.out.currentTime + 0.03, s.playT); src.start(at); s.playT = at + buf.duration;
+    s.srcs.push(src); src.onended = () => { s.srcs = s.srcs.filter(x => x !== src); s.last = Date.now(); };
+  } catch (e) {}
+}
+function quiet(s) { (s.srcs || []).forEach(x => { try { x.stop(); } catch (e) {} }); s.srcs = []; s.playT = 0; }
+/* nobody talking for a while (and it's not talking either): the call ends by itself */
+function idleCheck(s) { if (s.over) return; if (!s.srcs.length && !s.me && Date.now() - s.last > IDLE) endConv(s); }
+/* Gemini decided: do it here, tell it what happened so it can say it */
+function runLive(s, L) {
+  let acts = []; try { acts = JSON.parse(L.actions_json || '[]'); } catch (e) {} if (!Array.isArray(acts)) acts = [acts];
+  acts = acts.filter(a => a && typeof a === 'object' && a.do);
+  if (!acts.length) return {ok: true, done: 'ما انعمل إشي'};
+  s.said = true; fromVoice = true;
+  const pf = P(), hid = L.house && pf.map && pf.map[L.house] ? L.house : null;
+  const changes = acts.some(a => !['go', 'switch', 'undo', 'setting', 'add_food', 'remove_food'].includes(a.do));
+  try {
+    if (hid && hid !== curHid() && changes) { doAll(acts, hid, L.msg); s.ending = true; return {ok: true, done: (L.msg || 'تمام') + '، ورايحين على البيت التاني'}; }
+    CONVO = true;
+    if (acts[0].do === 'undo' && acts.length > 1) { exec([acts[0]], ''); exec(acts.slice(1), L.msg || ''); }
+    else exec(acts, L.msg || '');
+  } catch (e) { return {ok: false, done: 'صار إشي غلط وما انعمل'}; }
+  finally { CONVO = false; }
+  return {ok: true, done: L.msg || 'تمام'};
+}
+function endConv(s) {
+  if (s.over) return; s.over = true; if (Ls === s) Ls = null;
+  clearTimeout(s.deaf); listening = false; build().w.classList.remove('on');
+  try { s.stop(); } catch (e) {}
+  if (s.meB) s.meB.classList.remove('live');
+  status('اضغط على المايك واحكي');
+  if (s.follow && !s.said) goNow();
+}
+function liveFail(s, why) {
+  if (s.over) return; s.over = true; if (Ls === s) Ls = null;
+  clearTimeout(s.deaf); listening = false; build().w.classList.remove('on');
+  try { s.stop(); } catch (e) {} if (s.meB) s.meB.remove(); status('');
+  say(why, {err: true});
+}
+/* the mic button while talking = hang up */
+function liveDone(s) { s.over = false; Ls = s; endConv(s); }
 function listen(o) {
   if (Ls && !Ls.over) return;                                   /* already listening: a second tap does nothing */
   listenOpts = o || {};
@@ -330,11 +330,9 @@ function listen(o) {
   if (!listenOpts.follow) pendingNav = null;
   const u = build();
   try { speechSynthesis.cancel(); } catch (e) {}
-  if (CAN_REC() && navigator.onLine) { listenRec(); return; }
-  if (NP('SpeechRecognition')) { listenNative(); return; }
-  if (!SRC()) { status('الجهاز ما بيدعم الحكي هون، اكتب تحت ⌨️'); u.w.querySelector('.vtype').hidden = false; return; }
+  if (!CAN_HEAR()) { status('الجهاز ما بيدعم الحكي هون، اكتب تحت ⌨️'); u.w.querySelector('.vtype').hidden = false; return; }
   if (!navigator.onLine) { status('بدّه نت 📶'); return; }
-  listenWeb();
+  listenLive();
 }
 function stopListen() { finish(true); }
 function stopListenQuiet() { const s = Ls; if (!s || s.over) return; s.over = true; Ls = null; clearTimeout(s.sil); clearTimeout(s.none); listening = false; build().w.classList.remove('on'); try { s.stop(); } catch (e) {} if (s.bub) s.bub.remove(); }
@@ -418,6 +416,13 @@ async function brain(raw, alts, voice) {
   const body = {ai: true, text: raw, alts, ctx: ctx(), model: MODEL(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))};
   if (voice) { body.audio = voice.audio; body.mime = voice.mime; body.vocab = foodNames().concat(X().houseLabel && P().map ? Object.keys(P().map).map(id => X().houseLabel(id)) : [], pantryNames()).slice(0, 70); }
   let res = null;
+  if (voice && voice.live) {                                    /* Gemini Live already decided: no second trip */
+    const L = voice.live; let acts = []; try { acts = JSON.parse(L.actions_json || '[]'); } catch (e) {} if (!Array.isArray(acts)) acts = [acts];
+    res = {ok: L.ok !== false, msg: String(L.msg || ''), ask: String(L.ask || '').trim(), house: String(L.house || '').trim() || null, ask_house: !!L.ask_house, actions: acts.filter(a => a && typeof a === 'object'), model: ''};
+    if (!res.ask) delete res.ask;
+    if (!res.actions.length && !res.ask && /[؟?]\s*\S{0,3}$/.test(res.msg.trim())) res.ask = res.msg.trim();
+    voice = null;
+  }
   for (let i = 0; i < 2 && !(res && !res.err); i++) {
     try { res = await ask1(body, voice ? 25000 : i ? 12000 : 9000); } catch (e) { res = {ok: false, err: 'net'}; }
     if (res && res.err && !['busy', 'net', 'ai_failed', 'bad_json'].includes(res.err)) break;   /* no key / bad key / limit: no point retrying */
