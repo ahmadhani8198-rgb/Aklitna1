@@ -516,3 +516,7 @@ body.simple .memrow .stx{flex:1;min-width:0}
 body.simple .memrow .stx b{display:block;font-size:15px;color:#2E4A1F;line-height:1.5}
 body.simple .memrow .stx small{display:block;color:#7a857b;font-size:12px;margin-top:2px}
 body.simple .memdel{flex:none;width:36px;height:36px;border-radius:50%;border:2.5px solid #2E4A1F;background:#F2F1EC;color:#2E4A1F;font:inherit;font-size:15px;box-shadow:0 3px 0 #2E4A1F}
+/* v68: «✋ خلصت» under the olive, while talking with the assistant */
+#voiceUI .vdone{display:block;margin:10px auto 0;padding:10px 22px;border-radius:999px;border:2.5px solid #2E4A1F;background:#FFE8A3;color:#2E4A1F;font:inherit;font-size:16px;font-weight:700;box-shadow:0 4px 0 #2E4A1F}
+#voiceUI .vdone.on{background:#C8E3A4}
+#voiceUI .vdone[hidden]{display:none}

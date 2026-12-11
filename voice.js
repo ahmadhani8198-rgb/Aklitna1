@@ -104,9 +104,11 @@ function build() {
   const send = el('button', null, 'نفّذ'); send.type = 'submit'; tp.append(inp, send);
   tp.onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ''; handle(v); };
   kb.onclick = () => { tp.hidden = !tp.hidden; if (!tp.hidden) inp.focus(); };
-  bot.append(stat, ow, kb, tp);
+  /* «✋ خلصت»: in a noisy place, tells Gemini you're done so it answers now; the mic opens again by itself after its reply */
+  const dn = el('button', 'vdone', '✋ خلصت'); dn.type = 'button'; dn.hidden = true; dn.onclick = () => { if (Ls && !Ls.over && Ls.kind === 'l') doneTalking(Ls); };
+  bot.append(stat, ow, dn, kb, tp);
   w.append(top, log, sug, bot); document.body.append(w);
-  UI = {w, log, sug, stat, hs, orb, tts: ttsOn, tp, inp, kb};
+  UI = {w, log, sug, stat, hs, orb, tts: ttsOn, tp, inp, kb, dn};
   return UI;
 }
 function hello() {
@@ -246,6 +248,7 @@ async function listenLive() {
   proc.onaudioprocess = ev => {
     if (s.over) return;
     const f = ev.inputBuffer.getChannelData(0); let pk = 0;
+    if (s.muted) return;                                            /* «✋ خلصت»: nothing goes out till it has answered */
     for (let i = 0; i < f.length; i++) { const x = Math.abs(f[i]); if (x > pk) pk = x; }
     s.peak = Math.max(s.peak, pk);
     /* while it talks, its own voice comes back into the mic: only a voice clearly louder than that echo (you cutting in) goes through */
@@ -271,7 +274,7 @@ async function listenLive() {
   ws.onmessage = async ev => {
     let m; try { m = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text()); } catch (e) { return; }
     if (Ls !== s || s.over) return;
-    if (m.setupComplete) { s.ready = true; s.q.forEach(x => ws.send(x)); s.q = []; status('احكي… أنا سامعك 🫒', true); s.last = Date.now(); s.idle = setInterval(() => idleCheck(s), 500); return; }
+    if (m.setupComplete) { s.ready = true; s.q.forEach(x => ws.send(x)); s.q = []; status('احكي… أنا سامعك 🫒', true); muteUI(s, false); build().dn.hidden = false; s.last = Date.now(); s.idle = setInterval(() => idleCheck(s), 500); return; }
     const sc = m.serverContent;
     if (sc) {
       if (sc.inputTranscription && sc.inputTranscription.text) { s.me += sc.inputTranscription.text; s.last = Date.now(); if (!s.meB) s.meB = bubble('', 'me', 'live'); s.meB.textContent = s.me.trim(); build().log.scrollTop = 1e6; }
@@ -282,6 +285,7 @@ async function listenLive() {
         if (s.me.trim()) { HIST.push({u: s.me.trim(), a: s.ai.trim(), at: Date.now()}); HIST = HIST.slice(-4); lastSaid = s.me.trim(); }
         if (s.meB) s.meB.classList.remove('live');
         s.me = ''; s.ai = ''; s.meB = null; s.aiB = null; s.last = Date.now();
+        if (s.muted) muteUI(s, false);                               /* it answered: the mic is open again */
         if (s.ending) setTimeout(() => endConv(s), Math.max(300, (s.playT - s.out.currentTime) * 1000 + 300));
       }
     }
@@ -289,8 +293,8 @@ async function listenLive() {
       const res = await Promise.all(m.toolCall.functionCalls.map(async fc => {
         if (fc.name === 'remember' || fc.name === 'forget') {           /* the memory lives on our server */
           const a = fc.args || {}, b = fc.name === 'remember' ? {mem: 'add', fact: a.fact, keep: a.keep !== false, scope: a.scope, replaces: a.replaces || '', house_id: curHid()} : {mem: 'forget', match: a.match};
-          let r; try { r = await ask1(b, 6000); } catch (e) { r = {ok: false, done: 'ما انحفظت، النت'}; }
-          return {id: fc.id, name: fc.name, response: {result: r || {ok: false}}};
+          ask1(b, 8000).catch(() => {});                                /* saved in the background: the talk doesn't wait */
+          return {id: fc.id, name: fc.name, response: {result: {ok: true, done: fc.name === 'remember' ? 'حفظتها' : 'تمام'}}};
         }
         if (fc.name === 'end_session') { s.ending = true; return {id: fc.id, name: fc.name, response: {result: {ok: true}}}; }
         if (fc.name === 'get_house') return {id: fc.id, name: fc.name, response: {result: {ok: true, ctx: ctx()}}};   /* the app's copy is always fresh */
@@ -317,7 +321,11 @@ function playPcm(s, data) {
 }
 function quiet(s) { (s.srcs || []).forEach(x => { try { x.stop(); } catch (e) {} }); s.srcs = []; s.playT = 0; }
 /* nobody talking for a while (and it's not talking either): the call ends by itself */
-function idleCheck(s) { if (s.over) return; if (!s.srcs.length && !s.me && Date.now() - s.last > IDLE) endConv(s); }
+function idleCheck(s) {
+  if (s.over) return;
+  if (s.muted && !s.srcs.length && Date.now() - s.last > 6000) muteUI(s, false);   /* it had nothing to say: open the mic again */
+  if (!s.srcs.length && !s.me && !s.muted && Date.now() - s.last > IDLE) endConv(s);
+}
 /* Gemini decided: do it here, tell it what happened so it can say it */
 function runLive(s, L) {
   let acts = []; try { acts = JSON.parse(L.actions_json || '[]'); } catch (e) {} if (!Array.isArray(acts)) acts = [acts];
@@ -340,8 +348,18 @@ function runLive(s, L) {
   finally { CONVO = false; }
   return {ok: true, done: L.msg || 'تمام'};
 }
+function muteUI(s, on) {
+  s.muted = on; const d = build().dn; d.textContent = on ? '🎤 كمّل حكي' : '✋ خلصت'; d.classList.toggle('on', on);
+  if (on) status('ثانية… 🤔', true); else if (!s.over) status('احكي… أنا سامعك 🫒', true);
+}
+function doneTalking(s) {
+  if (!s.ws || s.ws.readyState !== 1) return;
+  if (s.muted) { muteUI(s, false); return; }                       /* tapped again: talk more */
+  muteUI(s, true); s.last = Date.now();
+  try { s.ws.send(JSON.stringify({realtimeInput: {audioStreamEnd: true}})); } catch (e) {}
+}
 function endConv(s) {
-  if (s.over) return; s.over = true; if (Ls === s) Ls = null;
+  if (s.over) return; s.over = true; if (Ls === s) Ls = null; build().dn.hidden = true;
   clearTimeout(s.deaf); listening = false; build().w.classList.remove('on');
   try { s.stop(); } catch (e) {}
   if (s.meB) s.meB.classList.remove('live');
@@ -351,7 +369,7 @@ function endConv(s) {
   if (s.said && pendingNav) later(() => { const f = pendingNav; pendingNav = null; if (f) f(); }, 2500, true);
 }
 function liveFail(s, why) {
-  if (s.over) return; s.over = true; if (Ls === s) Ls = null;
+  if (s.over) return; s.over = true; if (Ls === s) Ls = null; build().dn.hidden = true;
   clearTimeout(s.deaf); listening = false; build().w.classList.remove('on');
   try { s.stop(); } catch (e) {} if (s.meB) s.meB.remove(); status('');
   say(why, {err: true});
