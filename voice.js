@@ -218,11 +218,20 @@ function pcm16(f32, from) {
    every clear request runs straight away, and it ends when you say "خلص" or stay quiet */
 const OUT_RATE = 24000, IDLE = 15000;
 let CONVO = false;
+/* the pass to Google is fetched ahead (when the assistant opens), so the mic starts talking to Gemini at once.
+   It's good for 3 minutes and for one call; a fresh one is fetched for the next time. */
+let TOK = null;
+function fetchTok() { return ask1({ai: true, live_token: true, ctx: ctx(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))}, 9000).catch(() => ({err: 'net'})); }
+function prefetchTok() {
+  if (!CAN_HEAR() || !navigator.onLine || (TOK && Date.now() - TOK.at < 150e3)) return;
+  const t = {at: Date.now()}; TOK = t; t.p = fetchTok().then(r => { if (!r || !r.token) { if (TOK === t) TOK = null; } return r; });
+}
+function takeTok() { const t = TOK; TOK = null; return t && Date.now() - t.at < 150e3 ? t.p : null; }
 async function listenLive() {
   const s = begin('l', () => {}); clearTimeout(s.none);
   Object.assign(s, {q: [], ready: false, peak: 0, me: '', ai: '', meB: null, aiB: null, srcs: [], playT: 0, last: Date.now()});
   status('ثانية… عم بوصل 🫒', true);
-  const tokP = ask1({ai: true, live_token: true, ctx: ctx(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))}, 9000).catch(() => ({err: 'net'}));
+  const tokP = takeTok() || fetchTok();
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}); }
   catch (e) { liveFail(s, /NotAllowed|Permission|Security/i.test(e.name + e.message) ? 'اسمح للتطبيق يستعمل المايك 🎤 (من إعدادات الجوال)' : 'ما قدرت أفتح المايك (' + (e.name || 'خطأ') + ')'); return; }
@@ -242,7 +251,11 @@ async function listenLive() {
     /* while it talks, its own voice comes back into the mic: only a voice clearly louder than that echo (you cutting in) goes through */
     let sum = 0; for (let i = 0; i < f.length; i++) sum += f[i] * f[i]; const rms = Math.sqrt(sum / f.length);
     const playing = s.srcs.length > 0 || (s.out && s.playT > s.out.currentTime);
-    if (playing) { const e = s.echo || rms; s.echo = e * 0.85 + rms * 0.15; if (!(rms > 0.05 && rms > e * 2.5)) return; } else s.echo = 0;
+    if (playing) {
+      const e = s.echo || rms; s.echo = e * 0.85 + rms * 0.15;
+      if (!(rms > 0.03 && rms > e * 1.6)) { s.cut = 0; return; }
+      if (++s.cut >= 2) { quiet(s); s.cut = 0; }                   /* you're cutting in: its voice stops here right away */
+    } else { s.echo = 0; s.cut = 0; }
     if (rms > 0.02) s.last = Date.now();                        /* you're talking (even before the words come back): the call doesn't end on you */
     const msg = JSON.stringify({realtimeInput: {audio: {data: b64(pcm16(f, ac.sampleRate)), mimeType: 'audio/pcm;rate=' + LIVE_RATE}}});
     if (s.ready && s.ws && s.ws.readyState === 1) s.ws.send(msg); else if (s.q.length < 200) s.q.push(msg);
@@ -333,6 +346,7 @@ function endConv(s) {
   try { s.stop(); } catch (e) {}
   if (s.meB) s.meB.classList.remove('live');
   status('اضغط على المايك واحكي');
+  if (!build().w.hidden) setTimeout(prefetchTok, 800);
   if (s.follow && !s.said) { goNow(); return; }
   if (s.said && pendingNav) later(() => { const f = pendingNav; pendingNav = null; if (f) f(); }, 2500, true);
 }
@@ -686,6 +700,7 @@ function open(o) {
   u.hs.textContent = (S().link && X().houseLabel) ? X().houseLabel(S().link.house_id) : '';
   if (u.w.hidden) hello();
   u.w.hidden = false; document.body.classList.add('voice-open');
+  prefetchTok();
   status(CAN_HEAR() ? 'اضغط على المايك واحكي' : 'اكتب طلبك تحت ⌨️');
   if (!CAN_HEAR()) u.w.querySelector('.vtype').hidden = false;
   if (o.listen !== false && CAN_HEAR() && !(Ls && !Ls.over)) listen();
