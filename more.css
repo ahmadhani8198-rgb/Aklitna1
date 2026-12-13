@@ -1,0 +1,109 @@
+/* أكلتنا v70 — the new pages (recipe, cooking, timers, prices, chefs, voice, AI), olive like the rest */
+.mpage{position:fixed;inset:0;z-index:7000;background:#F2F1EC;color:#2E4A1F;display:flex;flex-direction:column;transform:translateY(24px);opacity:0;transition:transform .22s,opacity .22s;font-family:inherit}
+.mpage.on{transform:none;opacity:1}
+.mtop{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px}
+.mtt{flex:1;min-width:0;display:flex;flex-direction:column}
+.mtt b{font-size:22px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtt small{font-size:12.5px;color:#5C6B55;font-weight:700}
+.mx{width:42px;height:42px;border-radius:50%;border:2.5px solid #2E4A1F;background:#fff;font:900 18px inherit;color:#2E4A1F;flex:none;cursor:pointer}
+.mbody{flex:1;overflow:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.mload{padding:40px 10px;text-align:center;font-weight:800;color:#5C6B55}
+.mnote{color:#5C6B55;font-size:13px;font-weight:700;margin:2px 4px;line-height:1.5}
+.mh{margin:6px 4px 0;font-size:16px;font-weight:900}
+.mcard{background:#fff;border:2.5px solid #2E4A1F;border-radius:22px;box-shadow:0 4px 0 #2E4A1F;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mcard.dk{background:#34552A;color:#F4EFD9;border-color:#2E4A1F}
+.mcard.dk small{color:#DDE6CF}
+.mbig{font-size:34px;font-weight:900;line-height:1.1}
+.mbtn{display:block;width:100%;box-sizing:border-box;text-align:center;border:2.5px solid #2E4A1F;border-radius:99px;padding:11px 14px;font:900 15px inherit;background:#3F6A22;color:#fff;cursor:pointer;text-decoration:none;box-shadow:0 3px 0 #2E4A1F}
+.mbtn.y{background:#F2D27A;color:#24361A}
+.mbtn.o{background:#fff;color:#2E4A1F}
+.mbtn.big{padding:14px;font-size:17px}
+.mbtn:disabled{opacity:.6}
+.mbtn[hidden]{display:none}
+.mlnk{border:0;background:none;color:#3F6A22;font:800 13px inherit;text-decoration:underline;cursor:pointer;padding:6px}
+.minp{width:100%;box-sizing:border-box;border:2px solid #C9D8B4;border-radius:14px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:#2E4A1F}
+.minp:focus{outline:none;border-color:#3F6A22}
+.mrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid #E4ECD8;padding:9px 0;font:inherit;color:inherit;text-align:start}
+.mcard>.mrow:first-child,.mcard>b+.mrow{border-top:0}
+button.mrow{cursor:pointer}
+.mic{width:38px;height:38px;border-radius:50%;background:#E4ECD8;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.mtx{flex:1;min-width:0;display:flex;flex-direction:column}
+.mtx b{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtx small{font-size:12px;color:#5C6B55;font-weight:700}
+.mch{font-style:normal;color:#9DB77F;font-size:20px;font-weight:900}
+.mprice{font-size:14px;white-space:nowrap}
+.mmodel{font-size:12px;color:#5C6B55;font-weight:800}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{border:2px solid #C9D8B4;background:#fff;color:#2E4A1F;border-radius:99px;padding:7px 12px;font:800 13px inherit;cursor:pointer}
+.mchip.on{background:#3F6A22;border-color:#3F6A22;color:#fff}
+.mform{display:flex;flex-direction:column;gap:8px;border-top:1px dashed #C9D8B4;padding-top:10px}
+.mrow3{display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:6px}
+.mring,.ckring{--p:0deg;width:42px;height:42px;border-radius:50%;background:conic-gradient(#F2D27A var(--p),#E4ECD8 0);display:flex;align-items:center;justify-content:center;flex:none}
+.mring b{width:32px;height:32px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.mstat{font-weight:800}
+.mguide{margin:4px 18px 4px 0;padding:0;font-size:13px;line-height:1.7}
+.mgrow{flex:1}
+.rrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* recipe */
+.rhead{display:flex;align-items:center;gap:12px;background:#34552A;color:#F4EFD9;border:2.5px solid #2E4A1F;border-radius:24px;box-shadow:0 4px 0 #2E4A1F;padding:14px}
+.rht{flex:1;min-width:0}.rht small{color:#DDE6CF;font-weight:700}
+.rht h2{margin:2px 0 8px;font-size:24px;font-weight:900;color:#F4EFD9}
+.rpic{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#E4ECD8;display:flex;align-items:center;justify-content:center;font-size:42px;flex:none;border:3px solid #F4EFD9}
+.rpic img{width:100%;height:100%;object-fit:cover}
+.rchips{display:flex;gap:6px;flex-wrap:wrap}
+.rchip{background:rgba(255,255,255,.16);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800}
+.rchip.y{background:#F2D27A;color:#24361A}
+.rsec{display:flex;align-items:baseline;justify-content:space-between}
+.rsec b{font-size:18px;font-weight:900}
+.rcnt{color:#5C6B55;font-weight:800;font-size:12px}
+.ring{display:flex;align-items:center;gap:10px;background:none;border:0;padding:5px 0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.ring span{flex:1;font-weight:800}
+.ring small{color:#5C6B55;font-weight:700}
+.rck{width:22px;height:22px;border-radius:50%;background:#3F6A22;flex:none;position:relative;font-style:normal}
+.rck:after{content:"✓";position:absolute;inset:0;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.ring.miss .rck{background:#fff;border:2.5px solid #D99A5B}
+.ring.miss .rck:after{content:""}
+.ring.onlist .rck:after{content:"🛒";font-size:10px}
+.rstep{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:4px 0}
+.rstep p{margin:2px 0;font-weight:700;line-height:1.5}
+.rn{width:26px;height:26px;border-radius:50%;background:#E4ECD8;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
+.rtm{border:0;background:#F2D27A;color:#24361A;border-radius:99px;padding:5px 10px;font:900 12px inherit;white-space:nowrap;cursor:pointer}
+.rnote{background:#F6F8F1}
+.rnote p{margin:0;line-height:1.5;font-weight:600}
+/* cooking mode */
+.mcook{background:#34552A;color:#F4EFD9}
+.mcook .mx{background:transparent;border-color:#F4EFD9;color:#F4EFD9}
+.mcook .mtt small{color:#DDE6CF}
+.mcook .mbody{align-items:stretch;text-align:center}
+.ckn{opacity:.8;font-weight:800;margin-top:10px}
+.ckt{font-size:clamp(22px,6.4vw,30px);font-weight:900;line-height:1.6;margin:14px 6px}
+.ckring{width:150px;height:150px;margin:6px auto;cursor:pointer;background:conic-gradient(#F2D27A var(--p),rgba(255,255,255,.16) 0)}
+.ckring b,.ckring small{display:block}
+.ckring{flex-direction:column;position:relative}
+.ckring:before{content:"";position:absolute;inset:12px;border-radius:50%;background:#34552A}
+.ckring>*{position:relative}
+.ckring b{font-size:30px;font-weight:900}
+.ckring small{opacity:.8;font-weight:800}
+.ckring[hidden]{display:none}
+.ckh{opacity:.8;font-weight:800;margin-top:6px}
+/* chefs */
+.msrc{display:flex;flex-direction:column}
+.mvids{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px 48px}
+.mvid{border:2px solid #E4ECD8;background:#F6F8F1;border-radius:14px;padding:8px 10px;font:700 13px inherit;color:#2E4A1F;text-align:start;cursor:pointer}
+/* voice */
+.mvlist{display:flex;flex-direction:column;gap:8px}
+.mvoice{display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid #2E4A1F;border-radius:18px;box-shadow:0 3px 0 #2E4A1F;padding:10px 12px;font:inherit;color:#2E4A1F;text-align:start;cursor:pointer}
+.mvoice.on{background:#3F6A22;color:#fff}
+.mvoice.on .mtx small{color:#DDE6CF}
+.mvoice.on .mic{background:rgba(255,255,255,.2)}
+.mck{font-style:normal;font-weight:900;font-size:18px}
+/* the web's own alarm */
+.malarm{position:fixed;inset:0;z-index:9500;background:#34552A;color:#F4EFD9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;text-align:center}
+.malarm h2{font-size:30px;margin:6px 0 0}
+.malarm p{margin:0 0 18px;opacity:.85;font-weight:800}
+.malarm .rrow{width:min(100%,340px)}
+.maic img{width:120px;height:120px;animation:maring 1s ease-in-out infinite}
+@keyframes maring{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+body.simple .mpage .mchip{background:#fff!important;color:#2E4A1F!important;border-color:#C9D8B4!important}
+body.simple .mpage .mchip.on{background:#3F6A22!important;color:#fff!important;border-color:#3F6A22!important}
+body.simple .mpage .mbtn.o{background:#fff!important}

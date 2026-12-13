@@ -134,6 +134,48 @@ function shopCard(box, eater, into) {
   c.classList.add('sshop');
   (into || box).append(c);
 }
+/* v70 home: the three meals as small tiles (the one open now is olive), then one white card with the rest as rows */
+function mealRow(box, main) {
+  const g = el('div', 'zmeals');
+  A.TYPE_KEYS.forEach(t => {
+    const e = entry(t), b = btn('zmeal t-' + t + (t === main ? ' on' : '') + (e ? ' has' : ''), [el('span', 'tem', TEMO[t]), el('b', null, A.TYPES[t].n)], () => { sel = t; A.render(); window.scrollTo(0, 0); });
+    b.dataset.t = t; b.setAttribute('aria-pressed', t === main);
+    if (e) b.append(el('i', 'zdot', '✓'));
+    g.append(b);
+  });
+  box.append(g); return g;
+}
+function shopSub(eater) {
+  const items = (S().shop && S().shop.items) || [], left = items.filter(i => !i.done);
+  const tk = T() && Together.ticks && linked() && left.length && !eater ? Together.ticks(null) : null;
+  const sub = el('small');
+  if (!left.length) sub.textContent = items.length ? 'كله انجاب ✓' : 'ما في طلبية';
+  else if (eater) sub.textContent = left.length + (left.length === 1 ? ' غرض: ' : ' أغراض: ') + left.slice(0, 3).map(i => i.t).join('، ') + (left.length > 3 ? '…' : '');
+  else {
+    sub.append(document.createTextNode(left.length + (left.length === 1 ? ' غرض' : ' أغراض')));
+    if (tk && tk.c !== 'sent') sub.append(document.createTextNode(' · '), el('b', 'tk ' + tk.c, tk.t), document.createTextNode(' ' + (tk.c === 'seen' ? 'شافها ' : 'وصلت لـ') + (tk.who.map(r => r.n).filter(Boolean).join(' و') || '')));
+    else if (tk) sub.append(document.createTextNode(' · ✓ وصلت'));
+  }
+  return {sub, left};
+}
+function homeList(box, eater) {
+  const L = el('div', 'zlist');
+  const row = (ic, title, sub, fn, cls) => { const r = btn('zrow' + (cls ? ' ' + cls : ''), [el('span', 'zic', ic), el('b', null, title), typeof sub === 'string' ? el('small', null, sub) : sub, el('i', 'zch', '‹')], fn); L.append(r); return r; };
+  const sh = shopSub(eater);
+  row('🛍️', eater && sh.left.length ? 'الطلبية بستناك' : 'الطلبية', sh.sub, () => A.showView('shop'), 'sshop' + (eater && sh.left.length ? ' hot' : ''));
+  if (eater) {
+    const cook = (X().cookName && X().cookName()) || '';
+    if (T() && Together.openWish) row('😋', 'نفسي بأكلة', cook ? 'بتوصل لـ' + cook : 'بتوصل للبيت', () => Together.openWish(), 'zwish');
+    if (S().role === 'husband' && T() && Together.openTreat) row('🎁', 'إجازة من المطبخ', 'عليّ الأكل اليوم', () => Together.openTreat(), 'ztreat');
+  } else {
+    if (S().role === 'daughter' && T() && Together.openWish) row('😋', 'نفسي بأكلة', 'ماما بتوصلها', () => Together.openWish(), 'zwish');
+    if (window.Perms && (Perms.can('wallet_view') || Perms.can('wallet_add'))) row('📒', 'الدفتر', 'مصروف البيت', () => A.showView('wallet'), 'zwallet');
+    const tk = A.keyOf(A.today()), keys = Object.keys(S().plan).filter(k => k < tk).sort().reverse(), names = [];
+    keys.forEach(k => A.TYPE_KEYS.forEach(t => { const e = S().plan[k][t]; if (e && !special(e) && !secret(e) && e.food && !names.includes(e.food) && names.length < 3) names.push(e.food); }));
+    row('📅', 'آخر أيام', names.length ? names.join(' · ') : 'شو طبخنا', () => A.showView('days'), 'zdays');
+  }
+  box.append(L); return L;
+}
 function recentRow(box) {
   const tk = A.keyOf(A.today()), keys = Object.keys(S().plan).filter(k => k < tk).sort().reverse(), names = [];
   keys.forEach(k => A.TYPE_KEYS.forEach(t => { const e = S().plan[k][t]; if (e && !special(e) && !secret(e) && e.food && !names.includes(e.food) && names.length < 3) names.push(e.food); }));
@@ -154,9 +196,14 @@ function cookHome(box) {
     if (!can) c.append(el('p', 'snote', 'اختيار الأكل مش من صلاحياتك بهالبيت.'));
     else if (!has) c.append(btn('sbtn pri', ['زيدي أكلات'], () => A.showView('foods')));
     else {
-      const bw = btn('sbtn pri', [I('wheel'), 'لفّي العجلة'], () => openWheel(t)), bh = btn('sbtn sec', [I('hand-finger'), 'أنا بختار'], () => A.openChoose(t)), bn = btn('slink', 'ما في طبخ اليوم؟', () => openNoCook(t));
-      bw.id = 'sWheel'; bh.id = 'sHand'; bn.id = 'sNoCook'; c.append(bw, bh, bn);
-      const wa = c.querySelector('.swheel'); if (wa) { wa.style.cursor = 'pointer'; wa.onclick = () => openWheel(t); }
+      /* v70: a tap on the wheel (or the button) spins it straight away; the family wheel and the surprise stay under "خيارات العجلة" */
+      const spin = () => (window.Wheel ? A.randomPick(t) : openWheel(t));
+      const bw = btn('sbtn pri', [I('wheel'), 'لفّي العجلة'], spin), bh = btn('sbtn sec', [I('hand-finger'), 'أنا بختار'], () => A.openChoose(t)), bn = btn('slink', 'ما في طبخ اليوم؟', () => openNoCook(t));
+      const bo = btn('slink', 'خيارات العجلة', () => openWheel(t));
+      bw.id = 'sWheel'; bh.id = 'sHand'; bn.id = 'sNoCook'; bo.id = 'sWheelOpts';
+      const links = el('div', 'slinks'); links.append(bn, bo);
+      c.append(bw, bh, links);
+      const wa = c.querySelector('.swheel'); if (wa) { wa.style.cursor = 'pointer'; wa.setAttribute('role', 'button'); wa.setAttribute('aria-label', 'لفّي العجلة'); wa.onclick = spin; }
     }
   } else if (secret(e)) {
     c.append(big('🎁'), el('h2', 'sq', 'مفاجأة!'), el('p', 'snote', 'العجلة اختارت، بس لسا ما شفتيها'), btn('sbtn pri', [I('player-play'), 'اكشفيها'], () => A.cook(t)));
@@ -177,10 +224,10 @@ function cookHome(box) {
     if (Perms.can('order')) c.append(btn('sbtn sec', ['🛒 ', 'اطلبي المكونات الناقصة'], () => A.openShop()));
     if (linked()) c.append(btn('slink', '🔔 ذكّريهم', () => Together.nudge(t)));
   }
+  c.classList.add('cookc');
   box.append(c);
-  const g = otherRows(box, t, false);
-  shopCard(box, false, g);
-  recentRow(box);
+  mealRow(box, t);
+  homeList(box, false);
 }
 function eaterHome(box) {
   const ts = A.TYPE_KEYS, gift = t => { const e = entry(t); return !!(e && !e.hRevealed && !special(e)); };
@@ -204,8 +251,8 @@ function eaterHome(box) {
     }
   }
   box.append(c);
-  const g = otherRows(box, t, true);
-  shopCard(box, true, g); g.prepend(g.lastChild);
+  mealRow(box, t);
+  homeList(box, true);
 }
 function home(box) { box.classList.add('simplehome'); if (A.eater()) eaterHome(box); else cookHome(box); return true; }
 
@@ -335,6 +382,13 @@ function drawHouse() {
   g.append(tile('t-houses', '🏠', 'بيوتي', (X().houseCount && X().houseCount() > 1) ? X().houseCount() + ' بيوت' : 'زيد بيت الأهل', () => { const c = $('hsChip'); if (c) c.click(); }, 'hHouses'));
   if (S().role !== 'son') g.append(tile('t-foods', '🍲', S().role === 'husband' ? 'ذوقي' : 'أكلاتنا', (S().foods || []).length + ' أكلة', () => A.showView('foods'), 'hFoods'));
   g.append(tile('t-days', '📅', 'شو طبخنا', 'آخر 30 يوم', () => A.showView('days'), 'hDays'));
+  /* v70: recipes & chefs, timers & reminders, prices */
+  if (window.More) {
+    const nT = More.timers().filter(t => t.end > Date.now()).length;
+    g.append(tile('t-recipes', '📖', 'الوصفات', 'شيفات وروابط', () => More.chefsPage(), 'hRecipes'),
+      tile('t-timers', '⏱️', 'المؤقتات', nT ? nT + ' شغّال' : 'وتذكيرات البيت', () => More.timersPage(), 'hTimers'));
+    if (S().role !== 'son' && S().role !== 'daughter') g.append(tile('t-prices', '🏷️', 'الأسعار', 'قديش طلبيتك؟', () => More.pricesPage(), 'hPrices'));
+  }
   const set = btn('scard hrow2', [el('span', 'tem', '⚙️'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'set'; A.showView('house'); });
   set.id = 'hSet'; set.children[1].append(el('b', null, 'الإعدادات'), el('small', null, 'الإشعارات، المايك، الأصوات'));
   m.append(me, g, set);
@@ -361,6 +415,12 @@ function setPage(m) {
   draw();
   if (window.Voice && Voice.NATIVE) { const ph = btn('scard hrow2', [el('span', 'tem', '📱'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'phone'; A.showView('house'); });
     ph.id = 'hPhone'; ph.children[1].append(el('b', null, 'جهّز جوالك'), el('small', null, 'الزر العايم، البطارية، الويدجت')); m.append(ph); }
+  if (window.More) {
+    const vv = More.voice(), vo = btn('scard hrow2', [el('span', 'tem', '🎙️'), el('div', 'stx'), I('chevron-left', 'sch')], () => More.voicePage());
+    vo.id = 'hVoice'; vo.children[1].append(el('b', null, 'صوت زيتونة'), el('small', null, vv ? 'الصوت: ' + vv : 'الصوت العادي · اختار غيره')); m.append(vo);
+    const ai = btn('scard hrow2', [el('span', 'tem', '🤖'), el('div', 'stx'), I('chevron-left', 'sch')], () => More.aiPage());
+    ai.id = 'hAi'; ai.children[1].append(el('b', null, 'الذكاء'), el('small', null, 'مجاني · ومفتاح خاص للبيت إذا بدك')); m.append(ai);
+  }
   if (linked() && window.Cloud) { const mm = btn('scard hrow2', [el('span', 'tem', '🧠'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'mem'; A.showView('house'); });
     mm.id = 'hMem'; mm.children[1].append(el('b', null, 'شو بيعرف عني'), el('small', null, 'اللي حفظه المساعد عنك وعن البيت · بتمسح اللي بدك')); m.append(mm); }
   const help = btn('scard hhelp', [el('span', 'tem', '🩺'), el('div', 'stx'), I('chevron-left', 'sch')], () => { hsub = 'adv'; A.showView('house'); if (T()) Together.renderHouse(); });
@@ -650,6 +710,81 @@ function setRole(role, both, name) {
   if (X().seedFoods) X().seedFoods();
   A.save(); A.render();
 }
+
+/* ================= بيوتي: switch houses, join one with a code, or make a new one (v70: in the new look) ================= */
+function openHouses(addFirst) {
+  const sh = sheet('sHousesSh', '🏠 بيوتي');
+  const P = X().prof ? X().prof() : {map: {}, roles: {}}, ids = Object.keys(P.map || {}), cur = S().link && S().link.house_id;
+  const R = X().ROLE || {};
+  const list = el('div', 'shlist');
+  ids.forEach(hid => {
+    const on = hid === cur, r = R[(P.roles || {})[hid]] || R.wife || {e: '🏠', n: ''};
+    const row = btn('shrow' + (on ? ' on' : ''), [el('span', 'soe', r.e), el('div', 'stx')], () => { if (on) { sh.close(); return; } sh.close(); if (T() && Together.switchTo) Together.switchTo(hid, '#home'); });
+    row.children[1].append(el('b', null, (X().houseLabel && X().houseLabel(hid)) || 'بيتنا'), el('small', null, r.n + (on ? ' · مفتوح هلّق' : '')));
+    if (on) row.append(el('span', 'shok', '✓'));
+    list.append(row);
+  });
+  if (ids.length) sh.card.append(el('p', 'snote', 'كل بيت أكله وطلبيته إلُه. كبسة على البيت بتفتحه.'), list);
+  const form = el('div', 'shadd'); form.hidden = !(addFirst || !ids.length);
+  const open = btn('sbtn sec', '➕ زيد بيت', () => { form.hidden = false; open.hidden = true; setTimeout(() => nm.focus(), 50); });
+  open.hidden = !form.hidden; open.id = 'shAddOpen';
+  /* your role in that house */
+  let role = linked() ? (['wife', 'husband'].includes(S().role) ? 'son' : 'wife') : S().role || 'wife';
+  const chips = el('div', 'schips');
+  const drawChips = () => { chips.replaceChildren(); ['wife', 'husband', 'son', 'daughter'].forEach(k => { const b = btn('schip' + (role === k ? ' on' : ''), (R[k] ? R[k].e + ' ' + R[k].n : k), () => { role = k; drawChips(); }); b.dataset.role = k; chips.append(b); }); };
+  drawChips();
+  const nm = el('input', 'sinput'); nm.type = 'text'; nm.maxLength = 30; nm.placeholder = 'اسمك بهالبيت'; nm.id = 'shName'; nm.value = (S().link && S().link.name) || S().myName || '';
+  /* two ways in: a code from someone in that house, or a brand-new house */
+  let mode = 'join';
+  const seg = el('div', 'sseg'), jb = btn('on', '🔑 عندي كود', () => setMode('join')), cb = btn('', '🏠 بيت جديد', () => setMode('new'));
+  jb.id = 'shModeJoin'; cb.id = 'shModeNew'; seg.append(jb, cb);
+  const code = el('input', 'sinput'); code.type = 'text'; code.inputMode = 'numeric'; code.maxLength = 6; code.placeholder = 'الكود من ٦ أرقام'; code.id = 'shCode';
+  const hn = el('input', 'sinput'); hn.type = 'text'; hn.maxLength = 30; hn.placeholder = 'اسم البيت (مثلاً: بيت أهلي)'; hn.id = 'shHName'; hn.hidden = true;
+  const err = el('p', 'oerr'); err.id = 'shErr';
+  const go = btn('sbtn pri big', 'ادخل على البيت', async () => {
+    err.textContent = '';
+    const name = nm.value.trim();
+    if (!name) { err.textContent = 'اكتب اسمك'; nm.focus(); return; }
+    if (!window.Cloud || !Cloud.ready()) { err.textContent = 'المزامنة مش جاهزة على هالجوال'; return; }
+    if (navigator.onLine === false) { err.textContent = 'هالخطوة بدها نت 📶'; return; }
+    let cd = '';
+    if (mode === 'join') {
+      cd = code.value.replace(/\D/g, '');
+      if (cd.length !== 6) { err.textContent = 'الكود لازم يكون ٦ أرقام'; code.focus(); return; }
+      if (ids.some(h => { const l = S().link; return l && l.house_id === h && l.code === cd; })) { err.textContent = 'هاد كود البيت اللي إنت فيه هلّق'; return; }
+    } else if (!hn.value.trim()) { err.textContent = 'اكتب اسم للبيت الجديد'; hn.focus(); return; }
+    go.disabled = true; go.textContent = 'ثانية…';
+    try {
+      let me;
+      if (linked() && X().addHouse) me = await X().addHouse(mode === 'join' ? 'join' : 'create', cd, role, name, hn.value.trim());
+      else {
+        /* this phone isn't in any house yet: this becomes its house */
+        me = mode === 'join' ? await Cloud.joinHouse(cd, role, name, true) : await Cloud.createHouse(role, name, hn.value.trim(), true);
+        const st = S(); st.role = role; st.link = me; if (X().firstProfile) X().firstProfile(me); A.save();
+        try { X().goLive(); X().loadInfo(); } catch (e) {}
+      }
+      sh.close();
+      toast(mode === 'join' ? (me.back ? 'أهلين رجعة 👋 رجعناك على حسابك' : 'صرت من أهل ' + (me.hname || 'البيت') + ' ✓') : 'انعمل ' + (me.hname || 'البيت') + ' ✓ الكود ' + me.code);
+      if (linked() && T() && Together.switchTo && me.house_id !== cur) Together.switchTo(me.house_id, '#home'); else { if (T()) Together.sync(true); A.render(); }
+    } catch (e) {
+      const m = String(e && e.message || e);
+      err.textContent = /wrong code/.test(m) ? 'الكود غلط أو البيت محذوف' : navigator.onLine === false ? 'ما في نت. هالخطوة بدها نت.' : /anonymous|signups/i.test(m) ? 'لازم تفعيل الدخول بدون حساب بـ Supabase' : 'ما زبط: ' + m;
+      go.disabled = false; go.textContent = mode === 'join' ? 'ادخل على البيت' : 'اعمل البيت';
+    }
+  });
+  go.id = 'shGo';
+  function setMode(m) {
+    mode = m; jb.classList.toggle('on', m === 'join'); cb.classList.toggle('on', m === 'new');
+    code.hidden = m !== 'join'; hn.hidden = m === 'join'; err.textContent = '';
+    go.textContent = m === 'join' ? 'ادخل على البيت' : 'اعمل البيت';
+  }
+  form.append(el('label', 'olbl', 'دورك بهالبيت'), chips, el('label', 'olbl', 'اسمك'), nm, seg, code, hn, err, go);
+  sh.card.append(open, form);
+  sh.open();
+}
+window.SimpleHouses = {open: openHouses};
+{ const hc = $('hsChip'); if (hc) hc.onclick = () => openHouses(false); }
+{ const ha = $('hsAdd'); if (ha) ha.onclick = () => { const s0 = $('hsSheet'); if (s0) s0.hidden = true; openHouses(true); }; }
 
 /* ================= start ================= */
 /* the phone's back button (Android calls this): closes what's open on top, then goes back a page; 'exit' only on the home page */

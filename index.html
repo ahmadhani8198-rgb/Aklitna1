@@ -360,6 +360,7 @@ dialog input[type=text],dialog select,dialog textarea{font:inherit;width:100%;pa
 <link rel="stylesheet" href="warm.css">
 <!-- pot.css (the old pot look) is off since v49 -->
 <link rel="stylesheet" href="simple.css">
+<link rel="stylesheet" href="more.css">
 <style>
 /* first open: a calm splash until the real screen is drawn (no flash of the old layout, no jumping bar) */
 body.boot main,body.boot nav.bar{visibility:hidden}
@@ -1082,6 +1083,8 @@ body.boot::after{content:"";position:fixed;inset:0;z-index:999;background:#F4EDE
 <script src="wallet.js"></script>
 <script src="native.js"></script>
 <script src="simple.js"></script>
+<script src="wheel.js"></script>
+<script src="more.js"></script>
 <script>requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.remove('boot')})})</script>
 </body>
 </html>

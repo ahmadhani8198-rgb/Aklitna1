@@ -223,7 +223,7 @@ let CONVO = false;
 /* the pass to Google is fetched ahead (when the assistant opens), so the mic starts talking to Gemini at once.
    It's good for 3 minutes and for one call; a fresh one is fetched for the next time. */
 let TOK = null;
-function fetchTok() { return ask1({ai: true, live_token: true, ctx: ctx(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))}, 9000).catch(() => ({err: 'net'})); }
+function fetchTok() { return ask1({ai: true, live_token: true, voice: (window.More && More.voice()) || '', ctx: ctx(), hist: HIST.filter(h => Date.now() - h.at < 6 * 60e3).map(h => ({u: h.u, a: h.a}))}, 9000).catch(() => ({err: 'net'})); }
 function prefetchTok() {
   if (!CAN_HEAR() || !navigator.onLine || (TOK && Date.now() - TOK.at < 150e3)) return;
   const t = {at: Date.now()}; TOK = t; t.p = fetchTok().then(r => { if (!r || !r.token) { if (TOK === t) TOK = null; } return r; });
@@ -274,15 +274,16 @@ async function listenLive() {
   ws.onmessage = async ev => {
     let m; try { m = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text()); } catch (e) { return; }
     if (Ls !== s || s.over) return;
-    if (m.setupComplete) { s.ready = true; s.q.forEach(x => ws.send(x)); s.q = []; status('احكي… أنا سامعك 🫒', true); muteUI(s, false); build().dn.hidden = false; s.last = Date.now(); s.idle = setInterval(() => idleCheck(s), 500); return; }
+    if (m.setupComplete) { s.ready = true; s.q.forEach(x => ws.send(x)); s.q = []; status('احكي… أنا سامعك 🫒', true); muteUI(s, false); /* v70: no «✋ خلصت»: Gemini knows you are done after a second of quiet */ s.last = Date.now(); s.idle = setInterval(() => idleCheck(s), 500); return; }
     const sc = m.serverContent;
     if (sc) {
-      if (sc.inputTranscription && sc.inputTranscription.text) { s.me += sc.inputTranscription.text; s.last = Date.now(); if (!s.meB) s.meB = bubble('', 'me', 'live'); s.meB.textContent = s.me.trim(); build().log.scrollTop = 1e6; }
+      if (sc.inputTranscription && sc.inputTranscription.text) { s.me += sc.inputTranscription.text; s.last = Date.now(); s.words = Date.now(); if (/زيتون/.test(s.me)) s.replied = Date.now() + 6000; if (!s.meB) s.meB = bubble('', 'me', 'live'); s.meB.textContent = s.me.trim(); build().log.scrollTop = 1e6; }
       if (sc.outputTranscription && sc.outputTranscription.text) { s.ai += sc.outputTranscription.text; if (!s.aiB) s.aiB = bubble('', 'ai'); s.aiB.textContent = s.ai.trim(); build().log.scrollTop = 1e6; }
       if (sc.modelTurn && sc.modelTurn.parts) sc.modelTurn.parts.forEach(p => { if (p.inlineData && p.inlineData.data) playPcm(s, p.inlineData.data); });
       if (sc.interrupted) quiet(s);                                   /* you cut in: it stops talking */
       if (sc.turnComplete) {
         if (s.me.trim()) { HIST.push({u: s.me.trim(), a: s.ai.trim(), at: Date.now()}); HIST = HIST.slice(-4); lastSaid = s.me.trim(); }
+        if (s.ai.trim() || s.acted) { s.replied = Date.now(); s.acted = false; }       /* v70: it answered → the call closes ~4 s after, unless you carry on */
         if (s.meB) s.meB.classList.remove('live');
         s.me = ''; s.ai = ''; s.meB = null; s.aiB = null; s.last = Date.now();
         if (s.muted) muteUI(s, false);                               /* it answered: the mic is open again */
@@ -298,6 +299,7 @@ async function listenLive() {
         }
         if (fc.name === 'end_session') { s.ending = true; return {id: fc.id, name: fc.name, response: {result: {ok: true}}}; }
         if (fc.name === 'get_house') return {id: fc.id, name: fc.name, response: {result: {ok: true, ctx: ctx()}}};   /* the app's copy is always fresh */
+        s.acted = true;
         return {id: fc.id, name: fc.name, response: {result: runLive(s, fc.args || {})}};
       }));
       if (Ls !== s || s.over) return;
@@ -316,7 +318,7 @@ function playPcm(s, data) {
     const buf = s.out.createBuffer(1, n, OUT_RATE); buf.copyToChannel(f, 0);
     const src = s.out.createBufferSource(); src.buffer = buf; src.connect(s.out.destination);
     const at = Math.max(s.out.currentTime + 0.03, s.playT); src.start(at); s.playT = at + buf.duration;
-    s.srcs.push(src); src.onended = () => { s.srcs = s.srcs.filter(x => x !== src); s.last = Date.now(); };
+    s.srcs.push(src); src.onended = () => { s.srcs = s.srcs.filter(x => x !== src); s.last = Date.now(); if (!s.srcs.length) s.playEnd = Date.now(); };
   } catch (e) {}
 }
 function quiet(s) { (s.srcs || []).forEach(x => { try { x.stop(); } catch (e) {} }); s.srcs = []; s.playT = 0; }
@@ -325,6 +327,12 @@ function idleCheck(s) {
   if (s.over) return;
   if (s.muted && !s.srcs.length && Date.now() - s.last > 6000) muteUI(s, false);   /* it had nothing to say: open the mic again */
   if (!s.srcs.length && !s.me && !s.muted && Date.now() - s.last > IDLE) endConv(s);
+  /* v70 side talk: after its answer, 4 s of quiet closes the call; people talking around (that it doesn't answer) close it after 12 s */
+  if (s.replied && !s.srcs.length && !s.muted && !s.ending) {
+    const since = Date.now() - Math.max(s.replied, s.playEnd || 0);
+    if (since > 4000 && (!s.words || Date.now() - s.words > 1500) && !s.me.trim()) endConv(s);
+    else if (since > 12000) endConv(s);
+  }
 }
 /* Gemini decided: do it here, tell it what happened so it can say it */
 function runLive(s, L) {
@@ -452,6 +460,8 @@ function ctx() {
     houses: Object.keys(pf.map || {}).map(id => ({id, name: X().houseLabel ? X().houseLabel(id) : id, my_role: pf.roles[id], current: id === curHid()})),
     shop_list: ((s.shop && s.shop.items) || []).map(i => i.t + (i.q || i.u ? ' (' + (E() && E().qtyLabel ? E().qtyLabel(i) : '') + ')' : '') + (i.done ? ' ✓' : '')),
     shop_note: (s.shop && s.shop.note) || '',
+    prices: (window.More && More.priceList ? More.priceList() : []).slice(0, 60).map(x => x.item + ' ' + x.price + (x.unit ? '/' + x.unit : '')).join('، '),
+    shop_estimate: window.More && More.priceList && More.priceList().length ? More.estimate(More.priceList()) : null,
     pantry_out: Object.keys(p).filter(k => p[k].s === 'out'), pantry_low: Object.keys(p).filter(k => p[k].s === 'low'),
     catalog: pantryNames().join('،'), foods_days_since_cooked: foods, today, last_days: days,
     most_cooked: Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0] + ' ' + x[1]),
@@ -612,12 +622,17 @@ function exec(acts, msg) {
         A.commitMeal(k, {food: f.name, sides: Array.isArray(a.sides) ? a.sides.filter(x => A.findFood(x)) : [], how: 'hand'});
         const src = A.imgOf(f); if (src) cards.push({img: src}); cards.push({e: '✅', t: f.name}); view = 'home'; break;
       }
-      case 'random': { const k = meal(a); after = () => A.randomPick(k); break; }
+      case 'random': { const k = meal(a); setTimeout(() => A.randomPick(k, false, {voice: true}), 60); cards.push({e: '🎡', t: 'العجلة بتلفّ'}); break; }
       case 'wheel': { const k = meal(a); after = () => E().openWheel(k); break; }
       case 'reveal': { const k = meal(a); after = () => A.cook(k); break; }
       case 'close': { const k = meal(a); if (E()) E().closeKitchen(k, String(a.reason || 'راحة').slice(0, 30)); view = 'home'; break; }
       case 'nudge': { const k = meal(a); if (T()) T().nudge(k); break; }
-      case 'wish': after = () => T() && T().openWish && T().openWish(); break;
+      case 'wish': if (a.food && window.More) { More.wishSend(a.food).catch(() => {}); cards.push({e: '😋', t: 'وصلت: نفسي بـ' + a.food}); } else after = () => T() && T().openWish && T().openWish(); break;
+      case 'timer': { const m = +a.min || 0; if (!m || !window.More) break; More.timerStart(m, a.label || 'المؤقت'); cards.push({e: '⏱️', t: (a.label || 'المؤقت') + ': ' + (m >= 1 ? Math.round(m) + ' دقيقة' : Math.round(m * 60) + ' ثانية')}); break; }
+      case 'timer_stop': if (window.More) More.timerStopAll(); cards.push({e: '⏱️', t: 'وقّفته'}); break;
+      case 'remind': { const r = window.More ? More.remindAdd(a) : ''; cards.push(r ? {e: '🔔', t: r} : {e: '🔔', t: 'التذكير بدّه ربط البيت'}); break; }
+      case 'recipe': { const f = String(a.food || '').trim(); if (f && window.More) after = () => More.recipe(f); cards.push({e: '📖', t: f || 'وصفة'}); break; }
+      case 'price': { items.filter(x => +x.p > 0).forEach(x => { if (window.More) More.priceSave(x.n, +x.p, x.u, 'voice'); cards.push({e: '🏷️', t: x.n + ' ' + x.p + '₪'}); }); break; }
       case 'treat': after = () => T() && T().openTreat && T().openTreat(); break;
       case 'go': if (acts.length === 1 || /افتح|روح|وديني|ودّيني|ورجيني|فرجيني|اعرض|خذني|خدني|صفحة|صفحه|شوفلي/.test(lastSaid)) goAsked = true;   /* only when you asked to go there */
         if (a.to === 'wallet_stats' || a.to === 'wallet_log') { if (window.Wallet) Wallet.showTab(a.to === 'wallet_stats' ? 'stats' : 'log'); view = 'wallet'; break; }
@@ -649,6 +664,7 @@ function exec(acts, msg) {
         if (!w) { cards.push({e: '🔒', t: 'الدفتر بس للزوج والزوجة'}); break; }
         if (w.err) { cards.push({e: '📒', t: w.err}); break; }
         (UNDO.wallet = UNDO.wallet || []).push(w.id);
+        if (a.do === 'spend' && window.More) items.forEach(x => { const pr = +x.p || (+x.t > 0 && +x.q > 0 && x.u !== 'شيكل' ? x.t / x.q : 0); if (pr > 0) More.priceSave(x.n, pr, x.u, 'paid'); });   /* what you paid = the price you know */
         cards.push({e: '📒', t: (w.kind === 'in' ? '+' : '-') + w.amount + ' · ضايل ' + Math.round(w.left * 100) / 100}); view = view || 'wallet'; break;
       }
       case 'clear_bought': { const sh = shopOf(); sh.items = sh.items.filter(i => !i.done); sh.updated = Date.now(); shopTouched = true; view = 'shop'; break; }
@@ -741,13 +757,15 @@ if (go === 'voice' || location.hash === '#voice') { try { sessionStorage.removeI
    format: "what[:meal][@house]" — e.g. "shop@123", "random:lunch", "reveal:dinner@123" */
 const goTo = g => {
   g = String(g || ''); if (!g) return;
+  /* v70: the new pages (a shared YouTube link, a timer, a reminder) */
+  if (/^(recipe|recipeurl)=|^(timers|prices|chefs|ai|voice-pick)$/.test(g)) { close(); A.showView(g); return; }
   const [cmd0, hid] = g.split('@'), [v, k0] = cmd0.split(':');
   if (hid && hid !== curHid() && T() && T().goHouse) { try { sessionStorage.setItem('aklatna-go2', cmd0); } catch (e) {} T().goHouse(hid, '#home'); return; }
   const k = A.TYPES[k0] ? k0 : nowType();
   if (v === 'voice') { open({listen: true}); return; }
   close();
   switch (v) {
-    case 'random': A.showView('home'); A.randomPick(k); return;
+    case 'random': A.showView('home'); A.randomPick(k, false, {voice: true}); return;
     case 'wheel': A.showView('home'); if (E()) E().openWheel(k); return;
     case 'hand': A.showView('home'); A.openChoose(k); return;
     case 'closed': A.showView('home'); if (E()) E().openClosed(k); return;
@@ -773,5 +791,5 @@ window.addEventListener('aklatna:house', () => {
   setTimeout(pendingJob, 250);
   try { const g2 = sessionStorage.getItem('aklatna-go2'); if (g2) { sessionStorage.removeItem('aklatna-go2'); setTimeout(() => goTo(g2), 300); } } catch (e) {}
 });
-window.Voice = {NATIVE, NP, open, close, handle, norm, exec, ctx, chime, listen, finish: () => finish()};
+window.Voice = {NATIVE, NP, open, close, handle, norm, exec, ctx, chime, listen, finish: () => finish(), dropToken: () => { TOK = null; }};
 })();

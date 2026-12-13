@@ -520,3 +520,97 @@ body.simple .memdel{flex:none;width:36px;height:36px;border-radius:50%;border:2.
 #voiceUI .vdone{display:block;margin:10px auto 0;padding:10px 22px;border-radius:999px;border:2.5px solid #2E4A1F;background:#FFE8A3;color:#2E4A1F;font:inherit;font-size:16px;font-weight:700;box-shadow:0 4px 0 #2E4A1F}
 #voiceUI .vdone.on{background:#C8E3A4}
 #voiceUI .vdone[hidden]{display:none}
+
+/* ================= v70: the wheel that pops up by itself ================= */
+.whl-ov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(242,241,236,0);transition:background .25s}
+.whl-ov.on{background:rgba(242,241,236,.35)}
+.whl-stage{position:relative;display:flex;flex-direction:column;align-items:center;transform:scale(.6);opacity:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.whl-ov.on .whl-stage{transform:none;opacity:1}
+.whl-wrap{position:relative;width:min(78vw,300px);aspect-ratio:1;filter:drop-shadow(0 12px 22px rgba(46,74,31,.35));transition:transform .4s,opacity .4s}
+.whl-wrap.done{transform:scale(.62) translateY(-60px);opacity:.35}
+.whl-disc{position:absolute;inset:0;border-radius:50%;border:5px solid #2E4A1F;box-sizing:border-box;will-change:transform}
+.whl-it{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:9%;pointer-events:none}
+.whl-it .whl-v,.whl-it img,.whl-it .emo{width:22%;height:22%;aspect-ratio:1;object-fit:cover;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,30px);line-height:1;border:2px solid rgba(255,255,255,.85);box-sizing:border-box;background:rgba(255,255,255,.35)}
+.whl-hub{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:4px solid #2E4A1F;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.whl-hub img{width:86%;height:86%;object-fit:contain}
+.whl-ptr{position:absolute;left:50%;top:-14px;width:0;height:0;margin-left:-13px;border:13px solid transparent;border-top:22px solid #2E4A1F;z-index:3;transform-origin:50% 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.whl-ptr.flick{animation:whlflick .12s ease-out}
+@keyframes whlflick{40%{transform:rotate(-16deg)}100%{transform:none}}
+.whl-lbl{margin-top:16px;min-height:34px;padding:5px 16px;border-radius:99px;background:#fff;border:2.5px solid #2E4A1F;box-shadow:0 3px 0 #2E4A1F;font:900 17px/1.4 inherit;color:#2E4A1F}
+.whl-lbl:empty{visibility:hidden}
+.whl-res{position:absolute;top:22%;left:50%;transform:translateX(-50%);min-width:230px;background:#fff;border:2.5px solid #2E4A1F;border-radius:26px;box-shadow:0 5px 0 #2E4A1F,0 16px 34px rgba(0,0,0,.18);padding:16px 18px;text-align:center;color:#2E4A1F;animation:whlpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes whlpop{0%{transform:translateX(-50%) scale(.3)}100%{transform:translateX(-50%) scale(1)}}
+.whl-pic{width:96px;height:96px;margin:-58px auto 4px;border-radius:50%;background:#E4ECD8;border:3px solid #2E4A1F;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:52px;animation:whlbounce .9s .2s both}
+.whl-pic img{width:100%;height:100%;object-fit:cover}
+@keyframes whlbounce{0%{transform:translateY(40px) scale(.4)}55%{transform:translateY(-10px) scale(1.08)}100%{transform:none}}
+.whl-nm{display:block;font-size:26px;font-weight:900}
+.whl-res small{display:block;opacity:.7;margin-bottom:10px}
+.whl-row{display:flex;gap:8px;justify-content:center}
+.whl-b{border:2px solid #3F6A22;background:#fff;color:#3F6A22;border-radius:99px;padding:9px 16px;font:800 15px inherit;cursor:pointer}
+.whl-b.pri{background:#3F6A22;color:#fff}
+.whl-cf{position:absolute;left:50%;top:32%;font-style:normal;font-size:20px;pointer-events:none;animation:whlcf 1.2s ease-out forwards}
+@keyframes whlcf{0%{transform:translate(-50%,0) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--x)),var(--y)) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.whl-stage,.whl-res,.whl-pic{animation:none;transition:none}}
+
+/* ================= v70: بيوتي sheet ================= */
+body.simple .shlist{display:flex;flex-direction:column;gap:8px}
+body.simple .shrow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fff;border:2px solid #E4ECD8;border-radius:18px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+body.simple .shrow.on{border-color:#3F6A22;background:#F3F7EC}
+body.simple .shrow .soe{width:40px;height:40px;border-radius:50%;background:#E4ECD8;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+body.simple .shrow .stx{flex:1;min-width:0;display:flex;flex-direction:column}
+body.simple .shrow .stx small{opacity:.7;font-size:12.5px}
+body.simple .shrow .shok{color:#3F6A22;font-weight:900;font-size:18px}
+body.simple .shadd{display:flex;flex-direction:column;gap:8px}
+body.simple .shadd[hidden],body.simple .scardsh [hidden]{display:none!important}
+body.simple .schips{display:flex;flex-wrap:wrap;gap:6px}
+body.simple .schip{border:2px solid #C9D8B4;background:#fff;color:var(--ink);border-radius:99px;padding:7px 12px;font:700 14px inherit;cursor:pointer}
+body.simple .schip.on{background:#3F6A22;border-color:#3F6A22;color:#fff}
+body.simple .sinput{width:100%;box-sizing:border-box;border:2px solid #C9D8B4;border-radius:14px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+body.simple .sinput:focus{outline:none;border-color:#3F6A22}
+body.simple .sseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#E4ECD8;border-radius:14px;padding:4px;margin-top:4px}
+body.simple .sseg button{border:0;background:transparent;border-radius:11px;padding:9px;font:800 14px inherit;color:var(--ink);cursor:pointer}
+body.simple .sseg button.on{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+body.simple .schips .schip.on{background:#3F6A22!important;color:#fff!important;border-color:#3F6A22!important}
+
+/* ===================== v70 · olive only: white tiles, olive accent, the main card in olive ===================== */
+body.simple{--ol:#3F6A22;--ol2:#2E4A1F;--olt:#E4ECD8;--cu:#3F6A22;--f1:#FFFFFF;--f2:#FFFFFF;--f3:#FFFFFF;--f4:#FFFFFF;--f5:#FFFFFF;--note:#FFF4D2;--lt:#E4ECD8}
+body.simple .stile .tem,body.simple .htile .tem,body.simple .hrow2 .tem,body.simple .hhelp .tem,body.simple .tgc .tem{background:var(--lt);border-radius:50%;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+body.simple .soe{background:var(--lt)!important}
+/* the main card: dark olive when you're waiting for the food, light olive when you're the one choosing */
+body.simple .scard.smain{background:#34552A!important;color:#F4EFD9}
+body.simple .scard.smain :is(h2,p,span,small,b,.skick,.snote,.sq,.sdishn,.slink){color:#F4EFD9!important}
+body.simple .scard.smain .sbtn.pri{background:#F4EFD9!important;color:#2E4A1F!important}
+body.simple .scard.smain .sbtn.pri *{color:#2E4A1F!important}
+body.simple .scard.smain.cookc{background:#E4ECD8!important;color:var(--ink)}
+body.simple .scard.smain.cookc :is(h2,p,span,small,b,.skick,.snote,.sq,.sdishn,.slink){color:var(--ink)!important}
+body.simple .scard.smain.cookc .sbtn.pri{background:#3F6A22!important;color:#fff!important}
+body.simple .scard.smain.cookc .sbtn.pri *{color:#fff!important}
+body.simple .scard.smain.cookc .sbtn.sec{background:#fff!important;color:var(--ink)!important}
+body.simple .swheel{background:conic-gradient(#7E9C5E 0 60deg,#C9D8B4 60deg 120deg,#F4EFD9 120deg 180deg,#9DB77F 180deg 240deg,#E9EFDF 240deg 300deg,#C9D8B4 300deg 360deg)!important;cursor:pointer}
+body.simple .swheel span{background:#fff!important}
+/* the three meals */
+body.simple .zmeals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+body.simple .zmeal{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px 9px;background:#fff;border:var(--bw) solid var(--ink);border-radius:20px;box-shadow:var(--sh);font:inherit;color:var(--ink);cursor:pointer}
+body.simple .zmeal .tem{width:42px;height:42px;border-radius:50%;background:var(--lt);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
+body.simple .zmeal b{font-size:14px;font-weight:900}
+body.simple .zmeal.on{background:#3F6A22;color:#fff}
+body.simple .zmeal.on .tem{background:rgba(255,255,255,.22)}
+body.simple .zmeal .zdot{position:absolute;top:6px;left:8px;font-style:normal;font-size:11px;font-weight:900;width:18px;height:18px;border-radius:50%;background:var(--lt);color:#3F6A22;display:flex;align-items:center;justify-content:center}
+body.simple .zmeal.on .zdot{background:#F4EFD9}
+body.simple .zmeal:active{transform:translateY(2px);box-shadow:0 1px 0 #2E4A1F}
+/* the rest, as rows in one card */
+body.simple .zlist{background:#fff;border:var(--bw) solid var(--ink);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
+body.simple .zrow{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;width:100%;background:transparent;border:0;border-top:1px solid #E4ECD8;padding:11px 14px;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+body.simple .zrow:first-child{border-top:0}
+body.simple .zrow .zic{width:38px;height:38px;border-radius:50%;background:var(--lt);display:flex;align-items:center;justify-content:center;font-size:19px}
+body.simple .zrow b{font-size:15px;font-weight:900;white-space:nowrap}
+body.simple .zrow small{font-size:12px;color:#5C6B55;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:end}
+body.simple .zrow .zch{font-style:normal;color:#9DB77F;font-size:20px;font-weight:900}
+body.simple .zrow.hot .zic{background:#3F6A22}
+body.simple .zrow:active{background:#F3F7EC}
+body.simple .simplehome .hact{display:none!important}
+body.simple .hact{display:none!important}
+body.simple{--note:#F6F8F1;--or:#5E8040;--ort:#EEF3E6;--ylt:#F6F8F1;--rt:#F3F5EF;--pkt:#F3F5EF;--blt:#EEF3E6}
+body.simple .wbring{background:conic-gradient(#C9D8B4 0 var(--p,260deg),rgba(255,255,255,.15) var(--p,260deg))!important}
+#voiceUI .vdone{background:#F4EFD9!important}
+body.simple .slinks{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}

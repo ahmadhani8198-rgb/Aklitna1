@@ -604,9 +604,11 @@ $('pClose').onclick = () => $('pickDlg').close();
 if ($('pWheel')) $('pWheel').onclick = () => { $('pickDlg').close(); if (window.Extras) Extras.openWheel(pType); };
 if ($('pClosed')) $('pClosed').onclick = () => { $('pickDlg').close(); if (window.Extras) Extras.openClosed(pType); };
 
-function randomPick(type, keep) {
+function randomPick(type, keep, opts) {
   if (window.Home) Home.focus(type);
   if (!S.foods.some(f => f.type === type)) { openChoose(type); return; }
+  /* v70: the wheel pops up over the app and lands on the dish (the hidden surprise keeps the old way) */
+  if (window.Wheel && !keep) { Wheel.spin(type, opts || {}); return; }
   const list = triesOf(type);
   const m = pickMeal(type, list.map(x => x.food)) || pickMeal(type, []);
   if (!m) return;
