@@ -70,14 +70,16 @@ const REASONS = [['😴', 'راحة'], ['👥', 'ضيوف عندنا'], ['🍕',
 let closedDlg = null;
 function openClosed(type) {
   if (window.Home) Home.focus(type);
-  if (!closedDlg) { closedDlg = document.createElement('dialog'); closedDlg.className = 'xclosed'; document.body.append(closedDlg); }
-  const sign = el('div', 'csign'); sign.append(el('i', 'cnail'), el('div', 'cboard'));
-  sign.lastChild.append(el('b', 'dish', 'مسكّر'), el('small', null, 'المطبخ · ' + TN(type) + ' اليوم'));
-  closedDlg.replaceChildren(sign, el('p', 'mnote', 'ليش؟ ضغطة وحدة وبيوصل للبيت.'));
-  const box = el('div', 'xreasons');
-  REASONS.forEach(([e, t]) => { const b = el('button', 'xchip', ''); b.type = 'button'; b.append(el('span', 'ce', e), document.createTextNode(t)); b.onclick = () => { closedDlg.close(); closeKitchen(type, e + ' ' + t); }; box.append(b); });
-  const c = el('button', 'ghost', 'إلغاء'); c.type = 'button'; c.onclick = () => closedDlg.close();
-  closedDlg.append(box, c); closedDlg.showModal();
+  /* v72: a light sheet from the bottom in the app's olive colours: white tiles, one tap and it reaches the house */
+  if (!closedDlg) { closedDlg = document.createElement('dialog'); closedDlg.className = 'xclosed x72'; document.body.append(closedDlg);
+    closedDlg.addEventListener('click', e => { if (e.target === closedDlg) closedDlg.close(); }); }
+  const head = el('div', 'x72h'), ic = el('span', 'x72i', '😴'), tt = el('div');
+  tt.append(el('b', null, 'المطبخ مسكّر اليوم؟'), el('small', null, TN(type) + ' اليوم · بيوصل للبيت كله'));
+  head.append(ic, tt);
+  const box = el('div', 'x72tiles');
+  REASONS.forEach(([e, t]) => { const b = el('button', 'x72t'); b.type = 'button'; b.append(el('b', null, e), el('span', null, t)); b.onclick = () => { closedDlg.close(); closeKitchen(type, e + ' ' + t); }; box.append(b); });
+  const c = el('button', 'x72no', 'مش هلأ'); c.type = 'button'; c.autofocus = true; c.onclick = () => closedDlg.close();
+  closedDlg.replaceChildren(el('i', 'x72grab'), head, box, c); closedDlg.showModal();
 }
 function closeKitchen(type, reason) {
   const s = S(), gk = day(); s.plan[gk] = s.plan[gk] || {};
@@ -262,15 +264,19 @@ async function myPick(type, food) {
 let myUid = null; Cloud.uid && Cloud.uid().then(u => { myUid = u; }).catch(() => {});
 function renderWheel() {
   if (!WH) return; const type = wType, w = wheelOf(type), box = WH.body; box.replaceChildren();
-  WH.title.textContent = '🎡 عجلة ' + TN(type) + ' اليوم';
+  WH.title.textContent = '🎡 عجلة ' + TN(type) + ' اليوم'; WH.s.classList.remove('x72w');
   if (!w || w.status !== 'open') {
     WH.sub.textContent = w && w.status === 'done' ? 'العجلة دارت ✓' : '';
     if (w && w.status === 'done') { box.append(el('div', 'empty', '🎉 ' + ((w.result && w.result.food) || '') + ' · العجلة دارت واتحددت الأكلة')); return; }
     if (!isCook()) { box.append(el('div', 'empty', 'ما في عجلة مفتوحة. أول ما تنفتح بيوصلك إشعار 🔔')); return; }
-    box.append(el('p', 'mnote', 'كل فرد بالبيت بيختار أكلة، وبتلفّي العجلة ويطلع الفايز. كم وقت بدك تعطيهم؟'));
+    /* v72: «عجلة العشا للبيت» in the app's olive colours */
+    WH.s.classList.add('x72w'); WH.title.textContent = ''; WH.sub.textContent = '';
+    const hd = el('div', 'x72h'), dial = el('span', 'x72dial'), tt = el('div');
+    tt.append(el('b', null, 'عجلة ال' + TN(type) + ' للبيت'), el('small', null, 'كل واحد بيختار، وبعدها بتلف لحالها'));
+    hd.append(dial, tt); box.append(hd, el('p', 'x72q', 'كم وقت بدهم؟'));
     let mins = 60; const chips = el('div', 'xchips');
-    [[30, '٣٠ دقيقة'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']].forEach(([m, t]) => { const b = el('button', 'xchip', t); b.type = 'button'; b.setAttribute('aria-pressed', m === mins); b.onclick = () => { mins = m; chips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }; chips.append(b); });
-    const go = el('button', 'go', '🎡 ابدئي العجلة'); go.type = 'button'; go.style.cssText = '--c:#B04F74;width:100%';
+    [[30, '٣٠ دقيقة'], [60, 'ساعة'], [120, 'ساعتين'], [180, '٣ ساعات']].forEach(([m, t]) => { const b = el('button', 'xchip x72c', t); b.type = 'button'; b.setAttribute('aria-pressed', m === mins); b.onclick = () => { mins = m; chips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }; chips.append(b); });
+    const go = el('button', 'go x72go', '🎡 ابدئي العجلة'); go.type = 'button'; go.style.cssText = 'width:100%';
     go.disabled = !S().foods.some(f => f.type === type); go.onclick = () => startWheel(type, mins);
     box.append(chips, go); if (go.disabled) box.append(el('p', 'mnote', 'ضيفي أكلات من هالنوع أول من صفحة أكلاتنا.')); return;
   }

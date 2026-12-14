@@ -743,7 +743,11 @@ function close() { dropTap(); WAIT = null; follows = 0; if (!UI) return; clearTi
 
 /* floating mic on every screen: one tap opens and starts listening; a quick second tap is ignored */
 const fab = el('button'); fab.id = 'vFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'مساعد أكلتنا'); fab.append(micSvg());
-fab.addEventListener('click', e => { e.preventDefault(); const t = Date.now(); if (t - lastTap < 900) return; lastTap = t; open({listen: true}); });
+fab.addEventListener('click', async e => { e.preventDefault(); const t = Date.now(); if (t - lastTap < 900) return; lastTap = t;
+  /* v72: in the phone app, the mic is the phone's own live voice (the island at the camera); the web window only if it can't */
+  const nak = NP('Aklatna');
+  if (nak && nak.startVoice) { try { const r = await nak.startVoice(); if (r && r.ok) return; } catch (err) {} }
+  open({listen: true}); });
 document.body.append(fab);
 
 /* the old always-on notification is gone: clear any that an older version left behind */
@@ -759,6 +763,18 @@ const goTo = g => {
   g = String(g || ''); if (!g) return;
   /* v70: the new pages (a shared YouTube link, a timer, a reminder) */
   if (/^(recipe|recipeurl)=|^(timers|prices|chefs|ai|voice-pick)$/.test(g)) { close(); A.showView(g); return; }
+  /* v72: "shop!بندورة" = open the list and light up that row; "wallet" lights up the newest line */
+  let glow = ''; { const bi = g.indexOf('!'); if (bi > 0) { glow = g.slice(bi + 1); g = g.slice(0, bi); } }
+  if (g === 'shop' || g === 'wallet') {
+    close(); A.showView(g);
+    setTimeout(() => {
+      let row = null;
+      if (g === 'shop') row = [...document.querySelectorAll('#shopList li')].find(li => glow && li.textContent.includes(glow)) || null;
+      else row = document.querySelector('.wr');
+      if (row) { row.classList.remove('v72glow'); void row.offsetWidth; row.classList.add('v72glow'); try { row.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (e) {} }
+    }, 450);
+    return;
+  }
   const [cmd0, hid] = g.split('@'), [v, k0] = cmd0.split(':');
   if (hid && hid !== curHid() && T() && T().goHouse) { try { sessionStorage.setItem('aklatna-go2', cmd0); } catch (e) {} T().goHouse(hid, '#home'); return; }
   const k = A.TYPES[k0] ? k0 : nowType();
