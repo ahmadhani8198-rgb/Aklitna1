@@ -132,3 +132,32 @@ dialog.xclosed.x72::backdrop{background:rgba(0,0,0,.28)}
 @keyframes v72glow{0%{background:rgba(242,210,122,.0)}15%{background:rgba(242,210,122,.55);box-shadow:0 0 0 2px #F2D27A}100%{background:rgba(242,210,122,0);box-shadow:0 0 0 0 transparent}}
 dialog.xclosed.x72{border:0!important;outline:none!important}
 .x72no:focus{outline:none}
+/* ===== v73: «زيتونة» — the name in the bold Lalezar letters with an olive leaf (design 1) ===== */
+@font-face{font-family:'Lalezar';src:url(fonts/lalezar-arabic-400-normal.woff2) format('woff2');font-display:swap}
+#vTitle.brand,.ologo{font-family:'Lalezar',Cairo,sans-serif!important;font-weight:400!important;letter-spacing:0;position:relative;display:inline-block}
+#vTitle.brand::after,.ologo::after{content:"";position:absolute;left:-.32em;top:-.05em;width:.6em;height:.36em;transform:rotate(-25deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M1 13C3 5 10 1 23 1 20 9 12 13 1 13Z' fill='%238DBA4E'/%3E%3Cpath d='M2 12.5C8 8 14 5 21 2' stroke='%233F6A22' stroke-width='1' fill='none'/%3E%3C/svg%3E") no-repeat center/contain}
+/* ===== v73: the confirm panel inside the app (middle of the screen, the app's colours) ===== */
+.v73conf{position:fixed;inset:0;z-index:9000;background:rgba(20,28,14,.35);display:flex;align-items:center;justify-content:center;padding:24px;animation:v73f .2s ease-out}
+.v73box{width:100%;max-width:340px;background:#F7F5EE;border-radius:26px;padding:20px 18px 14px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.25);animation:v73p .32s cubic-bezier(.2,1.3,.4,1)}
+.v73box b{display:block;font-size:18px;color:#22301A;margin:4px 0}.v73box small{display:block;font-size:13px;color:#8A9480}
+.v73ic{font-size:30px}.v73btns{display:flex;gap:10px;margin-top:16px}
+.v73btns button{flex:1;height:46px;border-radius:23px;border:0;font:700 16px Cairo,sans-serif}.v73ok{background:#3F6A22;color:#fff;box-shadow:0 4px 0 #2B4A17}.v73no{background:#EDE8D8;color:#22301A}
+.v73hint{font-size:12px;color:#8A9480;margin:10px 0 0}
+@keyframes v73f{from{opacity:0}}@keyframes v73p{from{transform:scale(.85);opacity:0}}
+/* ===== v73: «📥 أوامر بدون نت» ===== */
+.v73dot{position:absolute;top:2px;right:calc(50% - 22px);min-width:16px;height:16px;border-radius:8px;background:#F2D27A;color:#22301A;font:700 10px/16px sans-serif;text-align:center;font-style:normal}
+[data-v="house"]{position:relative}
+.v73off{position:fixed;inset:0;z-index:9000;background:rgba(20,28,14,.35);display:flex;align-items:flex-end;justify-content:center}
+.v73sheet{width:100%;max-width:520px;max-height:85vh;overflow:auto;background:#F7F5EE;border-radius:26px 26px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:v73up .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes v73up{from{transform:translateY(40%)}}
+.v73head{display:flex;justify-content:space-between;align-items:center}.v73head b{font-size:19px;color:#22301A}
+.v73x{border:0;background:none;font-size:18px;color:#8A9480}.v73sub{font-size:12px;color:#8A9480;margin:2px 0 10px}.v73empty{text-align:center;color:#8A9480;padding:24px 0}
+.v73row{display:flex;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;align-items:flex-start}
+.v73ic{width:28px;height:28px;flex:none;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.v73tx{min-width:0;flex:1}.v73tx b{display:block;font-size:14px;color:#22301A}.v73tx small{display:block;font-size:11.5px;color:#8A9480}
+.v73acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.v73acts button{border:0;border-radius:14px;padding:5px 12px;font:600 12.5px Cairo,sans-serif}
+.v73h{background:#3F6A22;color:#fff}.v73s{background:#EDE8D8;color:#22301A}
+.v73send{width:100%;height:44px;border:0;border-radius:22px;background:#3F6A22;color:#fff;font:700 15px Cairo,sans-serif;margin-top:6px}
+.v73say{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0}.v73say small{color:#8A9480;font-size:12px}.v73say p{margin:4px 0 0;font-size:15px;line-height:1.8;color:#22301A}
+.v73bar{height:8px;border-radius:4px;background:#E8E3D2;overflow:hidden;margin:8px 0}.v73bar i{display:block;height:100%;width:0;background:#3F6A22;transition:width .3s}

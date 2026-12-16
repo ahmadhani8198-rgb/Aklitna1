@@ -155,7 +155,7 @@ function render(box) {
 }
 function head() {
   const h = new Date().getHours(), hi = h < 12 ? 'صباح الخير' : 'مسا الخير', nm = (X().myName && X().myName()) || '';
-  return {t: 'أكلتنا', s: hi + (nm ? ' يا ' + nm : '') + ' · ' + (A.eater() ? 'شو في أكل اليوم؟' : (h < 15 ? 'شو طابخين اليوم؟' : 'شو طابخين الليلة؟'))};
+  return {t: 'زيتونة', s: hi + (nm ? ' يا ' + nm : '') + ' · ' + (A.eater() ? 'شو في أكل اليوم؟' : (h < 15 ? 'شو طابخين اليوم؟' : 'شو طابخين الليلة؟'))};
 }
 
 /* v26: a soft "tick" and a tiny buzz on every tap, so the app feels alive */

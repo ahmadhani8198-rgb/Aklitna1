@@ -84,7 +84,7 @@ const micSvg = () => { const s = document.createElementNS('http://www.w3.org/200
 let UI = null, rec = null, listening = false;
 function build() {
   if (UI) return UI;
-  const w = el('div'); w.id = 'voiceUI'; w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'مساعد أكلتنا');
+  const w = el('div'); w.id = 'voiceUI'; w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'مساعد زيتونة');
   const top = el('div', 'vtop'), h = el('h2', null, 'المساعد'), hs = el('small'); h.append(hs);
   const tts = el('button', 'vib'); tts.type = 'button'; tts.setAttribute('aria-label', 'صوت الرد');
   const ttsOn = () => { try { return localStorage.getItem('aklatna-tts') !== 'off'; } catch (e) { return true; } };
@@ -742,7 +742,7 @@ function open(o) {
 function close() { dropTap(); WAIT = null; follows = 0; if (!UI) return; clearTimeout(goT); stopListen(); try { speechSynthesis.cancel(); } catch (e) {} UI.w.hidden = true; UI.w.classList.remove('vmini'); document.body.classList.remove('voice-open'); }
 
 /* floating mic on every screen: one tap opens and starts listening; a quick second tap is ignored */
-const fab = el('button'); fab.id = 'vFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'مساعد أكلتنا'); fab.append(micSvg());
+const fab = el('button'); fab.id = 'vFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'مساعد زيتونة'); fab.append(micSvg());
 fab.addEventListener('click', async e => { e.preventDefault(); const t = Date.now(); if (t - lastTap < 900) return; lastTap = t;
   /* v72: in the phone app, the mic is the phone's own live voice (the island at the camera); the web window only if it can't */
   const nak = NP('Aklatna');
@@ -765,6 +765,37 @@ const goTo = g => {
   if (/^(recipe|recipeurl)=|^(timers|prices|chefs|ai|voice-pick)$/.test(g)) { close(); A.showView(g); return; }
   /* v72: "shop!بندورة" = open the list and light up that row; "wallet" lights up the newest line */
   let glow = ''; { const bi = g.indexOf('!'); if (bi > 0) { glow = g.slice(bi + 1); g = g.slice(0, bi); } }
+  if (g === 'offline') { close(); if (window.OfflineQ) setTimeout(() => OfflineQ.open(), 300); return; }
+  /* v73: a question to confirm, inside the app: go to the page, light up what it's about, a panel in the middle */
+  if (g === 'confirm_close') { const d = document.getElementById('v73conf'); if (d) d.remove(); return; }
+  if (g === 'confirm') {
+    let q = {}; try { q = JSON.parse(glow); } catch (e) {}
+    close(); if (q.page) A.showView(q.page);
+    const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Aklatna;
+    setTimeout(() => {
+      const names = (q.list || []).map(String);
+      const rows = q.page === 'shop' ? [...document.querySelectorAll('#shopList li')].filter(li => names.some(n => n && li.textContent.includes(n))) : [];
+      rows.forEach(r => { r.classList.remove('v72glow'); void r.offsetWidth; r.classList.add('v72glow'); });
+      if (rows[0]) try { rows[0].scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (e) {}
+      const old = document.getElementById('v73conf'); if (old) old.remove();
+      const ov = el('div', 'v73conf'); ov.id = 'v73conf';
+      const box = el('div', 'v73box');
+      const ok = el('button', 'v73ok', 'أكّد'), no = el('button', 'v73no', 'لا'); ok.type = no.type = 'button';
+      const answer = yes => { ov.remove(); try { P && P.confirmAnswer && P.confirmAnswer({yes}); } catch (e) {} };
+      ok.onclick = () => answer(true); no.onclick = () => answer(false);
+      const btns = el('div', 'v73btns'); btns.append(ok, no);
+      box.append(el('div', 'v73ic', '🫒'), el('b', null, q.q || 'أأكّد؟'), names.length ? el('small', null, names.slice(0, 4).join(' · ') + (names.length > 4 ? ' و' + (names.length - 4) + ' كمان' : '')) : '', btns, el('p', 'v73hint', '🎤 أو احكي «آه» أو «لا»'));
+      ov.append(box); document.body.append(ov);
+      ov.addEventListener('click', e => { if (e.target === ov) answer(false); });
+    }, 380);
+    return;
+  }
+  /* v73: «اختارلي غدا» said inside the app: the big wheel turns here and lands on what was chosen */
+  if (g === 'wheel') {
+    const [type, food] = glow.split('!'); close(); A.showView('home');
+    setTimeout(() => { try { window.Wheel && Wheel.spin(type || 'lunch', {target: food || '', voice: true}); } catch (e) {} }, 350);
+    return;
+  }
   if (g === 'shop' || g === 'wallet') {
     close(); A.showView(g);
     setTimeout(() => {
@@ -807,5 +838,5 @@ window.addEventListener('aklatna:house', () => {
   setTimeout(pendingJob, 250);
   try { const g2 = sessionStorage.getItem('aklatna-go2'); if (g2) { sessionStorage.removeItem('aklatna-go2'); setTimeout(() => goTo(g2), 300); } } catch (e) {}
 });
-window.Voice = {NATIVE, NP, open, close, handle, norm, exec, ctx, chime, listen, finish: () => finish(), dropToken: () => { TOK = null; }};
+window.Voice = {NATIVE, NP, open, close, handle, norm, exec, ctx, chime, listen, goTo, finish: () => finish(), dropToken: () => { TOK = null; }};
 })();

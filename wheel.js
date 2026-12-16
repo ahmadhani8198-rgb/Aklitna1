@@ -129,7 +129,8 @@
     if (!(S.foods || []).some(f => f.type === type)) { App.openChoose(type); return; }
     busy = true;
     const exclude = (opts.exclude || []).slice();
-    const m = App.pickMeal(type, exclude) || App.pickMeal(type, []);
+    /* v73: the voice already chose (on the server): the wheel lands on that dish and only shows it */
+    const m = opts.target ? {food: opts.target, sides: []} : (App.pickMeal(type, exclude) || App.pickMeal(type, []));
     if (!m) { busy = false; return; }
     const names = slicesFor(type, m.food), n = names.length, ti = names.findIndex(x => sameName(x, m.food));
     const ov = el('div', 'whl-ov'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'العجلة');
@@ -166,7 +167,7 @@
     function land() {
       tick(true);
       const keep = opts.keep;
-      App.commitMeal(type, {food: m.food, sides: m.sides || [], how: keep ? 'random' : 'hand'}, true);
+      if (!opts.target) App.commitMeal(type, {food: m.food, sides: m.sides || [], how: keep ? 'random' : 'hand'}, true);
       if (opts.onDone) try { opts.onDone(m.food); } catch (e) {}
       const f = App.findFood(m.food) || {name: m.food};
       const card = el('div', 'whl-res');
@@ -175,7 +176,7 @@
       const yes = el('button', 'whl-b pri', 'يلّا 👌'), again = el('button', 'whl-b', 'كمان لفّة');
       yes.type = again.type = 'button';
       yes.onclick = () => { close(); App.render(); };
-      again.onclick = () => { close(); setTimeout(() => spin(type, Object.assign({}, opts, {exclude: exclude.concat(m.food)})), 260); };
+      again.onclick = () => { close(); setTimeout(() => spin(type, Object.assign({}, opts, {target: '', exclude: exclude.concat(m.food)})), 260); };
       card.append(pic, el('b', 'whl-nm', m.food + '!'), el('small', null, d == null ? (App.TYPES[type].n + ' اليوم') : d === 1 ? 'آخر مرة امبارح' : 'آخر مرة قبل ' + d + ' أيام'));
       const row = el('div', 'whl-row'); row.append(yes, again); card.append(row);
       w.wrap.classList.add('done'); stage.append(card); confetti(stage);

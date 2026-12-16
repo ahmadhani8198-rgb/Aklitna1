@@ -313,11 +313,17 @@ async function renderHouse() {
   const dg = card(); dg.append(el('h3', null, '🩺 فحص الربط'), el('p', 'mnote', 'إذا في إشي مش واصل، اضغط فحص وصوّر النتيجة.'));
   const res = el('div', 'diag'); dg.append(res);
   const r2 = el('div', 'mrow');
-  r2.append(btn('🩺 افحص', 'go', () => runCheck(res)), btn('🔔 إشعار تجربة للجوال التاني', 'lnk', async () => {
+  /* v73: a long press on «افحص» shares the phone's hidden log (why the mic closed, what failed) so it can be sent for checking */
+  const chk = btn('🩺 افحص', 'go', () => { if (chk._long) { chk._long = false; return; } runCheck(res); });
+  { let t = 0; const nak = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Aklatna;
+    chk.addEventListener('pointerdown', () => { clearTimeout(t); t = setTimeout(async () => { const p = nak(); if (!p || !p.shareLog) return; chk._long = true; try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} try { await p.shareLog(); } catch (e) {} }, 700); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => chk.addEventListener(ev, () => clearTimeout(t)));
+    chk.addEventListener('contextmenu', e => e.preventDefault()); }
+  r2.append(chk, btn('🔔 إشعار تجربة للجوال التاني', 'lnk', async () => {
     res.replaceChildren(el('p', 'mnote', 'عم نبعت…'));
     const r = await Cloud.testPush(s.link.house_id);
     if (r.ok && !r.sent && r.failed && r.failed.length) { res.replaceChildren(line(false, 'الدالة شغّالة بس جوجل رفض الإشعار (' + r.failed.join('، ') + '). ' + (r.failed.some(x => x === '403' || x === '401') ? 'مفتاح VAPID_PUBLIC_KEY بالـ Secrets مش نفس اللي بالتطبيق، أو مش زوج مع المفتاح الخاص.' : 'على الجوال التاني: ⚙️ ← فعّل الإشعارات من جديد.'))); return; }
-    res.replaceChildren(line(r.ok && r.sent > 0, r.ok ? (r.sent > 0 ? 'وصل لـ ' + r.sent + ' جوال. إذا ما وصل خلال دقيقة: شيك إعدادات إشعارات Chrome عالجوال التاني.' : 'الدالة شغّالة بس الجوال التاني مش مسجّل للإشعارات. افتح أكلتنا عنده ← ⚙️ ← فعّل الإشعارات.') : notifyHelp(r)));
+    res.replaceChildren(line(r.ok && r.sent > 0, r.ok ? (r.sent > 0 ? 'وصل لـ ' + r.sent + ' جوال. إذا ما وصل خلال دقيقة: شيك إعدادات إشعارات Chrome عالجوال التاني.' : 'الدالة شغّالة بس الجوال التاني مش مسجّل للإشعارات. افتح زيتونة عنده ← ⚙️ ← فعّل الإشعارات.') : notifyHelp(r)));
   }));
   dg.append(r2);
   const ver = card(); ver.append(el('h3', null, '📦 النسخة'), el('p', 'mnote', 'هالجوال شغّال على: ' + APP_VER));
@@ -333,12 +339,17 @@ async function renderHouse() {
   }
   if (window.NativeWidgets && NativeWidgets.floatState) {
     /* 🛍️ the side tab: a little tongue at the screen edge while there's shopping to do */
-    const fb = btn('🛍️ الزر العايم: …', 'lnk', async () => { try { const st = await NativeWidgets.floatState(); const r = await NativeWidgets.setFloat(!st.on); paint(r); if (r.on && !r.allowed) toast('فعّل «الظهور فوق التطبيقات» لأكلتنا، وارجع 👈'); } catch (e) { toast('بدها APK جديد'); } });
+    const fb = btn('🛍️ الزر العايم: …', 'lnk', async () => { try { const st = await NativeWidgets.floatState(); const r = await NativeWidgets.setFloat(!st.on); paint(r); if (r.on && !r.allowed) toast('فعّل «الظهور فوق التطبيقات» لزيتونة، وارجع 👈'); } catch (e) { toast('بدها APK جديد'); } });
     /* thrown on ✕ earlier: a button to bring it back now instead of waiting for a new item */
     const back = btn('↩️ رجّع الزر العايم', 'lnk', async () => { try { paint(await NativeWidgets.showFloat()); toast('رجع 👍'); } catch (e) { toast('بدها APK جديد'); } });
     back.id = 'floatBack'; back.hidden = true;
     const paint = st => { fb.textContent = st && st.on ? (st.allowed ? '🛍️ الزر العايم: شغّال' : '🛍️ الزر العايم: بستنى الإذن ⚠️') : '🛍️ الزر العايم: مطفي'; back.hidden = !(st && st.on && st.hidden); };
-    fb.id = 'floatTab'; ver.append(fb, back); NativeWidgets.floatState().then(paint).catch(() => { fb.remove(); back.remove(); });
+    /* v73: hide only the floating button's notification (the button stays; the order, timer and house notifications stay) */
+    const quiet = btn('🔕 اخفِ إشعار الزر العايم', 'lnk', async () => { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Aklatna;
+      try { if (P && P.floatNoteSettings) { await P.floatNoteSettings(); toast('طفّي «الزر العايم» بس 👈'); } else toast('بدها APK جديد'); } catch (e) { toast('بدها APK جديد'); } });
+    const offq = btn('📥 أوامر بدون نت', 'lnk', () => window.OfflineQ && OfflineQ.open());
+    const vprint = btn('🎙️ بصمة صوتي', 'lnk', () => window.VoicePrint && VoicePrint.open());
+    fb.id = 'floatTab'; ver.append(fb, back, quiet, offq, vprint); NativeWidgets.floatState().then(paint).catch(() => { fb.remove(); back.remove(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.body.contains(fb)) NativeWidgets.floatState().then(paint).catch(() => {}); });
   }
   ver.append(btn('🔄 حدّث التطبيق لآخر نسخة', 'lnk', hardUpdate));
@@ -383,7 +394,7 @@ async function runCheck(res) {
     L.push(line(true, '📱 هاد التطبيق الحقيقي (APK)'));
     L.push(line(micOk, micOk ? 'مايك الجوال جاهز 🎤' : 'مايك الجوال مش واصل'));
     if (!wg) L.push(line(false, 'الويدجتس بدها APK جديد', true));
-    else L.push(line(wg.session, wg.session ? 'الويدجتس جاهزة' + ((wg.mic + wg.shop + wg.today + (wg.cards || 0)) ? ' · على الشاشة: ' + [wg.mic ? '🍲' : '', wg.cards ? '🃏' : '', wg.shop ? '🛒' : '', wg.today ? '🍽️' : ''].join('') : ' · اضغط مطوّل عالشاشة الرئيسية ← ويدجت ← أكلتنا') + (wg.float ? ' · 🛍️ الزر العايم شغّال' : '') : 'الويدجتس لسا مش مربوطة، سكّر التطبيق وافتحه', true));
+    else L.push(line(wg.session, wg.session ? 'الويدجتس جاهزة' + ((wg.mic + wg.shop + wg.today + (wg.cards || 0)) ? ' · على الشاشة: ' + [wg.mic ? '🍲' : '', wg.cards ? '🃏' : '', wg.shop ? '🛒' : '', wg.today ? '🍽️' : ''].join('') : ' · اضغط مطوّل عالشاشة الرئيسية ← ويدجت ← زيتونة') + (wg.float ? ' · 🛍️ الزر العايم شغّال' : '') : 'الويدجتس لسا مش مربوطة، سكّر التطبيق وافتحه', true));
     const np = window.NativePush ? NativePush.state() : {}, saved = await Cloud.nativePushSaved();
     if (!window.NativePush) L.push(line(false, 'إشعارات البيت: لازم APK جديد فيه Firebase', true));
     else if (saved) L.push(line(true, 'إشعارات البيت مسجّلة عند جوجل 🔔'));
@@ -413,7 +424,7 @@ function errText(e) {
 async function askPush(force) {
   if (window.NativePush) {
     try { await NativePush.enable(true); if (force) toast('الإشعارات مفعّلة 🔔'); }
-    catch (e) { if (force) toast(String(e && e.message) === 'denied' ? 'الإشعارات مش مسموحة: الإعدادات ← التطبيقات ← أكلتنا ← الإشعارات' : 'ما قدرنا نفعّل الإشعارات'); }
+    catch (e) { if (force) toast(String(e && e.message) === 'denied' ? 'الإشعارات مش مسموحة: الإعدادات ← التطبيقات ← زيتونة ← الإشعارات' : 'ما قدرنا نفعّل الإشعارات'); }
     if (A.view() === 'house') renderHouse(); return;
   }
   try { await Cloud.enablePush(); if (force) toast('الإشعارات مفعّلة 🔔'); }
@@ -421,7 +432,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v72';
+const APP_VER = 'v74';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
@@ -1210,4 +1221,93 @@ if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',
 /* fallback when live updates are off: check every 15 seconds while the app is open */
 let tick = 0;
 setInterval(() => { tick++; if (document.visibilityState !== 'visible') return; const on = Cloud.liveState && Cloud.liveState() === 'on'; if (!on || tick % 4 === 0) { Cloud.flush(); sync(true); } }, 15000);
+})();
+
+/* v73: web errors go into the phone's hidden log too (only inside the phone app; nothing is sent anywhere) */
+(() => {
+  const P = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Aklatna;
+  let n = 0; const log = m => { try { const p = P(); if (p && p.diag && n++ < 60) p.diag({ msg: String(m).slice(0, 400) }); } catch (e) {} };
+  window.addEventListener('error', e => log('JS ' + (e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')));
+  window.addEventListener('unhandledrejection', e => log('promise ' + ((e.reason && (e.reason.message || e.reason)) || '')));
+})();
+
+/* v73: the title gets the «زيتونة» letters and leaf only when it shows the app's name (other pages keep their titles as they are) */
+(() => { const t = document.getElementById('vTitle'); if (!t) return;
+  const f = () => t.classList.toggle('brand', t.textContent.trim() === 'زيتونة'); f();
+  try { new MutationObserver(f).observe(t, { childList: true, characterData: true, subtree: true }); } catch (e) {} })();
+
+/* v73 «📥 أوامر بدون نت»: what you said with no internet, and what happened to each one.
+   ✓ done · ❓ needs your answer · ⏳ waiting for the internet · ✕ not understood (listen / delete). Phone app only. */
+window.OfflineQ = (() => {
+  const P = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Aklatna;
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  async function data() { const p = P(); if (!p || !p.offlineList) return null; try { const r = await p.offlineList(); return { items: JSON.parse(r.json || '[]'), pending: r.pending || 0, online: !!r.online }; } catch (e) { return null; } }
+  async function badge() {
+    const d = await data(); const b = document.querySelector('nav [data-v="house"], [data-v="house"]'); if (!b) return;
+    let dot = b.querySelector('.v73dot'); if (d && d.pending > 0) { if (!dot) { dot = mk('i', 'v73dot'); b.append(dot); } dot.textContent = d.pending; } else if (dot) dot.remove();
+  }
+  async function open() {
+    const d = await data(); if (!d) return;
+    const old = document.getElementById('v73off'); if (old) old.remove();
+    const ov = mk('div', 'v73off'); ov.id = 'v73off'; const sh = mk('div', 'v73sheet');
+    const head = mk('div', 'v73head'); const x = mk('button', 'v73x', '✕'); x.type = 'button'; x.onclick = () => { ov.remove(); badge(); };
+    head.append(mk('b', null, '📥 أوامر بدون نت'), x);
+    sh.append(head, mk('p', 'v73sub', (d.online ? 'النت شغّال' : 'ما في نت هلأ') + ' · اللي خلص بينمسح لحاله بعد يوم · التسجيل بينمسح أول ما ينعمل'));
+    if (!d.items.length) sh.append(mk('p', 'v73empty', 'ما في إشي 🫒 لما تحكي وما في نت، بيطلع هون'));
+    const S = { done: ['✓', '#3F6A22'], ask: ['❓', '#C9922E'], wait: ['⏳', '#8A9480'], fail: ['✕', '#C8564A'] };
+    d.items.slice().reverse().forEach(it => {
+      const row = mk('div', 'v73row'), ic = mk('span', 'v73ic', (S[it.status] || S.wait)[0]); ic.style.background = (S[it.status] || S.wait)[1];
+      const tx = mk('div', 'v73tx'); tx.append(mk('b', null, it.heard || (it.status === 'wait' ? 'تسجيل بيستنى النت' : '(ما انفهم)')),
+        mk('small', null, (it.status === 'done' ? 'انعمل · ' + (it.msg || '') : it.status === 'ask' ? 'بدها جوابك: ' + (it.msg || '') : it.status === 'wait' ? 'بيستنى النت' : (it.msg || 'ما انفهم')) + ' · ' + String(it.said || '').slice(11)));
+      row.append(ic, tx);
+      const acts = mk('div', 'v73acts');
+      if (it.status === 'ask' && Array.isArray(it.houses)) it.houses.forEach(h => { const b = mk('button', 'v73h', '🏠 ' + h.name); b.type = 'button';
+        b.onclick = async () => { b.disabled = true; try { const r = await P().offlineAnswer({ id: it.id, hid: h.id }); (window.toast || alert)(r.ok ? '✓ ' + (r.msg || 'تمام') : (r.msg || 'ما انعمل')); } catch (e) {} open(); }; acts.append(b); });
+      if (it.audio) { const pl = mk('button', 'v73s', '▶︎ اسمع'); pl.type = 'button'; pl.onclick = () => P().offlinePlay({ id: it.id }); acts.append(pl); }
+      if (it.status !== 'done') { const del = mk('button', 'v73s', 'امسح'); del.type = 'button'; del.onclick = async () => { await P().offlineDelete({ id: it.id }); open(); }; acts.append(del); }
+      if (acts.childNodes.length) tx.append(acts);
+      sh.append(row);
+    });
+    if (d.online && d.items.some(i => i.status === 'wait')) { const s = mk('button', 'v73send', '📤 ابعت هلأ'); s.type = 'button'; s.onclick = async () => { s.disabled = true; s.textContent = 'عم يبعت…'; try { await P().offlineSend(); } catch (e) {} open(); }; sh.append(s); }
+    ov.append(sh); document.body.append(ov); ov.addEventListener('click', e => { if (e.target === ov) { ov.remove(); badge(); } });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') badge(); });
+  setTimeout(badge, 1500);
+  return { open, badge };
+})();
+
+/* v73 «🎙️ بصمة صوتي»: record ~20 s once; then only your voice keeps the mic open (not the TV or people around). Phone app only. */
+window.VoicePrint = (() => {
+  const P = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Aklatna;
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const SAY = 'مرحبا زيتونة، أنا بحكي معك هلأ عشان تعرفي صوتي. زيدي على الطلبية بندورة وخيار وخبز، وذكّريني أشتري لبنة وزيت. شو بدنا نطبخ اليوم؟ يمكن مقلوبة أو منسف. وبكرا بدنا نعمل شوربة عدس.';
+  async function open() {
+    const p = P(); if (!p || !p.voiceprintState) return;
+    let st = {}; try { st = await p.voiceprintState(); } catch (e) {}
+    const old = document.getElementById('v73vp'); if (old) old.remove();
+    const ov = mk('div', 'v73off'); ov.id = 'v73vp'; const sh = mk('div', 'v73sheet');
+    const head = mk('div', 'v73head'), x = mk('button', 'v73x', '✕'); x.type = 'button'; x.onclick = () => ov.remove(); head.append(mk('b', null, '🎙️ بصمة صوتي'), x);
+    sh.append(head, mk('p', 'v73sub', 'بتسجّل صوتك مرة وحدة (٢٠ ثانية). بعدها المايك بيعرف صوتك، وصوت التلفزيون أو حدا جنبك ما بيخليه يضل فاتح. صوتك بيضل على جوالك بس.'));
+    if (!st.can) { sh.append(mk('p', 'v73empty', 'جوالك ما بيدعم البصمة 😕 (بدها جوال ٦٤-بت). كل إشي تاني شغّال عادي.')); ov.append(sh); document.body.append(ov); return; }
+    sh.append(mk('p', 'v73sub', st.on ? '✅ البصمة شغّالة' : st.saved ? '⏸️ البصمة محفوظة بس مطفية' : 'لسا ما سجّلت بصمتك'));
+    const box = mk('div', 'v73say'); box.append(mk('small', null, 'لما تكبس، اقرأ هالكلام بصوتك العادي:'), mk('p', null, SAY)); sh.append(box);
+    const bar = mk('div', 'v73bar'), fill = mk('i'); bar.append(fill); bar.hidden = true; const msg = mk('p', 'v73sub', ''); sh.append(bar, msg);
+    const go = mk('button', 'v73send', st.saved ? '🎙️ سجّل من جديد' : '🎙️ سجّل بصمتي'); go.type = 'button'; sh.append(go);
+    let L = null;
+    go.onclick = async () => {
+      go.disabled = true; bar.hidden = false; msg.textContent = 'ثانية…';
+      try { L = await p.addListener('vp', e => { fill.style.width = (e.pct || 0) + '%'; msg.textContent = e.what === 'download' ? 'بنزّل موديل البصمة (مرة وحدة) ' + e.pct + '%' : 'احكي… ' + Math.max(0, Math.round(20 - (e.pct || 0) / 5)) + ' ثانية'; }); } catch (e) {}
+      let r = {}; try { r = await p.voiceprintEnroll(); } catch (e) { r = { ok: false, msg: 'صار خطأ' }; }
+      try { L && L.remove(); } catch (e) {}
+      if (r.ok) { msg.textContent = '✅ حفظت صوتك. من هلأ المايك بيعرفك 🫒'; setTimeout(open, 1600); } else { msg.textContent = r.msg || 'ما زبطت، عيدها'; go.disabled = false; }
+    };
+    if (st.saved) {
+      const row = mk('div', 'v73acts');
+      const tg = mk('button', 'v73s', st.on ? '⏸️ طفّي البصمة' : '▶︎ شغّل البصمة'); tg.type = 'button'; tg.onclick = async () => { await p.voiceprintToggle({ on: !st.on }); open(); };
+      const del = mk('button', 'v73s', '🗑️ امسح البصمة'); del.type = 'button'; del.onclick = async () => { await p.voiceprintForget(); open(); };
+      row.append(tg, del); sh.append(row);
+    }
+    ov.append(sh); document.body.append(ov); ov.addEventListener('click', e => { if (e.target === ov && !go.disabled) ov.remove(); });
+  }
+  return { open };
 })();

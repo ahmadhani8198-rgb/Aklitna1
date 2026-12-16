@@ -301,7 +301,7 @@ async function check() {
   return out;
 }
 async function testPush(house_id) {
-  try { const r = await fn('notify', {house_id, title: '🔔 تجربة من أكلتنا', body: 'إذا وصلك هاد، الإشعارات شغّالة 👌', url: '#house', tag: 'test'}); await set('lastNotify', {at: Date.now(), ok: true, res: r}); return {ok: true, sent: (r && r.sent) || 0, targets: r && r.targets, failed: (r && r.failed) || []}; }
+  try { const r = await fn('notify', {house_id, title: '🔔 تجربة من زيتونة', body: 'إذا وصلك هاد، الإشعارات شغّالة 👌', url: '#house', tag: 'test'}); await set('lastNotify', {at: Date.now(), ok: true, res: r}); return {ok: true, sent: (r && r.sent) || 0, targets: r && r.targets, failed: (r && r.failed) || []}; }
   catch (e) { await set('lastNotify', {at: Date.now(), ok: false, status: e.status || 0, msg: e.message}); return {ok: false, status: e.status || 0, msg: e.message}; }
 }
 

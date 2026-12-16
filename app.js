@@ -683,7 +683,7 @@ function cook(type) {
 function mealsText() {
   const gk = keyOf(mealDate()), p = S.plan[gk] || {};
   const lines = TYPE_KEYS.filter(k => p[k] && p[k].cooked !== false).map(k => TYPES[k].n + ': ' + p[k].food + (p[k].sides && p[k].sides.length ? ' + ' + p[k].sides.join(' و') : ''));
-  return '🍽️ طبختلك أكلات اليوم (' + longDay(mealDate()) + ')\n\n' + lines.join('\n') + '\n\nصحتين وعافية ❤️\nمن تطبيق أكلتنا';
+  return '🍽️ طبختلك أكلات اليوم (' + longDay(mealDate()) + ')\n\n' + lines.join('\n') + '\n\nصحتين وعافية ❤️\nمن تطبيق زيتونة 🫒';
 }
 async function sendMeals() {
   const text = mealsText();
@@ -818,7 +818,7 @@ function shopText(items, note) {
   meals.forEach(m => { t += '\n' + TYPES[m.type].n + ': ' + m.food + (m.sides.length ? ' + ' + m.sides.join(' و') : ''); });
   t += '\n\nالمطلوب:\n' + items.map(x => '• ' + x).join('\n');
   if (note) t += '\n\n📝 ' + note;
-  return t + '\n\nمن تطبيق أكلتنا';
+  return t + '\n\nمن تطبيق زيتونة 🫒';
 }
 async function shareText(text) {
   if (navigator.share) { try { await navigator.share({text}); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
@@ -906,7 +906,7 @@ $('catAdd').onclick = () => {
 };
 
 /* ---------- separate screens ---------- */
-const VIEWS = {home: 'أكلتنا', shop: 'المشتريات', wallet: 'دفتر البيت', days: 'الأيام', foods: 'أكلاتنا', house: 'البيت'};
+const VIEWS = {home: 'زيتونة', shop: 'المشتريات', wallet: 'دفتر البيت', days: 'الأيام', foods: 'أكلاتنا', house: 'البيت'};
 const couple = () => S.role === 'wife' || S.role === 'husband';
 const walletOk = () => window.Perms ? Perms.can('wallet_view') || Perms.can('wallet_add') : couple();
 const vName = v => v === 'foods' && S.role === 'husband' ? 'ذوقي' : VIEWS[v];
@@ -962,7 +962,11 @@ let clockKey = '';
 const clockNow = () => keyOf(mealDate()) + ':' + new Date().getHours();
 clockKey = clockNow();
 setInterval(() => { const k = clockNow(); if (k === clockKey) return; clockKey = k; if ($('revealSheet').hidden && !document.querySelector('dialog[open]')) render(); }, 60000);
-if ('serviceWorker' in navigator) {
+/* v73: inside the phone app the screens are part of the app and update themselves (WebUpdate), so no service worker there:
+   any one left from the old web version is removed so it can never serve old files */
+const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+if (IN_APP && navigator.serviceWorker) { try { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {}); } catch (e) {} }
+if ('serviceWorker' in navigator && !IN_APP) {
   /* updates: the browser never trusts its own copy of sw.js (updateViaCache none), checks again every time the app comes back,
      and when a newer version is on the site the page reloads once, quietly, at a safe moment */
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {

@@ -73,7 +73,7 @@ function head(v) {
     const h = new Date().getHours(), nm = (X().myName && S().link && S().link.name) || S().myName || '';
     t.textContent = (h < 12 ? 'صباح الخير' : 'مسا الخير') + (nm ? ' يا ' + nm : '');
     t.textContent += ' 👋';
-  } else t.textContent = v === 'foods' && S().role === 'husband' ? 'ذوقي 😋' : v === 'house' && hsub === 'set' ? 'الإعدادات ⚙️' : v === 'house' && hsub === 'fam' ? 'العيلة 👨‍👩‍👧' : v === 'house' && hsub === 'me' ? 'أنا' : v === 'house' && hsub === 'mem' ? 'شو بيعرف عني 🧠' : TITLES[v] || 'أكلتنا';
+  } else t.textContent = v === 'foods' && S().role === 'husband' ? 'ذوقي 😋' : v === 'house' && hsub === 'set' ? 'الإعدادات ⚙️' : v === 'house' && hsub === 'fam' ? 'العيلة 👨‍👩‍👧' : v === 'house' && hsub === 'me' ? 'أنا' : v === 'house' && hsub === 'mem' ? 'شو بيعرف عني 🧠' : TITLES[v] || 'زيتونة';
   houseTabs();
   sub.textContent = ''; sub.hidden = true;
   document.querySelectorAll('nav.bar button[data-v]').forEach(b => { const on = b.dataset.v === (SUBS[v] || v); b.setAttribute('aria-current', on ? 'page' : 'false'); });
@@ -478,7 +478,7 @@ function inviteLink() {
 async function sendInvite() {
   const link = inviteLink(); if (!link) return;
   const hn = (X().houseLabel && X().houseLabel(S().link.house_id)) || 'بيتنا';
-  const text = 'تعال انضم لـ' + hn + ' على أكلتنا 🍲\nمن هون بنختار الأكل وبنبعت الطلبيات:\n' + link;
+  const text = 'تعال انضم لـ' + hn + ' على زيتونة 🫒\nمن هون بنختار الأكل وبنبعت الطلبيات:\n' + link;
   if (window.NativeShareText) { try { await NativeShareText(text); return; } catch (e) {} }
   if (navigator.share) { try { await navigator.share({text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
@@ -638,10 +638,10 @@ function drawOb() {
   if (ob.step === 'hello') {
     const pic = el('div', 'ohero'), f = A.findFood('مقلوبة'), src = f && A.imgOf ? A.imgOf(f) : null;
     if (src) { const i = el('img'); i.src = src; i.alt = ''; pic.append(i); }
-    const brand = el('div', 'obrand'); brand.append(olv(), el('h1', 'ologo', 'أكلتنا'));
+    const brand = el('div', 'obrand'); brand.append(olv(), el('h1', 'ologo', 'زيتونة'));
     const card = el('div', 'ohcard'); card.append(el('div', 'opill', '🎡 العجلة اختارت: مقلوبة'), pic);
     pane.append(brand, el('p', 'oline', 'ولا مرة "شو نطبخ؟" بعد اليوم'), card);
-    if (ob.join) pane.append(el('p', 'oinv', (ob.join.by ? ob.join.by + ' دعاك' : 'إجاك دعوة') + ' لـ' + (ob.join.hn || 'بيت على أكلتنا')));
+    if (ob.join) pane.append(el('p', 'oinv', (ob.join.by ? ob.join.by + ' دعاك' : 'إجاك دعوة') + ' لـ' + (ob.join.hn || 'بيت على زيتونة')));
     pane.append(el('div', 'ogrow'), btn('sbtn pri big', 'يلا نبلّش 🍲', () => { ob.step = 'role'; drawOb(); }), el('p', 'osmall', 'أقل من دقيقة · ببلاش'));
     pane.lastElementChild.previousElementSibling.id = 'oStart';
   } else if (ob.step === 'role') {
@@ -671,7 +671,7 @@ function drawOb() {
     const fail = e => { busy(false); const m = String(e && e.message || e); err.textContent = /wrong code/.test(m) ? 'الكود غلط أو البيت محذوف' : navigator.onLine === false ? 'ما في نت. هالخطوة بدها نت.' : 'ما زبط: ' + m; };
     if (ob.join && ob.join.code) {
       pane.append(el('h1', 'otitle', 'انضم للبيت'));
-      const c = el('div', 'scard ojoin'); c.append(el('span', 'soe', '🏠'), el('div', 'stx')); c.lastChild.append(el('b', null, ob.join.hn || 'بيت على أكلتنا'), el('small', null, (ob.join.by ? 'دعاك ' + ob.join.by + ' · ' : '') + 'كود ' + ob.join.code));
+      const c = el('div', 'scard ojoin'); c.append(el('span', 'soe', '🏠'), el('div', 'stx')); c.lastChild.append(el('b', null, ob.join.hn || 'بيت على زيتونة'), el('small', null, (ob.join.by ? 'دعاك ' + ob.join.by + ' · ' : '') + 'كود ' + ob.join.code));
       pane.append(c, err, el('div', 'ogrow'), btn('sbtn pri big', 'ادخل على البيت ←', async () => {
         busy(true);
         try {
