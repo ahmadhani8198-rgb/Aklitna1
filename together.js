@@ -359,7 +359,7 @@ async function renderHouse() {
       let r = {}; try { r = await P.micTest(); } catch (e) { r = {ok: false, err: String(e && e.message || e)}; }
       try { L && L.remove(); } catch (e) {} mt._busy = false; mt.textContent = t0;
       if (r.need === 'mic') toast('اسمحلي بالمايك وارجع جرّب'); else if (!r.ok) toast('ما زبط: ' + (r.err || ''));
-      else if (r.report) { const m = /النسبة ([\d.]+)/.exec(r.report); toast('✓ خلص' + (m ? ' · الصدى ' + m[1] : '') + ' · ابعتلي الملف'); }
+      else if (r.report) { const m = /النسبة ([\d.]+)/.exec(r.report); toast('✓ خلص' + (/بيسكّر المايك/.test(r.report) ? ' · الجوال بيسكّر المايك وهي بتحكي' : m ? ' · الصدى ' + m[1] : '') + ' · ابعتلي الملف'); }
     });
     fb.id = 'floatTab'; ver.append(fb, back, quiet, offq, vprint, mt); NativeWidgets.floatState().then(paint).catch(() => { fb.remove(); back.remove(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.body.contains(fb)) NativeWidgets.floatState().then(paint).catch(() => {}); });
@@ -444,7 +444,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v75';
+const APP_VER = 'v76';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');

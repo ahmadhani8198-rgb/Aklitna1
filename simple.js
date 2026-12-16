@@ -793,9 +793,7 @@ function obPaint() {
   if (!(ob.chat || []).length) chat.append(el('div', 'zbub ai', ob.said || 'ثانية… عم بوصل 🫒'));
   if (st) {
     const c = el('div', 'zcard'), line = (b, rest) => { const d = el('div'); if (b) d.append(el('b', null, b)); if (rest) d.append(document.createTextNode((b ? ' · ' : '') + rest)); c.append(d); };
-    const role = OB_RN[st.role] || OB_RN.both;
-    line('🏠 ' + (st.house || ('بيت ' + st.name)), st.members || ('إنت ' + role.replace(/^\S+\s/, '')));
-    if (st.other_house) line('🏠 ' + st.other_house, 'إنت بتجيبلهم الأغراض');
+    obHouses(st).forEach(h => line('🏠 ' + h.name, (OB_RN[h.role] ? OB_RN[h.role].replace(/^\S+\s/, '') : '❓ دورك مش واضح') + (h.members ? ' · ' + h.members : '')));
     const L = obList(st.lunch), D = obList(st.dinner);
     if (L.length) line('', '🍽️ غدا: ' + L.join('، ')); if (D.length) line('', '🌙 عشا: ' + D.join('، '));
     const err = el('p', 'oerr'), row = el('div', 'zrow');
@@ -822,6 +820,13 @@ async function obTalk() {
 }
 const OB_ROLE = {cook: ['wife', false], shop: ['husband', false], both: ['wife', true], eat: ['son', false]};
 const OB_RN = {cook: '🥘 بتطبخ', shop: '🛒 بتتسوّق', both: '🛍️🥘 بتطبخ وبتتسوّق', eat: '😋 بتاكل بس'};
+/* v75: each house with its own role, exactly as said (the old one-role answer still reads) */
+function obHouses(st) {
+  const name = String(st.name || '').trim(), out = [];
+  (Array.isArray(st.houses) ? st.houses : []).forEach(h => { if (h && String(h.name || '').trim()) out.push({name: String(h.name).trim().slice(0, 30), role: String(h.role || '').trim(), members: String(h.members || '').trim()}); });
+  if (!out.length) { out.push({name: String(st.house || '').trim() || ('بيت ' + name), role: st.role || '', members: st.members || ''}); if (st.other_house) out.push({name: String(st.other_house).trim(), role: 'shop', members: ''}); }
+  return out;
+}
 const obList = v => String(v || '').split(/[،,\n]|\sو(?=\S)/).map(x => x.trim()).filter(Boolean).slice(0, 12);
 function obAddFoods(st) {
   const add = (list, type) => obList(list).forEach(n => { const c0 = (A.BY_NAME && A.BY_NAME[n]) || (A.findFood && A.findFood(n)); const name = c0 ? c0.name : n;
@@ -829,23 +834,30 @@ function obAddFoods(st) {
   add(st.lunch, 'lunch'); add(st.dinner, 'dinner'); A.save();
 }
 async function obApply(pane) {
-  const st = ob.setup || {}, rk = OB_ROLE[st.role] ? st.role : 'both', [role, both] = OB_ROLE[rk];
-  const name = String(st.name || '').trim().slice(0, 30), hn = String(st.house || '').trim().slice(0, 30) || ('بيت ' + name);
-  const err = pane.querySelector('.oerr'); pane.querySelectorAll('button').forEach(x => { x.disabled = true; }); ob.talking = false;
+  const st = ob.setup || {}, hs = obHouses(st), name = String(st.name || '').trim().slice(0, 30);
+  const err = pane.querySelector('.oerr');
+  if (hs.some(h => !OB_ROLE[h.role])) { if (err) err.textContent = 'دورك ببيت مش واضح: اكبس «✏️ عدّل» واختاره'; return; }
+  pane.querySelectorAll('button').forEach(x => { x.disabled = true; }); ob.talking = false;
   try {
+    const [role, both] = OB_ROLE[hs[0].role];
     ob.name = name; setRole(role, both, name);
-    const me = await Cloud.createHouse(S().role, name, hn, true);
+    const me = await Cloud.createHouse(S().role, name, hs[0].name, true);
     obAddFoods(st);
-    const other = String(st.other_house || '').trim().slice(0, 30);
-    ob.houses = other ? 2 : 1; ob.vpOk = (ob.meSec || 0) >= 8;
-    ob.after = () => { if (other && X().addHouse) X().addHouse('create', null, S().role, name, other).then(() => toast('🏠 عملتلك كمان «' + other + '»')).catch(() => {}); };
+    const rest = hs.slice(1);
+    ob.houses = hs.length; ob.vpOk = (ob.meSec || 0) >= 8;
+    ob.after = () => rest.forEach(async h => {
+      if (!X().addHouse) return; const [r2, b2] = OB_ROLE[h.role];
+      try { const m2 = await X().addHouse('create', null, r2, name, h.name);
+        if (b2 && m2 && m2.house_id) Cloud.rpc('set_member', {p_house: m2.house_id, p_user: await Cloud.uid(), p_perms: {both: true}, p_role: null, p_remove: false}).catch(() => {});
+        toast('🏠 عملتلك كمان «' + h.name + '» · ' + OB_RN[h.role]); } catch (e) {}
+    });
     ob.thanks = true; obFinish(me);
   } catch (e) { pane.querySelectorAll('button').forEach(x => { x.disabled = false; }); if (err) err.textContent = navigator.onLine === false ? 'ما في نت. هالخطوة بدها نت.' : 'ما زبط: ' + String(e && e.message || e); }
 }
 function obEdit() {
-  const st = ob.setup || {}, rk = OB_ROLE[st.role] ? st.role : '';
+  const st = ob.setup || {}, h0 = obHouses(st)[0] || {}, rk = OB_ROLE[h0.role] ? h0.role : '';
   if (rk) { ob.role = OB_ROLE[rk][0]; ob.both = OB_ROLE[rk][1]; }
-  if (st.name) ob.name = String(st.name).trim(); ob.houseName = String(st.house || '').trim();
+  if (st.name) ob.name = String(st.name).trim(); ob.houseName = h0.name || '';
   ob.foodsLater = st; ob.step = 'role'; drawOb();
 }
 function setRole(role, both, name) {
