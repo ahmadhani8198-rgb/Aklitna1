@@ -642,8 +642,17 @@ function drawOb() {
     const card = el('div', 'ohcard'); card.append(el('div', 'opill', '🎡 العجلة اختارت: مقلوبة'), pic);
     pane.append(brand, el('p', 'oline', 'ولا مرة "شو نطبخ؟" بعد اليوم'), card);
     if (ob.join) pane.append(el('p', 'oinv', (ob.join.by ? ob.join.by + ' دعاك' : 'إجاك دعوة') + ' لـ' + (ob.join.hn || 'بيت على زيتونة')));
-    pane.append(el('div', 'ogrow'), btn('sbtn pri big', 'يلا نبلّش 🍲', () => { ob.step = 'role'; drawOb(); }), el('p', 'osmall', 'أقل من دقيقة · ببلاش'));
-    pane.lastElementChild.previousElementSibling.id = 'oStart';
+    if (OBP() && !ob.join) {   /* v75: the design's welcome (white, the olive says hello) */
+      pane.className = 'opane z75 zhello'; pane.replaceChildren();
+      const f = el('div', 'zface'); f.innerHTML = oliveFace('happy', 130);
+      pane.append(f, el('div', 'zlogo', 'زيتونة'), el('p', 'zhi', 'أهلا! أنا زيتونة 🫒'), el('p', 'zhi2', 'يلا نتعرّف على بعض لمدة دقيقة'),
+        el('p', 'znote', '🔒 من حكينا رح أتعرّف على صوتك وأزبّط الإعدادات على جوالك. صوتك بيضل على جوالك بس.'), el('div', 'ogrow'),
+        btn('zbtn', '🎤 يلا نحكي', obTalk), btn('zlnk', 'بدي أكتب بدل الحكي', () => { ob.step = 'role'; drawOb(); }));
+      pane.querySelector('.zbtn').id = 'oStart';
+    } else {
+      pane.append(el('div', 'ogrow'), btn('sbtn pri big', 'يلا نبلّش 🍲', () => { ob.step = 'role'; drawOb(); }), el('p', 'osmall', 'أقل من دقيقة · ببلاش'));
+      pane.lastElementChild.previousElementSibling.id = 'oStart';
+    }
   } else if (ob.step === 'role') {
     pane.append(dots(0), el('h1', 'otitle', 'مين إنت بالبيت؟'));
     const g = el('div', 'oroles');
@@ -667,7 +676,7 @@ function drawOb() {
   } else if (ob.step === 'house') {
     pane.append(dots(1));
     const err = el('p', 'oerr'), busy = b => pane.querySelectorAll('button,input').forEach(x => { x.disabled = b; });
-    const finish = me => { const s = S(); if (me && me.back) { toast('أهلين رجعة 👋 رجعناك على حسابك'); delete me.back; } s.link = me; if (X().firstProfile) X().firstProfile(me); A.save(); if (s.both && window.Cloud) setTimeout(async () => { try { await Cloud.rpc('set_member', {p_house: me.house_id, p_user: await Cloud.uid(), p_perms: {both: true}, p_role: null, p_remove: false}); } catch (e) {} }, 600); try { X().goLive(); X().loadInfo(); } catch (e) {} if (T()) Together.sync(true); ob.made = !ob.join; ob.step = 'phone'; drawOb(); };
+    const finish = obFinish;
     const fail = e => { busy(false); const m = String(e && e.message || e); err.textContent = /wrong code/.test(m) ? 'الكود غلط أو البيت محذوف' : navigator.onLine === false ? 'ما في نت. هالخطوة بدها نت.' : 'ما زبط: ' + m; };
     if (ob.join && ob.join.code) {
       pane.append(el('h1', 'otitle', 'انضم للبيت'));
@@ -682,7 +691,7 @@ function drawOb() {
       pane.children[pane.children.length - 2].id = 'oJoin';
     } else {
       pane.append(el('h1', 'otitle', 'بيتكم'));
-      const hn = el('input'); hn.type = 'text'; hn.maxLength = 30; hn.placeholder = 'مثلاً: بيت ' + (ob.name || 'أحمد'); hn.id = 'oHouse';
+      const hn = el('input'); hn.type = 'text'; hn.maxLength = 30; hn.placeholder = 'مثلاً: بيت ' + (ob.name || 'أحمد'); hn.id = 'oHouse'; if (ob.houseName) hn.value = ob.houseName;
       const code = el('input'); code.type = 'text'; code.inputMode = 'numeric'; code.maxLength = 6; code.placeholder = 'الكود من ٦ أرقام'; code.id = 'oCode';
       const joinBox = el('div', 'ojoinbox'); joinBox.hidden = true;
       joinBox.append(code, btn('sbtn sec', 'انضم', async () => {
@@ -695,6 +704,26 @@ function drawOb() {
       btn('slink', 'بعدين، بدي أجرّب لحالي', () => { ob.step = 'phone'; drawOb(); }));
       pane.children[4].id = 'oCreate';
     }
+  } else if (ob.step === 'talk' || ob.step === 'confirm') {   /* v75: the talk as a chat, what's gathered so far on top, the card inside the chat */
+    pane.className = 'opane z75 ztalk';
+    if (ob.talkErr) {
+      const f = el('div', 'zface'); f.innerHTML = oliveFace('confused', 110);
+      pane.append(f, el('h1', 'otitle', ob.talkErr), el('div', 'ogrow'), btn('zbtn', '🎤 جرّب كمان مرة', obTalk), btn('zlnk', 'بدي أكتب بدل الحكي', () => { ob.step = 'role'; drawOb(); }));
+    } else {
+      const chips = el('div', 'zchips'); chips.id = 'zChips';
+      const chat = el('div', 'zchat'); chat.id = 'zChat';
+      const foot = el('div', 'zfoot'); foot.id = 'zFoot';
+      pane.append(chips, chat, foot, btn('zlnk', 'وقّف · بدي أكتب بدل الحكي', () => { ob.step = 'role'; drawOb(); try { const P = OBP(); if (P) P.stopOnboard(); } catch (e) {} }));
+      setTimeout(obPaint, 0);
+    }
+  } else if (ob.step === 'thanks') {   /* v75: the green «خلصنا» */
+    pane.className = 'opane z75 zdone';
+    const f = el('div', 'zface'); f.innerHTML = oliveFace('happy', 120); f.append(el('span', 'zwave', '👋'));
+    const sum = el('div', 'zsum'), r = obEchoLine();
+    sum.append(el('div', null, '🔊 جوالك: ' + r), el('div', null, '🎙️ بصمة صوتك: ' + (ob.vpOk ? 'محفوظة على جوالك ✓' : 'بتنحفظ من الحكي الجاي')),
+      el('div', null, '🏠 ' + (ob.houses > 1 ? 'بيتين جاهزين ✓' : 'بيتك جاهز ✓')));
+    pane.append(f, el('h1', 'zdt', 'خلصنا 🎉'), el('p', 'zdp', 'شكراً على وقتك، وإن شاء الله تنبسط معنا بزيتونة 🫒'), sum, el('div', 'ogrow'),
+      btn('zbtn light', 'يلا نبلّش', () => { ob.step = 'phone'; drawOb(); }));
   } else if (ob.step === 'invite') {
     pane.append(dots(3), el('div', 'obig', '🎉'), el('h1', 'otitle', 'البيت جاهز'), el('p', 'snote', 'ابعت الرابط للعيلة على الواتساب، وكل واحد بيفتحه بيدخل عالبيت.'),
       el('div', 'ogrow'), btn('sbtn pri big', [I('brand-whatsapp'), 'ادعي العيلة'], async () => { await sendInvite(); }), btn('slink', 'بعدين', obDone));
@@ -704,6 +733,120 @@ function drawOb() {
     phonePage(pane, true, () => { if (ob.made) { ob.step = 'invite'; drawOb(); } else obDone(); });
   }
   w.replaceChildren(pane);
+}
+function obFinish(me) { const s = S(); if (me && me.back) { toast('أهلين رجعة 👋 رجعناك على حسابك'); delete me.back; } s.link = me; if (X().firstProfile) X().firstProfile(me); A.save(); if (s.both && window.Cloud) setTimeout(async () => { try { await Cloud.rpc('set_member', {p_house: me.house_id, p_user: await Cloud.uid(), p_perms: {both: true}, p_role: null, p_remove: false}); } catch (e) {} }, 600); try { X().goLive(); X().loadInfo(); } catch (e) {} if (T()) Together.sync(true); ob.made = !ob.join;
+  if (ob.foodsLater) { try { obAddFoods(ob.foodsLater); } catch (e) {} ob.foodsLater = null; }
+  if (ob.after) { const f = ob.after; ob.after = null; setTimeout(f, 800); }
+  ob.step = ob.thanks ? 'thanks' : 'phone'; ob.thanks = false; drawOb(); }
+
+/* ================= v75 «يلا نتعرّف على بعض لمدة دقيقة»: the first setup by voice ================= */
+const OBP = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Aklatna && C.Plugins.Aklatna.startOnboard ? C.Plugins.Aklatna : null; } catch (e) { return null; } };
+let obL = null;
+function oliveFace(expr, size, tilt){
+  size=size||40; tilt=tilt||0;
+  const id='g'+Math.random().toString(36).slice(2,7);
+  let eyes='', mouth='', extra='';
+  const E=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#1E2B14"/><circle cx="${x+0.35}" cy="${y-0.45}" r="${Math.min(rx,ry)*0.42}" fill="#fff" opacity=".9"/>`;
+  switch(expr){
+    case 'listen': eyes=E(9.4,11.2,1.25,1.55)+E(14.4,11.2,1.25,1.55); mouth='<path d="M10.6 15.1 Q11.9 15.9 13.2 15.1" stroke="#1E2B14" stroke-width=".8" fill="none" stroke-linecap="round"/>'; break;
+    case 'blink': eyes='<path d="M8.3 11.3 Q9.4 12.1 10.5 11.3M13.3 11.3 Q14.4 12.1 15.5 11.3" stroke="#1E2B14" stroke-width=".85" fill="none" stroke-linecap="round"/>'; mouth='<path d="M10.6 15.1 Q11.9 15.9 13.2 15.1" stroke="#1E2B14" stroke-width=".8" fill="none" stroke-linecap="round"/>'; break;
+    case 'think': eyes=E(10.2,10.4,1.15,1.45)+E(15.1,10.4,1.15,1.45); mouth='<path d="M10.8 15.3 L13 15" stroke="#1E2B14" stroke-width=".8" stroke-linecap="round"/>'; extra='<circle cx="19.6" cy="5.8" r=".7" fill="#F2D27A"/><circle cx="21" cy="4.2" r=".5" fill="#F2D27A" opacity=".7"/>'; break;
+    case 'talk': eyes=E(9.4,11,1.2,1.5)+E(14.4,11,1.2,1.5); mouth='<ellipse cx="11.9" cy="15.4" rx="1.35" ry="1" fill="#1E2B14"/><ellipse cx="11.9" cy="15.75" rx=".8" ry=".42" fill="#C8564A"/>'; break;
+    case 'happy': eyes='<path d="M8.3 11.6 Q9.4 10.2 10.5 11.6M13.3 11.6 Q14.4 10.2 15.5 11.6" stroke="#1E2B14" stroke-width=".9" fill="none" stroke-linecap="round"/>'; mouth='<path d="M10 14.6 Q11.9 17 13.8 14.6 Z" fill="#1E2B14"/><path d="M10.9 15.6 Q11.9 16.4 12.9 15.6" fill="#C8564A"/>'; extra='<ellipse cx="7.6" cy="13.6" rx="1" ry=".55" fill="#E58C76" opacity=".55"/><ellipse cx="16.3" cy="13.6" rx="1" ry=".55" fill="#E58C76" opacity=".55"/>'; break;
+    case 'confused': eyes=E(9.4,11.2,1.1,1.2)+E(14.4,10.9,1.3,1.6); mouth='<path d="M10.4 15.4 Q11.2 14.8 11.9 15.4 Q12.6 16 13.4 15.3" stroke="#1E2B14" stroke-width=".8" fill="none" stroke-linecap="round"/>'; extra='<path d="M8.2 8.9 L10.4 9.5M13.4 9.1 L15.6 8.4" stroke="#1E2B14" stroke-width=".6" stroke-linecap="round"/>'; break;
+    case 'sleep': eyes='<path d="M8.3 11.6 Q9.4 12.3 10.5 11.6M13.3 11.6 Q14.4 12.3 15.5 11.6" stroke="#1E2B14" stroke-width=".85" fill="none" stroke-linecap="round"/>'; mouth='<circle cx="11.9" cy="15.3" r=".55" fill="#1E2B14"/>'; extra='<text x="17.6" y="7.6" font-size="3.4" fill="#F2D27A" font-family="sans-serif" font-weight="700">z</text><text x="19.6" y="5.2" font-size="2.4" fill="#F2D27A" font-family="sans-serif" font-weight="700" opacity=".7">z</text>'; break;
+    case 'laugh': eyes='<path d="M8.2 10.6 L10.3 11.4 L8.2 12.2M15.6 10.6 L13.5 11.4 L15.6 12.2" stroke="#1E2B14" stroke-width=".85" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; mouth='<path d="M9.8 14.3 Q11.9 17.6 14 14.3 Z" fill="#1E2B14"/><path d="M10.8 15.7 Q11.9 16.8 13 15.7" fill="#C8564A"/>'; extra='<ellipse cx="7.5" cy="13.6" rx="1" ry=".55" fill="#E58C76" opacity=".55"/><ellipse cx="16.3" cy="13.6" rx="1" ry=".55" fill="#E58C76" opacity=".55"/>'; break;
+    case 'hungry': eyes='<path d="M8.4 10.4 L10.6 11.6 M10.6 10.4 L8.4 11.6" stroke="#1E2B14" stroke-width="0" />'+E(9.4,11,1.35,1.55)+E(14.4,11,1.35,1.55)+'<circle cx="9.9" cy="10.4" r=".35" fill="#fff"/><circle cx="14.9" cy="10.4" r=".35" fill="#fff"/>'; mouth='<path d="M10.4 14.7 Q11.9 16.6 13.4 14.7" stroke="#1E2B14" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M13.1 15.3 Q13.5 17 13.1 17.6 Q12.6 17 13.1 15.3" fill="#8FC8E8"/>'; break;
+  }
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="transform:rotate(${tilt}deg);overflow:visible">
+  <defs><radialGradient id="${id}" cx="38%" cy="36%" r="70%"><stop offset="0" stop-color="#C6E08A"/><stop offset=".5" stop-color="#78A443"/><stop offset="1" stop-color="#3F6A22"/></radialGradient>
+  <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="#9AC65A"/><stop offset="1" stop-color="#4E7F2A"/></linearGradient></defs>
+  <path d="M12 4C17.2 4 21 7.6 21 12.2C21 16.8 17.2 20.4 12 20.4C10.6 20.4 9.4 20.1 8.3 19.7L4 21.6L5.2 17.6C3.8 16.2 3 14.3 3 12.2C3 7.6 6.8 4 12 4Z" fill="url(#${id})"/>
+  <path d="M14 4.2C15.2 2.2 17.6 1.2 20.6 1.6C19.6 4.2 17 5.4 14 4.2Z" fill="url(#${id}l)"/>
+  <ellipse cx="8.6" cy="7.6" rx="2.2" ry="1.1" fill="#fff" opacity=".28" transform="rotate(-25 8.6 7.6)"/>
+  ${eyes}${mouth}${extra}</svg>`;
+}
+function obListen() {
+  const P = OBP(); if (!P || obL) return;
+  obL = P.addListener('onb', e => {
+    if (!ob || !e) return; const k = e.k, t = e.t || '', ch = ob.chat || (ob.chat = []), last = ch[ch.length - 1];
+    if (k === 'heard' && t) { if (last && last.w === 'me' && !last.done) last.t = t; else { if (last) last.done = true; ch.push({w: 'me', t}); ob.meFrom = ob.meFrom || Date.now(); } ob.meAt = Date.now(); obPaint(); }
+    else if (k === 'said') {
+      if (t) { if (last && last.w === 'ai' && !last.done) last.t = t; else { if (last) last.done = true; if (last && last.w === 'me' && ob.meFrom) { ob.meSec += (ob.meAt - ob.meFrom) / 1000 + 1; ob.meFrom = 0; } ch.push({w: 'ai', t}); } ob.talkingAi = true; }
+      else { if (last && last.w === 'ai') last.done = true; ob.talkingAi = false; ob.aiTurns = (ob.aiTurns || 0) + 1; }
+      obPaint(); }
+    else if (k === 'setup') { try { ob.setup = JSON.parse(t); } catch (x) { ob.setup = null; } if (ob.setup) { ob.step = 'confirm'; obPaint(); } }
+    else if (k === 'end' || k === 'fail') { ob.talking = false; if (k === 'end') ob.echo = parseFloat(t);
+      if (ob.step === 'thanks') { drawOb(); return; }
+      if (ob.step !== 'talk' && ob.step !== 'confirm') return;
+      if (!(ob.setup && ob.setup.name)) { ob.talkErr = k === 'fail' ? (/net/.test(t) ? 'النت وقف' : 'ما زبط الاتصال') : 'ما كمّلنا الحكي'; drawOb(); }
+      else obPaint(); }
+  });
+}
+function obEchoLine() { const e = ob.echo; return isNaN(e) || e == null ? 'بيتعلّم من أول كم مكالمة' : e < 0.03 ? 'صداه ضعيف · المقاطعة بالصوت ✓' : 'فيه صدى · بتقاطعها بكبسة على الزيتونة'; }
+function obPaint() {
+  if (!ob) return; const chips = $('zChips'), chat = $('zChat'), foot = $('zFoot'); if (!chips || !chat) return;
+  const st = ob.setup, sec = Math.min(20, Math.round((ob.meSec || 0) + (ob.meFrom ? (Date.now() - ob.meFrom) / 1000 : 0)));
+  const chip = (txt, bar) => { const c = el('span', 'zchip', txt); if (bar != null) { const b = el('div', 'zbar'), i = el('i'); i.style.width = bar + '%'; b.append(i); c.append(b); } return c; };
+  chips.replaceChildren(chip('🔊 جوالك ' + ((ob.aiTurns || 0) >= 2 ? '✓' : '…')), chip('🎙️ صوتك ' + (sec >= 20 ? '✓' : sec ? toAr(sec) + 'ث' : '…'), sec * 5), chip('🏠 بيتك ' + (st ? '✓' : '…')));
+  chat.replaceChildren(...(ob.chat || []).map(m => el('div', 'zbub ' + m.w, m.t)));
+  if (!(ob.chat || []).length) chat.append(el('div', 'zbub ai', ob.said || 'ثانية… عم بوصل 🫒'));
+  if (st) {
+    const c = el('div', 'zcard'), line = (b, rest) => { const d = el('div'); if (b) d.append(el('b', null, b)); if (rest) d.append(document.createTextNode((b ? ' · ' : '') + rest)); c.append(d); };
+    const role = OB_RN[st.role] || OB_RN.both;
+    line('🏠 ' + (st.house || ('بيت ' + st.name)), st.members || ('إنت ' + role.replace(/^\S+\s/, '')));
+    if (st.other_house) line('🏠 ' + st.other_house, 'إنت بتجيبلهم الأغراض');
+    const L = obList(st.lunch), D = obList(st.dinner);
+    if (L.length) line('', '🍽️ غدا: ' + L.join('، ')); if (D.length) line('', '🌙 عشا: ' + D.join('، '));
+    const err = el('p', 'oerr'), row = el('div', 'zrow');
+    row.append(btn('zok', '✓ تمام', () => { try { const P = OBP(); if (P && ob.talking) P.stopOnboard(); } catch (e) {} obApply(c); }), btn('zedit', '✏️ عدّل', () => { try { const P = OBP(); if (P && ob.talking) P.stopOnboard(); } catch (e) {} obEdit(); }));
+    c.append(row, err); chat.append(c);
+  }
+  chat.scrollTop = chat.scrollHeight;
+  if (foot) { const f = el('div', 'zface sm'); f.innerHTML = oliveFace(st ? 'happy' : ob.talkingAi ? 'talk' : 'listen', 64);
+    foot.replaceChildren(f, el('small', null, !ob.talking ? '' : ob.talkingAi ? 'عم تحكي… 🫒' : 'بتسمعك… 🎤')); }
+}
+const toAr = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+async function obTalk() {
+  const P = OBP(); if (!P) { ob.step = 'role'; drawOb(); return; }
+  obListen(); ob.step = 'talk'; ob.setup = null; ob.said = ''; ob.heard = ''; ob.talkErr = ''; ob.talking = true; ob.chat = []; ob.meSec = 0; ob.meFrom = 0; ob.aiTurns = 0; ob.talkingAi = false; drawOb();
+  try { if (window.Cloud && Cloud.uid) await Cloud.uid(); } catch (e) {}
+  for (let k = 0; k < 20 && ob && ob.step === 'talk'; k++) {
+    let r = {}; try { r = await P.startOnboard(); } catch (e) { r = {ok: false, need: 'err'}; }
+    if (r.ok) return;
+    if (r.need === 'mic') { ob.said = 'اسمحلي بالمايك 🎤 عشان أسمعك'; obPaint(); await new Promise(z => setTimeout(z, 1500)); continue; }
+    if (r.need === 'login') { try { if (window.Cloud && Cloud.uid) await Cloud.uid(); } catch (e) {} await new Promise(z => setTimeout(z, 1000)); continue; }
+    ob.talking = false; ob.talkErr = r.need === 'net' ? 'ما في نت. هالخطوة بدها نت.' : 'ما زبط الاتصال'; drawOb(); return;
+  }
+  if (ob && ob.step === 'talk' && ob.talking) { ob.talking = false; ob.talkErr = 'ما وصلني إذن المايك'; drawOb(); }
+}
+const OB_ROLE = {cook: ['wife', false], shop: ['husband', false], both: ['wife', true], eat: ['son', false]};
+const OB_RN = {cook: '🥘 بتطبخ', shop: '🛒 بتتسوّق', both: '🛍️🥘 بتطبخ وبتتسوّق', eat: '😋 بتاكل بس'};
+const obList = v => String(v || '').split(/[،,\n]|\sو(?=\S)/).map(x => x.trim()).filter(Boolean).slice(0, 12);
+function obAddFoods(st) {
+  const add = (list, type) => obList(list).forEach(n => { const c0 = (A.BY_NAME && A.BY_NAME[n]) || (A.findFood && A.findFood(n)); const name = c0 ? c0.name : n;
+    if (!S().foods.some(f => f.name === name)) S().foods.push({name, type: c0 && c0.type ? c0.type : type}); });
+  add(st.lunch, 'lunch'); add(st.dinner, 'dinner'); A.save();
+}
+async function obApply(pane) {
+  const st = ob.setup || {}, rk = OB_ROLE[st.role] ? st.role : 'both', [role, both] = OB_ROLE[rk];
+  const name = String(st.name || '').trim().slice(0, 30), hn = String(st.house || '').trim().slice(0, 30) || ('بيت ' + name);
+  const err = pane.querySelector('.oerr'); pane.querySelectorAll('button').forEach(x => { x.disabled = true; }); ob.talking = false;
+  try {
+    ob.name = name; setRole(role, both, name);
+    const me = await Cloud.createHouse(S().role, name, hn, true);
+    obAddFoods(st);
+    const other = String(st.other_house || '').trim().slice(0, 30);
+    ob.houses = other ? 2 : 1; ob.vpOk = (ob.meSec || 0) >= 8;
+    ob.after = () => { if (other && X().addHouse) X().addHouse('create', null, S().role, name, other).then(() => toast('🏠 عملتلك كمان «' + other + '»')).catch(() => {}); };
+    ob.thanks = true; obFinish(me);
+  } catch (e) { pane.querySelectorAll('button').forEach(x => { x.disabled = false; }); if (err) err.textContent = navigator.onLine === false ? 'ما في نت. هالخطوة بدها نت.' : 'ما زبط: ' + String(e && e.message || e); }
+}
+function obEdit() {
+  const st = ob.setup || {}, rk = OB_ROLE[st.role] ? st.role : '';
+  if (rk) { ob.role = OB_ROLE[rk][0]; ob.both = OB_ROLE[rk][1]; }
+  if (st.name) ob.name = String(st.name).trim(); ob.houseName = String(st.house || '').trim();
+  ob.foodsLater = st; ob.step = 'role'; drawOb();
 }
 function setRole(role, both, name) {
   const s = S(); s.role = role; s.both = !!both; s.myName = name; if (s.link) s.link.name = name;
@@ -792,7 +935,7 @@ window.aklatnaBack = () => {
   const vis = e => e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getClientRects().length;
   const v = $('voiceUI'); if (vis(v)) { try { Voice.close(); } catch (e) { v.hidden = true; } return 'ok'; }
   const onb = $('sOnb');
-  if (vis(onb) && ob) { const prev = {role: 'hello', house: 'role'}[ob.step]; if (prev) { ob.step = prev; drawOb(); return 'ok'; } return ob.step === 'hello' ? 'exit' : 'ok'; }
+  if (vis(onb) && ob) { const prev = {role: 'hello', house: 'role', talk: 'hello', confirm: 'hello'}[ob.step]; if (ob.step === 'talk' || ob.step === 'confirm') { try { const P = OBP(); if (P) P.stopOnboard(); } catch (e) {} } if (prev) { ob.step = prev; drawOb(); return 'ok'; } return ob.step === 'hello' ? 'exit' : 'ok'; }
   const dlg = [...document.querySelectorAll('dialog[open]')].pop(); if (dlg) { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } return 'ok'; }
   const tops = [...document.querySelectorAll('.ssheet, .wsh, .fsheet, [aria-modal="true"]')].filter(vis);
   const top = tops.sort((x, y) => (+getComputedStyle(y).zIndex || 0) - (+getComputedStyle(x).zIndex || 0))[0];

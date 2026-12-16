@@ -614,3 +614,42 @@ body.simple{--note:#F6F8F1;--or:#5E8040;--ort:#EEF3E6;--ylt:#F6F8F1;--rt:#F3F5EF
 body.simple .wbring{background:conic-gradient(#C9D8B4 0 var(--p,260deg),rgba(255,255,255,.15) var(--p,260deg))!important}
 #voiceUI .vdone{background:#F4EFD9!important}
 body.simple .slinks{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+/* v75 «يلا نتعرّف» — as in the chosen design */
+body.simple .opane.z75{margin:calc(-18px - env(safe-area-inset-top,0px)) -18px 0;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 18px;min-height:100vh;min-height:100dvh;gap:10px;text-align:center;background:#F7F5EE;color:#22301A}
+body.simple .z75 .zface{display:grid;place-items:center;position:relative}
+body.simple .z75 .zface svg{filter:drop-shadow(0 10px 14px rgba(40,70,20,.18))}
+body.simple .zhello .zface{margin-top:48px}
+body.simple .zlogo{font-family:Lalezar,'Lalezar',serif;font-size:50px;line-height:1.2;color:#3F6A22}
+body.simple .zhi,body.simple .zhi2{margin:0;font-weight:800;font-size:17px;line-height:1.6}
+body.simple .zhi2{font-size:16px;color:#3a4a2c}
+body.simple .znote{margin:8px auto 0;max-width:300px;font-size:13px;line-height:1.7;color:#7d8773;background:#fff;border-radius:16px;padding:10px 12px}
+body.simple .zbtn{height:54px;border:0;border-radius:27px;background:#3F6A22;color:#fff;font:inherit;font-weight:800;font-size:17px;box-shadow:0 4px 0 #2B4A17;width:100%}
+body.simple .zbtn.light{background:#F4EFD9;color:#22301A;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+body.simple .zlnk{border:0;background:none;color:#8A9480;font:inherit;font-size:14px;padding:8px}
+body.simple .ztalk{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+body.simple .zchips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+body.simple .zchip{font-size:12.5px;background:#fff;border-radius:14px;padding:5px 10px;box-shadow:0 1px 3px rgba(0,0,0,.06);white-space:nowrap}
+body.simple .zbar{height:4px;border-radius:2px;background:#E8E3D2;margin-top:3px;overflow:hidden}
+body.simple .zbar i{display:block;height:100%;background:#3F6A22;transition:width .4s}
+body.simple .zchat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px 2px;text-align:right}
+body.simple .zbub{max-width:84%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.6;font-weight:700}
+body.simple .zbub.ai{background:#fff;border-bottom-right-radius:5px;align-self:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+body.simple .zbub.me{background:#3F6A22;color:#fff;border-bottom-left-radius:5px;align-self:flex-end}
+body.simple .zcard{background:#fff;border-radius:20px;padding:14px;font-size:15px;line-height:2;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-top:6px}
+body.simple .zcard b{font-size:16.5px}
+body.simple .zrow{display:flex;gap:8px;margin-top:10px}
+body.simple .zok,body.simple .zedit{flex:1;height:44px;border:0;border-radius:22px;font:inherit;font-weight:800;font-size:16px}
+body.simple .zok{background:#3F6A22;color:#fff}
+body.simple .zedit{background:#EDE8D8;color:#22301A}
+body.simple .zfoot{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px}
+body.simple .zfoot small{font-size:13px;color:#8A9480}
+body.simple .zface.sm svg{animation:obBreath 1.8s ease-in-out infinite}
+@keyframes obBreath{50%{transform:scale(1.06)}}
+body.simple .opane.z75.zdone{background:radial-gradient(circle at 50% 30%,#5E8A36,#3F6A22 45%,#22371A);color:#F4EFD9}
+body.simple .zdone .zface{margin-top:70px}
+body.simple .zwave{position:absolute;top:-14px;left:calc(50% + 30px);font-size:40px;animation:zw 1.2s ease-in-out 3}
+@keyframes zw{50%{transform:rotate(20deg)}}
+body.simple .zdt{margin:16px 0 0;font-size:26px}
+body.simple .zdp{margin:0;font-size:16px;line-height:1.7;color:#E6EDD9}
+body.simple .zsum{margin:14px auto 0;max-width:320px;width:100%;background:rgba(255,255,255,.12);border-radius:18px;padding:12px 14px;font-size:14px;line-height:2.1;color:#E6EDD9;text-align:right}
+body.simple .zdone .oerr,body.simple .ztalk .oerr{margin:4px 0 0}

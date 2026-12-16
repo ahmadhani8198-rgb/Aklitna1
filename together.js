@@ -349,7 +349,19 @@ async function renderHouse() {
       try { if (P && P.floatNoteSettings) { await P.floatNoteSettings(); toast('طفّي «الزر العايم» بس 👈'); } else toast('بدها APK جديد'); } catch (e) { toast('بدها APK جديد'); } });
     const offq = btn('📥 أوامر بدون نت', 'lnk', () => window.OfflineQ && OfflineQ.open());
     const vprint = btn('🎙️ بصمة صوتي', 'lnk', () => window.VoicePrint && VoicePrint.open());
-    fb.id = 'floatTab'; ver.append(fb, back, quiet, offq, vprint); NativeWidgets.floatState().then(paint).catch(() => { fb.remove(); back.remove(); });
+    /* v75 🧪: the room 3 s → its voice through the speaker (echo) → your voice 5 s; a report + clips go to the share sheet */
+    const mt = btn('🧪 اختبار المايك', 'lnk', async () => {
+      const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Aklatna; if (!P || !P.micTest) { toast('بدها APK جديد'); return; }
+      if (mt._busy) return; mt._busy = true; const t0 = mt.textContent;
+      const W = {room: '🤫 ٣ ثواني سكوت…', echo: '🔊 هلأ بيطلع صوت، خليك ساكت…', you: '🗣️ احكي أي إشي ٥ ثواني…', done: '📦 بجهّز الملف…'};
+      let L = null; try { L = await P.addListener('mictest', e => { mt.textContent = (W[e.what] || '') + ' ' + (e.pct | 0) + '%'; }); } catch (e) {}
+      mt.textContent = W.room;
+      let r = {}; try { r = await P.micTest(); } catch (e) { r = {ok: false, err: String(e && e.message || e)}; }
+      try { L && L.remove(); } catch (e) {} mt._busy = false; mt.textContent = t0;
+      if (r.need === 'mic') toast('اسمحلي بالمايك وارجع جرّب'); else if (!r.ok) toast('ما زبط: ' + (r.err || ''));
+      else if (r.report) { const m = /النسبة ([\d.]+)/.exec(r.report); toast('✓ خلص' + (m ? ' · الصدى ' + m[1] : '') + ' · ابعتلي الملف'); }
+    });
+    fb.id = 'floatTab'; ver.append(fb, back, quiet, offq, vprint, mt); NativeWidgets.floatState().then(paint).catch(() => { fb.remove(); back.remove(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.body.contains(fb)) NativeWidgets.floatState().then(paint).catch(() => {}); });
   }
   ver.append(btn('🔄 حدّث التطبيق لآخر نسخة', 'lnk', hardUpdate));
@@ -432,7 +444,7 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v74';
+const APP_VER = 'v75';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
@@ -1299,7 +1311,7 @@ window.VoicePrint = (() => {
       try { L = await p.addListener('vp', e => { fill.style.width = (e.pct || 0) + '%'; msg.textContent = e.what === 'download' ? 'بنزّل موديل البصمة (مرة وحدة) ' + e.pct + '%' : 'احكي… ' + Math.max(0, Math.round(20 - (e.pct || 0) / 5)) + ' ثانية'; }); } catch (e) {}
       let r = {}; try { r = await p.voiceprintEnroll(); } catch (e) { r = { ok: false, msg: 'صار خطأ' }; }
       try { L && L.remove(); } catch (e) {}
-      if (r.ok) { msg.textContent = '✅ حفظت صوتك. من هلأ المايك بيعرفك 🫒'; setTimeout(open, 1600); } else { msg.textContent = r.msg || 'ما زبطت، عيدها'; go.disabled = false; }
+      if (r.ok) { msg.textContent = '✅ حفظت صوتك 🫒 (لسا ما بيأثّر على المايك، عم نجرّبه)'; setTimeout(open, 1600); } else { msg.textContent = r.msg || 'ما زبطت، عيدها'; go.disabled = false; }
     };
     if (st.saved) {
       const row = mk('div', 'v73acts');
