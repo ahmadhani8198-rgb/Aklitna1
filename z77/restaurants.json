@@ -1,0 +1,2115 @@
+[
+ {
+  "name": "B12",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1460850806078395",
+    "type": "أسعار",
+    "date": "2026-07-18"
+   }
+  ],
+  "menu": [],
+  "n": 1,
+  "status": "active"
+ },
+ {
+  "name": "Costa Plus",
+  "area": "النصيرات",
+  "sources": [],
+  "menu": [],
+  "n": 2,
+  "status": "active"
+ },
+ {
+  "name": "Diamond",
+  "area": "خانيونس",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/p/DhEPWnCkYxl/",
+    "type": "منشور عادي",
+    "date": "2026-12-18"
+   }
+  ],
+  "menu": [],
+  "n": 3,
+  "status": "active"
+ },
+ {
+  "name": "Doozan",
+  "area": "النصيرات",
+  "sources": [],
+  "menu": [],
+  "n": 4,
+  "status": "active"
+ },
+ {
+  "name": "EVAN",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1359147252915418",
+    "type": "منيو/أسعار",
+    "date": "2026-03-21"
+   }
+  ],
+  "menu": [],
+  "n": 5,
+  "status": "active"
+ },
+ {
+  "name": "Espresso Point",
+  "area": "دير البلح، شارع السلام",
+  "sources": [],
+  "menu": [],
+  "n": 6,
+  "status": "active"
+ },
+ {
+  "name": "H One",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/hone"
+   }
+  ],
+  "n": 7,
+  "status": "active"
+ },
+ {
+  "name": "My Burger",
+  "area": "خان يونس - البلد والمواصي",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1118411974422507",
+    "type": "أسعار",
+    "date": "2026-11-11"
+   }
+  ],
+  "menu": [],
+  "n": 8,
+  "status": "active"
+ },
+ {
+  "name": "Nutella Sweet",
+  "area": "السرايا، مقابل جوال",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DOEB_56DFcp/",
+    "type": "منشور عادي",
+    "date": "2025-09-01"
+   }
+  ],
+  "menu": [],
+  "n": 9,
+  "status": "active"
+ },
+ {
+  "name": "O2",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1574475704715904",
+    "type": "أسعار",
+    "date": "2026-11-14"
+   }
+  ],
+  "menu": [],
+  "n": 10,
+  "status": "active"
+ },
+ {
+  "name": "PMG",
+  "area": "الرمال، غرب ملعب فلسطين",
+  "sources": [],
+  "menu": [],
+  "n": 11,
+  "status": "upcoming"
+ },
+ {
+  "name": "Pizza Room",
+  "area": "غزة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122128139289301795",
+    "type": "منشور عادي",
+    "date": "2026-12-16"
+   }
+  ],
+  "menu": [],
+  "n": 12,
+  "status": "active"
+ },
+ {
+  "name": "Rest Cafe",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 13,
+  "status": "active"
+ },
+ {
+  "name": "SAMO BURGER",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/p/Dd3U3R6uWw4/",
+    "type": "أسعار",
+    "date": "2026-09-29"
+   }
+  ],
+  "menu": [],
+  "n": 14,
+  "status": "active"
+ },
+ {
+  "name": "SCOOP",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1409390851224391",
+    "type": "منيو/أسعار",
+    "date": "2026-05-20"
+   }
+  ],
+  "menu": [],
+  "n": 15,
+  "status": "active"
+ },
+ {
+  "name": "Soul Mate",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DfXodKoRBPe/",
+    "type": "منشور عادي",
+    "date": "2026-11-05"
+   }
+  ],
+  "menu": [],
+  "n": 16,
+  "status": "active"
+ },
+ {
+  "name": "Vanilla",
+  "area": "رفح",
+  "sources": [],
+  "menu": [],
+  "n": 17,
+  "status": "active"
+ },
+ {
+  "name": "ZONE Coffee",
+  "area": "الرمال، مفترق فلسطين",
+  "sources": [],
+  "menu": [],
+  "n": 18,
+  "status": "active"
+ },
+ {
+  "name": "أبو إصليح الشرقي",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/abu-islih"
+   }
+  ],
+  "n": 19,
+  "status": "active"
+ },
+ {
+  "name": "أبو بشير",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 20,
+  "status": "active"
+ },
+ {
+  "name": "أبو حمودة",
+  "area": "غزة - الشعبية والشجاعية",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/Df5J4Lysc0h/",
+    "type": "أسعار",
+    "date": "2026-11-18"
+   }
+  ],
+  "menu": [],
+  "n": 21,
+  "status": "active"
+ },
+ {
+  "name": "أبو صبري",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1619297936867037",
+    "type": "منشور عادي",
+    "date": "2026-06-02"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/abu-sabri"
+   }
+  ],
+  "n": 22,
+  "status": "active"
+ },
+ {
+  "name": "أحمد علي",
+  "area": "قرب مدرسة النصر",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1457460343084108",
+    "type": "منشور عادي",
+    "date": "2026-07-14"
+   }
+  ],
+  "menu": [],
+  "n": 23,
+  "status": "active"
+ },
+ {
+  "name": "أرجوان",
+  "area": "شارع الشهداء مقابل مترو",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1499010832262392",
+    "type": "أسعار",
+    "date": "2026-08-30"
+   }
+  ],
+  "menu": [
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/arjwan"
+   }
+  ],
+  "n": 24,
+  "status": "active"
+ },
+ {
+  "name": "أضنة",
+  "area": "شارع الشهداء، غرب مفترق الاتصالات",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/Df4JvA5opmM/",
+    "type": "أسعار",
+    "date": "2026-11-18"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/adana"
+   }
+  ],
+  "n": 25,
+  "status": "active"
+ },
+ {
+  "name": "أوركا رستو كافيه",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/orca"
+   }
+  ],
+  "n": 26,
+  "status": "active"
+ },
+ {
+  "name": "إيڤل",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 27,
+  "status": "active"
+ },
+ {
+  "name": "ابو جمال الخزندار",
+  "area": "غزة - السامر، مقابل مدرسة الإمام الشافعي",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1625374516303578",
+    "type": "منشور عادي",
+    "date": "2026-12-21"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/abu-jamal-khazendar"
+   }
+  ],
+  "n": 28,
+  "status": "active"
+ },
+ {
+  "name": "البيروتي",
+  "area": "المغازي - دوار الشنة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1441515724348819",
+    "type": "منيو",
+    "date": "2026-01-27"
+   }
+  ],
+  "menu": [],
+  "n": 29,
+  "status": "active"
+ },
+ {
+  "name": "البيوك",
+  "area": "مدخل النصيرات - شارع صلاح الدين",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DSsIPx5CFuF/",
+    "type": "منشور عادي",
+    "date": "2025-12-25"
+   }
+  ],
+  "menu": [],
+  "n": 30,
+  "status": "active"
+ },
+ {
+  "name": "التاج",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 31,
+  "status": "active"
+ },
+ {
+  "name": "التايلندي",
+  "area": "شارع الوحدة، غزة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1560252199466034",
+    "type": "منشور عادي",
+    "date": "2026-11-05"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/thailandy"
+   },
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/thailandy"
+   }
+  ],
+  "n": 32,
+  "status": "active"
+ },
+ {
+  "name": "الجرجاوي",
+  "area": "غزة - السدرة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122153253669136781",
+    "type": "أسعار",
+    "date": "2026-12-19"
+   }
+  ],
+  "menu": [],
+  "n": 33,
+  "status": "active"
+ },
+ {
+  "name": "الجملة للحوم",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/eljamala"
+   }
+  ],
+  "n": 34,
+  "status": "active"
+ },
+ {
+  "name": "الجنجي",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/janjirestaurant"
+   }
+  ],
+  "n": 35,
+  "status": "active"
+ },
+ {
+  "name": "الحاج فؤاد عكيلة",
+  "area": "شارع النصر، مفترق اللبيدي",
+  "sources": [],
+  "menu": [],
+  "n": 36,
+  "status": "active"
+ },
+ {
+  "name": "الحرية",
+  "area": "خانيونس",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1813660680765679",
+    "type": "منيو/أسعار",
+    "date": "2026-12-08"
+   }
+  ],
+  "menu": [],
+  "n": 37,
+  "status": "active"
+ },
+ {
+  "name": "الخضري",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 38,
+  "status": "active"
+ },
+ {
+  "name": "الدمشقي",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122103516861509471",
+    "type": "منيو/أسعار",
+    "date": "2026-10-18"
+   }
+  ],
+  "menu": [],
+  "n": 39,
+  "status": "active"
+ },
+ {
+  "name": "الرحال",
+  "area": "المغازي، شارع السكة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1531149908703297",
+    "type": "أسعار",
+    "date": "2026-07-27"
+   }
+  ],
+  "menu": [],
+  "n": 40,
+  "status": "active"
+ },
+ {
+  "name": "الساحل",
+  "area": "القرارة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/28237074222654357",
+    "type": "منشور عادي",
+    "date": "2026-10-05"
+   }
+  ],
+  "menu": [],
+  "n": 41,
+  "status": "active"
+ },
+ {
+  "name": "السعادة لاند",
+  "area": "خان يونس، شارع جلال",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/4523425541244688",
+    "type": "منشور عادي",
+    "date": "2026-10-25"
+   }
+  ],
+  "menu": [],
+  "n": 42,
+  "status": "active"
+ },
+ {
+  "name": "السلطان أبو حصيرة",
+  "area": "ميناء غزة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/745385318248086",
+    "type": "منشور عادي",
+    "date": "2025-08-21"
+   }
+  ],
+  "menu": [],
+  "n": 43,
+  "status": "active"
+ },
+ {
+  "name": "السيد سليم",
+  "area": "مشروع بيت لاهيا، شارع القسام",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1502321375012948",
+    "type": "منيو",
+    "date": "2026-04-05"
+   }
+  ],
+  "menu": [],
+  "n": 44,
+  "status": "active"
+ },
+ {
+  "name": "الشامي",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/alshami"
+   }
+  ],
+  "n": 45,
+  "status": "active"
+ },
+ {
+  "name": "الشرقية للمشاوي",
+  "area": "مقابل صالة الضيافة، شارع البحر",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/891126467143685",
+    "type": "منشور عادي",
+    "date": "2026-02-19"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/ma-fee-rabbet"
+   }
+  ],
+  "n": 46,
+  "status": "active"
+ },
+ {
+  "name": "الشعراوي للمشاوي",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/al-shaarawi-grills"
+   }
+  ],
+  "n": 47,
+  "status": "active"
+ },
+ {
+  "name": "الشمال الجديد",
+  "area": "الفالوجا",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/p/DcLYGmxo4ZN/",
+    "type": "منيو",
+    "date": "2026-08-18"
+   }
+  ],
+  "menu": [],
+  "n": 48,
+  "status": "active"
+ },
+ {
+  "name": "الشيخ يوسف",
+  "area": "مواصي خانيونس، غرب دوار الأقصى",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/4202203083376955",
+    "type": "منشور عادي",
+    "date": "2026-04-05"
+   }
+  ],
+  "menu": [],
+  "n": 49,
+  "status": "active"
+ },
+ {
+  "name": "الشيف بلال",
+  "area": "الجلاء",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DeeLC7mBPqi/",
+    "type": "أسعار",
+    "date": "2026-10-14"
+   }
+  ],
+  "menu": [],
+  "n": 50,
+  "status": "active"
+ },
+ {
+  "name": "الشيف حمادة",
+  "area": "الرمال",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1030256515804495",
+    "type": "أسعار",
+    "date": "2025-02-10"
+   }
+  ],
+  "menu": [
+   {
+    "site": "sofragaza",
+    "url": "https://sofragaza.co/restaurants/4"
+   }
+  ],
+  "n": 51,
+  "status": "active"
+ },
+ {
+  "name": "الشيف وريف",
+  "area": "شارع الشهداء، بجانب شركة الاتصالات",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1208689097294751",
+    "type": "منيو/أسعار",
+    "date": "2025-02-17"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/chef-wareef"
+   },
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/chefwarif"
+   }
+  ],
+  "n": 52,
+  "status": "active"
+ },
+ {
+  "name": "الصاج",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/alsaj"
+   }
+  ],
+  "n": 53,
+  "status": "active"
+ },
+ {
+  "name": "الطيبات",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122130689247437059",
+    "type": "أسعار",
+    "date": "2026-12-02"
+   }
+  ],
+  "menu": [
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/taybat"
+   }
+  ],
+  "n": 54,
+  "status": "active"
+ },
+ {
+  "name": "العاصمة",
+  "area": "النصيرات",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1518880830275823",
+    "type": "أسعار",
+    "date": "2026-09-30"
+   }
+  ],
+  "menu": [],
+  "n": 55,
+  "status": "active"
+ },
+ {
+  "name": "العبادلة قرمشها",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/alabadla"
+   }
+  ],
+  "n": 56,
+  "status": "active"
+ },
+ {
+  "name": "العمدة",
+  "area": "دير البلح، دوار البركة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1847952690283040",
+    "type": "منشور عادي",
+    "date": "2026-12-14"
+   }
+  ],
+  "menu": [],
+  "n": 57,
+  "status": "active"
+ },
+ {
+  "name": "الفقاوي",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 58,
+  "status": "active"
+ },
+ {
+  "name": "المجد",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/25811305165157912",
+    "type": "منشور عادي",
+    "date": "2026-02-03"
+   }
+  ],
+  "menu": [],
+  "n": 59,
+  "status": "active"
+ },
+ {
+  "name": "المدينة",
+  "area": "شارع الوحدة، مفترق الشعبية",
+  "sources": [],
+  "menu": [],
+  "n": 60,
+  "status": "active"
+ },
+ {
+  "name": "المعلم 2",
+  "area": "الشيخ رضوان",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1641258961345100",
+    "type": "أسعار",
+    "date": "2026-08-20"
+   }
+  ],
+  "menu": [],
+  "n": 61,
+  "status": "active"
+ },
+ {
+  "name": "الملكي",
+  "area": "الرمال - شارع الجلاء",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122118341169170654",
+    "type": "منيو",
+    "date": "2026-04-05"
+   }
+  ],
+  "menu": [],
+  "n": 62,
+  "status": "active"
+ },
+ {
+  "name": "النجوم",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/al-nojoum"
+   }
+  ],
+  "n": 63,
+  "status": "active"
+ },
+ {
+  "name": "الهنا السوري",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 64,
+  "status": "active"
+ },
+ {
+  "name": "الهندي",
+  "area": "غزة - نهاية شارع الجلاء",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1586779190146784",
+    "type": "أسعار",
+    "date": "2026-11-11"
+   }
+  ],
+  "menu": [],
+  "n": 65,
+  "status": "active"
+ },
+ {
+  "name": "الواحة",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 66,
+  "status": "active"
+ },
+ {
+  "name": "باب الدير",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 67,
+  "status": "active"
+ },
+ {
+  "name": "باسل",
+  "area": "مخيم المغازي",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1371288604981193",
+    "type": "أسعار",
+    "date": "2026-08-09"
+   }
+  ],
+  "menu": [],
+  "n": 68,
+  "status": "active"
+ },
+ {
+  "name": "بالميرا",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1617774320392752",
+    "type": "منشور عادي",
+    "date": "2026-12-05"
+   }
+  ],
+  "menu": [],
+  "n": 69,
+  "status": "active"
+ },
+ {
+  "name": "بيانو",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 70,
+  "status": "active"
+ },
+ {
+  "name": "بيت جدي",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 71,
+  "status": "active"
+ },
+ {
+  "name": "بيسترو عرفات",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/3234875513357569",
+    "type": "أسعار",
+    "date": "2026-03-25"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/arafat-bistro"
+   },
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/bistro"
+   }
+  ],
+  "n": 72,
+  "status": "active"
+ },
+ {
+  "name": "بيستو",
+  "area": "الرمال - دوار حيدر",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122118000225259534",
+    "type": "منشور عادي",
+    "date": "2026-07-12"
+   }
+  ],
+  "menu": [],
+  "n": 73,
+  "status": "active"
+ },
+ {
+  "name": "تايتنك",
+  "area": "خانيونس",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DhLVtJDBIyX/",
+    "type": "منشور عادي",
+    "date": "2026-12-20"
+   }
+  ],
+  "menu": [],
+  "n": 74,
+  "status": "active"
+ },
+ {
+  "name": "تشيكو",
+  "area": "دير البلح",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1060992462921465",
+    "type": "أسعار",
+    "date": "2026-06-05"
+   }
+  ],
+  "menu": [],
+  "n": 75,
+  "status": "active"
+ },
+ {
+  "name": "تنور ذهبي",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1694552439375570",
+    "type": "أسعار",
+    "date": "2026-11-19"
+   }
+  ],
+  "menu": [],
+  "n": 76,
+  "status": "active"
+ },
+ {
+  "name": "ثمار البحر",
+  "area": "غزة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122121171777350887",
+    "type": "منيو",
+    "date": "2026-07-05"
+   }
+  ],
+  "menu": [],
+  "n": 77,
+  "status": "active"
+ },
+ {
+  "name": "جمان",
+  "area": "غزة",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/p/Dg7hDQBCIOI/",
+    "type": "منشور عادي",
+    "date": "2026-12-14"
+   }
+  ],
+  "menu": [],
+  "n": 78,
+  "status": "active"
+ },
+ {
+  "name": "خالد أبو الغلابة",
+  "area": "المغازي",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1708756684591320",
+    "type": "أسعار",
+    "date": "2026-09-12"
+   }
+  ],
+  "menu": [],
+  "n": 79,
+  "status": "active"
+ },
+ {
+  "name": "خبراء السمك",
+  "area": "غزة",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DgcuKQ_NP2i/",
+    "type": "أسعار",
+    "date": "2026-12-02"
+   }
+  ],
+  "menu": [],
+  "n": 80,
+  "status": "active"
+ },
+ {
+  "name": "دار الخير",
+  "area": "غزة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1649809393858887",
+    "type": "منشور عادي",
+    "date": "2026-12-15"
+   }
+  ],
+  "menu": [],
+  "n": 81,
+  "status": "active"
+ },
+ {
+  "name": "ديبو",
+  "area": "مدينة غزة",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/p/Dg0fH28BZFv/",
+    "type": "منشور عادي",
+    "date": "2026-12-11"
+   }
+  ],
+  "menu": [],
+  "n": 82,
+  "status": "active"
+ },
+ {
+  "name": "راما عطاالله",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 83,
+  "status": "active"
+ },
+ {
+  "name": "ردهة فلوريا",
+  "area": "الرمال",
+  "sources": [],
+  "menu": [
+   {
+    "site": "sofragaza",
+    "url": "https://sofragaza.co/restaurants/7"
+   },
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/florya"
+   },
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/floria"
+   }
+  ],
+  "n": 84,
+  "status": "active"
+ },
+ {
+  "name": "روفا",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/Df-qCkxIwnD/",
+    "type": "منشور عادي",
+    "date": "2026-11-21"
+   }
+  ],
+  "menu": [],
+  "n": 85,
+  "status": "active"
+ },
+ {
+  "name": "ريفييرا",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 86,
+  "status": "active"
+ },
+ {
+  "name": "ريڤ",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/reve"
+   }
+  ],
+  "n": 87,
+  "status": "active"
+ },
+ {
+  "name": "سامي بيتزا",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1723522246205599",
+    "type": "أسعار",
+    "date": "2026-11-18"
+   }
+  ],
+  "menu": [
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/sami-pizza"
+   }
+  ],
+  "n": 88,
+  "status": "active"
+ },
+ {
+  "name": "ساند بيتش",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122122062639306766",
+    "type": "منيو/أسعار",
+    "date": "2026-09-22"
+   }
+  ],
+  "menu": [],
+  "n": 89,
+  "status": "active"
+ },
+ {
+  "name": "سعدكو",
+  "area": "خان يونس، شارع النص",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122243435144336145",
+    "type": "منشور عادي",
+    "date": "2026-11-08"
+   }
+  ],
+  "menu": [],
+  "n": 90,
+  "status": "active"
+ },
+ {
+  "name": "سكاي ڤيو",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/r-sky-view"
+   }
+  ],
+  "n": 91,
+  "status": "active"
+ },
+ {
+  "name": "سلامة برجر",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 92,
+  "status": "active"
+ },
+ {
+  "name": "سلطع برجر",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 93,
+  "status": "active"
+ },
+ {
+  "name": "سماش برجر",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 94,
+  "status": "active"
+ },
+ {
+  "name": "سنابل",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/sanabel"
+   }
+  ],
+  "n": 95,
+  "status": "active"
+ },
+ {
+  "name": "سنونو",
+  "area": "شارع الشهداء، قرب برج الطباع",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/Df7gYQ1uaFE/",
+    "type": "منشور عادي",
+    "date": "2026-11-19"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/snounu"
+   },
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/snounu"
+   }
+  ],
+  "n": 96,
+  "status": "active"
+ },
+ {
+  "name": "سنيفر",
+  "area": "مواصي خانيونس",
+  "sources": [],
+  "menu": [],
+  "n": 97,
+  "status": "active"
+ },
+ {
+  "name": "سي ستوري",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DfKYawrN0AR/",
+    "type": "منشور عادي",
+    "date": "2026-10-31"
+   }
+  ],
+  "menu": [],
+  "n": 98,
+  "status": "active"
+ },
+ {
+  "name": "شاورما الملك",
+  "area": "خانيونس، الظهرة",
+  "sources": [],
+  "menu": [],
+  "n": 99,
+  "status": "active"
+ },
+ {
+  "name": "شاورما حازم ومحمد",
+  "area": "حي الزيتون",
+  "sources": [],
+  "menu": [],
+  "n": 100,
+  "status": "active"
+ },
+ {
+  "name": "شاورما سلمان",
+  "area": "النصر، مقابل برج الشفاء",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1353164473513447",
+    "type": "منيو/أسعار",
+    "date": "2026-04-09"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/v8uh"
+   }
+  ],
+  "n": 101,
+  "status": "active"
+ },
+ {
+  "name": "شاورما فهد",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1269626595200818",
+    "type": "أسعار",
+    "date": "2025-11-30"
+   }
+  ],
+  "menu": [
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/fahad"
+   }
+  ],
+  "n": 102,
+  "status": "active"
+ },
+ {
+  "name": "شاورما محمود وهاني",
+  "area": "الميناء مقابل برج الغفري",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/3513127415536472",
+    "type": "منشور عادي",
+    "date": "2026-10-23"
+   }
+  ],
+  "menu": [],
+  "n": 103,
+  "status": "active"
+ },
+ {
+  "name": "شاورمتنا",
+  "area": "شارع النصر",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1480307930799349",
+    "type": "أسعار",
+    "date": "2026-08-09"
+   }
+  ],
+  "menu": [],
+  "n": 104,
+  "status": "active"
+ },
+ {
+  "name": "شعفوط",
+  "area": "دير البلح",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DgfLEvft-JW/",
+    "type": "منشور عادي",
+    "date": "2026-12-03"
+   }
+  ],
+  "menu": [],
+  "n": 105,
+  "status": "active"
+ },
+ {
+  "name": "شغف",
+  "area": "خانيونس والنصيرات",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DfcsguBs34D/",
+    "type": "منشور عادي",
+    "date": "2026-11-07"
+   }
+  ],
+  "menu": [],
+  "n": 106,
+  "status": "active"
+ },
+ {
+  "name": "شهد",
+  "area": "خانيونس، مفترق شارع 5",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122179622888672318",
+    "type": "منشور عادي",
+    "date": "2026-08-04"
+   }
+  ],
+  "menu": [],
+  "n": 107,
+  "status": "active"
+ },
+ {
+  "name": "شيخ المندي",
+  "area": "تل الهوى",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122128352205270034",
+    "type": "أسعار",
+    "date": "2026-11-09"
+   }
+  ],
+  "menu": [],
+  "n": 108,
+  "status": "active"
+ },
+ {
+  "name": "ضي القمر",
+  "area": "النصر",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/p/Dg2K7ZSIsQR/",
+    "type": "أسعار",
+    "date": "2026-12-12"
+   }
+  ],
+  "menu": [],
+  "n": 109,
+  "status": "active"
+ },
+ {
+  "name": "طاسة وسيخ",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 110,
+  "status": "upcoming"
+ },
+ {
+  "name": "طحل الجلاء",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 111,
+  "status": "active"
+ },
+ {
+  "name": "طلة بحر",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/talat-bahr"
+   }
+  ],
+  "n": 112,
+  "status": "active"
+ },
+ {
+  "name": "عاهد الشوا",
+  "area": "غزة - الأنصار",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1088009523981319",
+    "type": "منشور عادي",
+    "date": "2026-10-05"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/ahed-al-shawa"
+   }
+  ],
+  "n": 113,
+  "status": "active"
+ },
+ {
+  "name": "عبد السلام",
+  "area": "سويدي النصر",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1419906969544788",
+    "type": "منشور عادي",
+    "date": "2026-01-05"
+   }
+  ],
+  "menu": [],
+  "n": 114,
+  "status": "active"
+ },
+ {
+  "name": "غوريلا بيتزا",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 115,
+  "status": "active"
+ },
+ {
+  "name": "فارس بيك",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/farisbaik"
+   }
+  ],
+  "n": 116,
+  "status": "active"
+ },
+ {
+  "name": "فلافل أبو طلال",
+  "area": "الرمال - مقابل بنك فلسطين",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/p/Df7FiUYIK6y/",
+    "type": "أسعار",
+    "date": "2026-11-19"
+   }
+  ],
+  "menu": [],
+  "n": 117,
+  "status": "active"
+ },
+ {
+  "name": "فلافيلو",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 118,
+  "status": "active"
+ },
+ {
+  "name": "كافي أبو اسكندر",
+  "area": "شارع النصر",
+  "sources": [],
+  "menu": [
+   {
+    "site": "sofragaza",
+    "url": "https://sofragaza.co/restaurants/3"
+   }
+  ],
+  "n": 119,
+  "status": "active"
+ },
+ {
+  "name": "كافي دافنشي",
+  "area": "شارع النصر",
+  "sources": [],
+  "menu": [
+   {
+    "site": "sofragaza",
+    "url": "https://sofragaza.co/restaurants/14"
+   },
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/davinci"
+   }
+  ],
+  "n": 120,
+  "status": "active"
+ },
+ {
+  "name": "كافي شوب مهند",
+  "area": "شارع الرمزون",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122138567181028727",
+    "type": "منشور عادي",
+    "date": "2026-06-30"
+   }
+  ],
+  "menu": [],
+  "n": 121,
+  "status": "active"
+ },
+ {
+  "name": "كاندي",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/candy"
+   }
+  ],
+  "n": 122,
+  "status": "active"
+ },
+ {
+  "name": "كبابلك",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 123,
+  "status": "active"
+ },
+ {
+  "name": "كريم بيتزا",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 124,
+  "status": "active"
+ },
+ {
+  "name": "كوربا",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 125,
+  "status": "active"
+ },
+ {
+  "name": "كيان KAYAN",
+  "area": "مواصي خانيونس، شارع العطار",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122124761037316094",
+    "type": "منيو/أسعار",
+    "date": "2026-11-28"
+   }
+  ],
+  "menu": [],
+  "n": 126,
+  "status": "active"
+ },
+ {
+  "name": "لقمة ع الفحم",
+  "area": "غزة - الصبرة، بجوار مسجد الإيمان",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/4514715735412111",
+    "type": "منيو/أسعار",
+    "date": "2026-11-20"
+   }
+  ],
+  "menu": [],
+  "n": 127,
+  "status": "active"
+ },
+ {
+  "name": "لمة",
+  "area": "شارع الجلاء",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1344058207835689",
+    "type": "أسعار",
+    "date": "2026-07-05"
+   }
+  ],
+  "menu": [],
+  "n": 128,
+  "status": "active"
+ },
+ {
+  "name": "لورانس كافيه",
+  "area": "دير البلح، شارع الرشيد",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/Dai2gwKgzad/",
+    "type": "منشور عادي",
+    "date": "2026-07-08"
+   }
+  ],
+  "menu": [],
+  "n": 129,
+  "status": "active"
+ },
+ {
+  "name": "مارفل بايتس",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/marvel-bites"
+   }
+  ],
+  "n": 130,
+  "status": "active"
+ },
+ {
+  "name": "محمد سعيد",
+  "area": "دير البلح - مفترق أبو عريف",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/29303253286021554",
+    "type": "منشور عادي",
+    "date": "2026-12-09"
+   }
+  ],
+  "menu": [],
+  "n": 131,
+  "status": "active"
+ },
+ {
+  "name": "مزات",
+  "area": "غزة، شارع الجلاء، خلف عمارة الزهارنة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1327290186101125",
+    "type": "منيو/أسعار",
+    "date": "2026-02-11"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/mazzat"
+   }
+  ],
+  "n": 132,
+  "status": "active"
+ },
+ {
+  "name": "مزاج",
+  "area": "مدينة غزة",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DWVgGZ6gq28/",
+    "type": "منشور عادي",
+    "date": "2026-03-26"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/mazaj"
+   },
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/mazaj"
+   }
+  ],
+  "n": 133,
+  "status": "active"
+ },
+ {
+  "name": "مزاج بروست",
+  "area": "خان يونس، قرب مفترق النص",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/27509878398713600",
+    "type": "منشور عادي",
+    "date": "2026-08-11"
+   }
+  ],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/mazaj-broast"
+   }
+  ],
+  "n": 134,
+  "status": "active"
+ },
+ {
+  "name": "مستر بروست",
+  "area": "دير البلح، دوار البركة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1164767439823616",
+    "type": "منشور عادي",
+    "date": "2026-10-17"
+   }
+  ],
+  "menu": [],
+  "n": 135,
+  "status": "active"
+ },
+ {
+  "name": "مشاوي الفارس",
+  "area": "خانيونس، حي الأمل",
+  "sources": [],
+  "menu": [],
+  "n": 136,
+  "status": "active"
+ },
+ {
+  "name": "مطعم أجواء",
+  "area": "الرمال",
+  "sources": [],
+  "menu": [
+   {
+    "site": "sofragaza",
+    "url": "https://sofragaza.co/restaurants/6"
+   },
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/ajwaa"
+   }
+  ],
+  "n": 137,
+  "status": "active"
+ },
+ {
+  "name": "مطعم إيوان",
+  "area": "شارع الوحدة",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/reel/DgnEnxouUT6/",
+    "type": "منشور عادي",
+    "date": "2026-12-06"
+   }
+  ],
+  "menu": [
+   {
+    "site": "sofragaza",
+    "url": "https://sofragaza.co/restaurants/13"
+   },
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/iwan"
+   },
+   {
+    "site": "zaad",
+    "url": "https://zaad.ps/stores/iwan"
+   }
+  ],
+  "n": 138,
+  "status": "active"
+ },
+ {
+  "name": "مطعم ارحيم",
+  "area": "الرمال، مقابل باندا مول",
+  "sources": [],
+  "menu": [
+   {
+    "site": "menugaza",
+    "url": "https://menugaza.com/arhim"
+   }
+  ],
+  "n": 139,
+  "status": "active"
+ },
+ {
+  "name": "مطعم البيت",
+  "area": "الرمال - مفترق معتوق",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122108891541299133",
+    "type": "منيو",
+    "date": "2026-07-08"
+   }
+  ],
+  "menu": [],
+  "n": 140,
+  "status": "active"
+ },
+ {
+  "name": "مطعم الجبل",
+  "area": "الشيخ رضوان، شارع الجلاء",
+  "sources": [],
+  "menu": [],
+  "n": 141,
+  "status": "upcoming"
+ },
+ {
+  "name": "مطعم الشام",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 142,
+  "status": "active"
+ },
+ {
+  "name": "مطعم القدس",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/alquds-restaurant"
+   }
+  ],
+  "n": 143,
+  "status": "active"
+ },
+ {
+  "name": "مطعم بلدنا",
+  "area": "الرمال، جنب الجندي المجهول",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1607080188122122",
+    "type": "أسعار",
+    "date": "2026-12-13"
+   }
+  ],
+  "menu": [
+   {
+    "site": "menugaza",
+    "url": "https://menugaza.com/bldna"
+   }
+  ],
+  "n": 144,
+  "status": "active"
+ },
+ {
+  "name": "مطعم روما",
+  "area": "دير البلح، شارع صلاح الدين",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1042669377896542",
+    "type": "منشور عادي",
+    "date": "2025-02-26"
+   }
+  ],
+  "menu": [],
+  "n": 145,
+  "status": "active"
+ },
+ {
+  "name": "مطعم غازي",
+  "area": "شارع النصر",
+  "sources": [],
+  "menu": [],
+  "n": 146,
+  "status": "active"
+ },
+ {
+  "name": "مطعم مهند",
+  "area": "شارع اللبابيدي",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/p/DWyrA5RldS_/",
+    "type": "منشور عادي",
+    "date": "2026-04-06"
+   }
+  ],
+  "menu": [],
+  "n": 147,
+  "status": "active"
+ },
+ {
+  "name": "مطعم هوت دوغ",
+  "area": "دوار ميناء الصيادين",
+  "sources": [],
+  "menu": [
+   {
+    "site": "menugaza",
+    "url": "https://menugaza.com/hot-dogh"
+   }
+  ],
+  "n": 148,
+  "status": "active"
+ },
+ {
+  "name": "مطعم وعصائر غزة",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 149,
+  "status": "active"
+ },
+ {
+  "name": "مطعم وليمة",
+  "area": "الرمال",
+  "sources": [],
+  "menu": [
+   {
+    "site": "sofragaza",
+    "url": "https://sofragaza.co/restaurants/1"
+   }
+  ],
+  "n": 150,
+  "status": "active"
+ },
+ {
+  "name": "مندي الأكيلة",
+  "area": "النصر",
+  "sources": [],
+  "menu": [],
+  "n": 151,
+  "status": "active"
+ },
+ {
+  "name": "مندي العيلة",
+  "area": "حي الدرج",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122130325539301831",
+    "type": "منيو",
+    "date": "2026-11-02"
+   }
+  ],
+  "menu": [],
+  "n": 152,
+  "status": "active"
+ },
+ {
+  "name": "مندي النصيرات",
+  "area": "النصيرات، دوار عليان",
+  "sources": [],
+  "menu": [],
+  "n": 153,
+  "status": "active"
+ },
+ {
+  "name": "نابوليتانا غزة",
+  "area": "غرب مدينة غزة - الكتيبة",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1419439900283226",
+    "type": "منشور عادي",
+    "date": "2026-09-01"
+   }
+  ],
+  "menu": [],
+  "n": 154,
+  "status": "active"
+ },
+ {
+  "name": "ناصر الشريف",
+  "area": "دير البلح",
+  "sources": [],
+  "menu": [],
+  "n": 155,
+  "status": "active"
+ },
+ {
+  "name": "نمر عكيلة",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/nimer-okaila"
+   }
+  ],
+  "n": 156,
+  "status": "active"
+ },
+ {
+  "name": "نيرو ميكس",
+  "area": "الرمال، خلف باندا مول",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/122123318433419763",
+    "type": "منشور عادي",
+    "date": "2026-10-29"
+   }
+  ],
+  "menu": [],
+  "n": 157,
+  "status": "active"
+ },
+ {
+  "name": "ورد",
+  "area": "",
+  "sources": [],
+  "menu": [],
+  "n": 158,
+  "status": "active"
+ },
+ {
+  "name": "ياسمين الشام",
+  "area": "النصيرات، مفترق شارع 20",
+  "sources": [
+   {
+    "url": "https://www.instagram.com/p/DayY5qBikD8/",
+    "type": "أسعار",
+    "date": "2026-07-15"
+   }
+  ],
+  "menu": [],
+  "n": 159,
+  "status": "active"
+ },
+ {
+  "name": "يوسف أبو حصيرة",
+  "area": "",
+  "sources": [
+   {
+    "url": "https://www.facebook.com/1348041030802204",
+    "type": "منيو",
+    "date": "2026-06-25"
+   }
+  ],
+  "menu": [],
+  "n": 160,
+  "status": "active"
+ },
+ {
+  "name": "ڤيو",
+  "area": "",
+  "sources": [],
+  "menu": [
+   {
+    "site": "snder",
+    "url": "https://shop.snder.co/menu/view-cafe"
+   }
+  ],
+  "n": 161,
+  "status": "active"
+ }
+]

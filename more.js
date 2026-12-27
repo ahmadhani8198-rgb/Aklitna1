@@ -15,7 +15,7 @@ const linked = () => !!(S().link && S().link.house_id);
 const hid = () => S().link && S().link.house_id;
 const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
 const NP = () => { if (!NATIVE) return null; try { return (CAP.Plugins && CAP.Plugins.Aklatna) || (CAP.registerPlugin ? CAP.registerPlugin('Aklatna') : null); } catch (e) { return null; } };
-const fnCall = (b, ms) => Promise.race([Cloud.req('POST', '/functions/v1/notify', Object.assign({house_id: hid()}, b)), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms || 60000))]);
+const fnCall = (b, ms) => Promise.race([Cloud.req('POST', '/functions/v1/notify', Object.assign({house_id: hid()}, (window.Z77 && Z77.U && Z77.U.lang === 'en') ? {lang: 'en'} : {}, b)), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms || 60000))]);
 const rest = (m, p, b, prefer) => Cloud.req(m, p, b, prefer);
 const normItem = x => String(x || '').trim().replace(/^ال(?=..)/, '').replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة$/, 'ه').slice(0, 40);
 const fmtMin = m => m >= 60 ? ((Math.floor(m / 60) === 1 ? 'ساعة' : Math.floor(m / 60) + ' ساعات') + (m % 60 ? ' و' + Math.round(m % 60) + ' د' : '')) : m >= 1 ? Math.round(m) + ' دقيقة' : Math.round(m * 60) + ' ثانية';
@@ -498,5 +498,33 @@ window.aklatnaBack = () => { if (ringing) { ringing.end(); return 'ok'; } if (cl
 loop();
 setTimeout(() => { if (linked() && window.Cloud && Cloud.ready() && navigator.onLine) pricesLoad().catch(() => {}); }, 4000);
 
-window.More = {priceList: () => PRICES || [], recipe, cookMode, timersPage, pricesPage, chefsPage, voicePage, aiPage, timerStart, timerStop, timerStopAll, timers: tGet, remindAdd, priceSave, pricesLoad, estimate, wishSend, voice: voiceGet, closeTop, _ring: ringNow, normItem};
+
+/* v77: نفس منطق صفحة الوصفة القديمة، مكشوف للشاشات الجديدة */
+async function recipeData(arg) {
+  const isUrl = typeof arg === 'object' && arg && arg.url;
+  if (!window.Cloud || !Cloud.ready() || !linked()) return {err: 'link'};
+  try { const r = await fnCall(isUrl ? {op: 'recipe_url', url: arg.url} : {op: 'recipe', name: String(arg || '').trim()}, isUrl ? 90000 : 40000); return r && r.ok && r.recipe ? {recipe: r.recipe} : {err: r && r.err === 'no_recipe' ? 'no_recipe' : 'fail'}; }
+  catch (e) { return {err: 'net'}; }
+}
+async function recipeSave(R) { await rest('POST', '/rest/v1/saved_recipes?on_conflict=house_id,key', {house_id: hid(), key: normItem(R.name) + (R.url ? '|' + R.url.slice(0, 120) : ''), name: R.name, data: R, saved_by: (S().link && S().link.name) || ''}, 'resolution=merge-duplicates,return=minimal'); }
+async function recipeSend(R) {
+  const cook = ROLES_COOK.includes(S().role);
+  let h = null; try { h = X().house ? await X().house() : S().link; } catch (e) { h = S().link; }
+  if (!h || !window.Cloud) return false;
+  await Cloud.queue({method: 'POST', path: '/functions/v1/notify', body: {house_id: h.house_id, roles: cook ? [] : ROLES_COOK, title: '📖 ' + ((S().link && S().link.name) || 'حدا من البيت') + ' بعتلك وصفة', body: R.name + (R.url ? ' · من رابط' : ''), url: '#recipe=' + encodeURIComponent(R.name), tag: 'recipe'}});
+  return true;
+}
+function addMissing(names) {
+  const miss = names.filter(n => !onList(n)); if (!miss.length) return 0;
+  const sh = S().shop = S().shop && S().shop.items ? S().shop : {items: [], note: ''};
+  miss.forEach(n => sh.items.push({t: n, done: false, at: Date.now(), n: 1}));
+  sh.updated = Date.now(); A.save(); A.render();
+  if (T()) { if (ROLES_COOK.includes(S().role)) T().shopSent(); else T().shopChanged(hid()); }
+  return miss.length;
+}
+async function remList() { if (!linked() || !window.Cloud) return null; return (await rest('GET', '/rest/v1/reminders?house_id=eq.' + hid() + '&active=eq.true&order=next_at.asc&limit=50')) || []; }
+async function remDel(id) { await rest('DELETE', '/rest/v1/reminders?id=eq.' + id); }
+async function savedList() { if (!linked() || !window.Cloud) return null; return (await rest('GET', '/rest/v1/saved_recipes?house_id=eq.' + hid() + '&order=created_at.desc&limit=60')) || []; }
+async function srcList() { if (!linked() || !window.Cloud) return null; return (await rest('GET', '/rest/v1/recipe_sources?house_id=eq.' + hid() + '&order=created_at.desc')) || []; }
+window.More = {VOICES: () => VOICES, savedList, srcList, remList, remDel, REP, whenAr, recipeData, recipeSave, recipeSend, addMissing, pantryMissing, onList, photoB64, fn: fnCall, priceList: () => PRICES || [], recipe, cookMode, timersPage, pricesPage, chefsPage, voicePage, aiPage, timerStart, timerStop, timerStopAll, timers: tGet, remindAdd, priceSave, pricesLoad, estimate, wishSend, voice: voiceGet, closeTop, _ring: ringNow, normItem};
 })();

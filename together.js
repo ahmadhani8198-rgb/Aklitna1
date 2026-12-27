@@ -67,13 +67,21 @@ async function nudge(type) {
   await Cloud.queue({method: 'POST', path: '/functions/v1/notify', body: {house_id: h && h.house_id, roles: MEN, title: myName() + ' بتذكّرك 💛', body: 'في ' + A.TYPES[type].n + ' مستنيك تكشفه 😉', url: '#home', tag: 'nudge'}});
   toast('ذكّرناه 🔔'); return true;
 }
+const shopKey = i => String((i && i.t) || '').trim().toLowerCase();
+const shopSig = i => { const c = Object.assign({}, i); delete c.ut; return JSON.stringify(c); };
+const shopSynced = (items, up) => { const m = {}; (items || []).forEach(i => { m[shopKey(i)] = shopSig(i); }); return {sync0: m, baseMs: up}; };
 async function pushShop(notify, hid, sh) {
   if (!linked()) return;
   const h = await house(); if (!h) return;
   hid = hid || h.house_id; sh = sh || S().shop || {items: []};
-  sh.updated = Date.now(); A.save();
+  sh.updated = Date.now();
+  /* v77: every item that changed since the last sync gets a stamp (u), and the server merges item by item
+     from where this phone started (base_ms) — two phones ticking at the same time don't wipe each other */
+  const prev = sh.sync0 || {}, now = sh.updated, sigs = {};
+  (sh.items || []).forEach(i => { const k = shopKey(i), sig = shopSig(i); if (prev[k] !== sig) i.ut = now; sigs[k] = shopSig(i); });
+  const base = sh.baseMs || null; sh.sync0 = sigs; sh.baseMs = now; A.save();
   await Cloud.queue({key: 'shop:' + hid, method: 'POST', path: '/rest/v1/shop?on_conflict=house_id', prefer: 'resolution=merge-duplicates,return=minimal',
-    body: {house_id: hid, items: sh.items || [], note: sh.note || null, for_day: sh.for || null, updated_at: new Date(sh.updated).toISOString()}, notify});
+    body: {house_id: hid, items: sh.items || [], note: sh.note || null, for_day: sh.for || null, updated_at: new Date(sh.updated).toISOString(), base_ms: base}, notify});
 }
 function shopSent() {
   if (!linked() || isHusband()) return;
@@ -153,7 +161,7 @@ async function sync(quiet) {
     s.ratings = {}; d.ratings.forEach(r => { s.ratings[r.food] = r.score; });
     if (d.shop) {
       const up = Date.parse(d.shop.updated_at) || 0;
-      if (!s.shop || up > (s.shop.updated || 0)) s.shop = {items: d.shop.items || [], note: d.shop.note || '', for: d.shop.for_day, updated: up};
+      if (!s.shop || up > (s.shop.updated || 0)) s.shop = Object.assign({items: d.shop.items || [], note: d.shop.note || '', for: d.shop.for_day, updated: up}, shopSynced(d.shop.items, up));
     }
     /* ✓✓ who got the order and who opened it */
     if (Array.isArray(d.seen)) { s.seenBy = d.seen.map(r => ({u: r.user_id, n: r.name || '', r: r.role || '', d: Date.parse(r.delivered_at) || 0, s: Date.parse(r.seen_at) || 0})); if (d.uid) s.uid = d.uid; markGot(s, d); }
@@ -161,7 +169,7 @@ async function sync(quiet) {
     const shops = {};
     (d.shops || []).filter(x => x.house_id !== s.link.house_id).forEach(x => {
       const up = Date.parse(x.updated_at) || 0, cur = (s.shops || {})[x.house_id];
-      shops[x.house_id] = cur && (cur.updated || 0) >= up ? cur : {items: x.items || [], note: x.note || '', for: x.for_day, updated: up};
+      shops[x.house_id] = cur && (cur.updated || 0) >= up ? cur : Object.assign({items: x.items || [], note: x.note || '', for: x.for_day, updated: up}, shopSynced(x.items, up));
     });
     s.shops = shops;
     syncInvites(s, d.invites || [], quiet);
@@ -444,14 +452,14 @@ async function askPush(force) {
   if (A.view() === 'house') renderHouse();
 }
 
-const APP_VER = 'v76';
+const APP_VER = 'v77';
 /* drop every cached file and reload from GitHub; the house link and local data stay */
 async function hardUpdate() {
   toast('عم نحدّث… ⏳');
   try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
   try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
   /* GitHub Pages lets phones keep files for ~10 minutes: ask for every file again, past the phone's own cache */
-  const files = ['index.html', 'app.js', 'together.js', 'cloud.js', 'extras.js', 'houses.js', 'home.js', 'voice.js', 'native.js', 'capacitor.js', 'icons.js', 'v25.css', 'warm.css', 'sw.js', 'manifest.json', 'engine.js', 'engine.css', 'gestures.js', 'kitchen.js', 'reveal.css', 'ingr.js', 'tw.css'];
+  const files = ['index.html', 'app.js', 'together.js', 'cloud.js', 'extras.js', 'houses.js', 'home.js', 'voice.js', 'native.js', 'capacitor.js', 'icons.js', 'sw.js', 'manifest.json', 'engine.js', 'gestures.js', 'kitchen.js', 'ingr.js'];
   try { await Promise.all(files.map(f => fetch(f + '?u=' + Date.now(), {cache: 'reload'}).then(() => fetch(f, {cache: 'reload'})).catch(() => {}))); } catch (e) {}
   location.replace(location.pathname + '?u=' + Date.now() + '#house');
 }
@@ -1191,7 +1199,13 @@ function cookActions(box) {
 }
 
 /* ---------- boot ---------- */
-window.Together = {mealCooked, nudge, shopSent, shopChanged, husbandHome, revealedByHusband, afterClose, receipt, inbox, renderHouse, sync, linked, isHusband, FACES, onboard, openReact, tasteGrid, stats, openTreat, openWish,
+async function leaveCurrent() {
+  const id = S().link.house_id, rest = await Cloud.leaveHouse(id);
+  const P = prof(); delete P.map[id];
+  if (rest.length) { const nx = rest[0].house_id; P.map[nx] = P.map[nx] || 'aklatna-h-' + nx; P.active = nx; saveProf(P); if (A.KEY !== 'aklatna-v1') try { localStorage.removeItem(A.KEY); } catch (e) {} location.reload(); return; }
+  P.active = ''; saveProf(P); S().link = null; A.save(); location.reload();
+}
+window.Together = {runCheck, hardUpdate, askPush, leaveCurrent, mealCooked, nudge, shopSent, shopChanged, husbandHome, revealedByHusband, afterClose, receipt, inbox, renderHouse, sync, linked, isHusband, FACES, onboard, openReact, tasteGrid, stats, openTreat, openWish,
   headChip, hLabel, switchTo, goHouse, openInvite, ROLE, setRating, ticks, ticksLine, markShopSeen, APP_VER,
   X: {house, myName, toast, linked, pushShop, MEN, COOKS, ROLE, DEV, prof, houseLabel, cookName, shopName, nameFor, addHouse, firstProfile, askPush, goLive, loadInfo, houseCount, seedFoods}};
 (async () => {
@@ -1285,7 +1299,7 @@ window.OfflineQ = (() => {
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') badge(); });
   setTimeout(badge, 1500);
-  return { open, badge };
+  return { open, badge, data, P };
 })();
 
 /* v73 «🎙️ بصمة صوتي»: record ~20 s once; then only your voice keeps the mic open (not the TV or people around). Phone app only. */

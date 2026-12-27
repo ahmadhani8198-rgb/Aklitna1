@@ -1,0 +1,37 @@
+/* v77: English for the older inner screens (they still build their text in Arabic). Exact phrases + a few patterns.
+   Dish names come from dishes.json. Anything not here stays Arabic. */
+window.Z77_TR = {
+ 'البيت':'Home','البيت 🏡':'Home 🏡','الدفتر':'Ledger','الدفتر 📒':'Ledger 📒','الطلبية':'Order','الطلبية 🛒':'Order 🛒','اليوم':'Today','العيلة':'Family','بيتي':'My home','بيوتي':'My homes',
+ 'رجوع':'Back','تعديل':'Edit','الكل':'All','غدا':'Lunch','عشا':'Dinner','حلو':'Dessert','عشا اليوم':'Tonight’s dinner','اليوم · غدا':'Today · lunch',
+ 'الإعدادات':'Settings','الإشعارات، المايك، الأصوات':'Notifications, mic, sounds','الوصفات':'Recipes','شيفات وروابط':'Chefs & links','المؤقتات':'Timers','وتذكيرات البيت':'and home reminders',
+ 'التذكيرات':'Reminders','⏱️ المؤقتات والتذكيرات':'⏱️ Timers & reminders','ما في مؤقت شغّال':'No timer running','ساعة':'hour','الأسعار':'Prices','🏷️ الأسعار':'🏷️ Prices',
+ 'قديش طلبيتك؟':'How much is your order?','من مصادركم ومن شرايكم':'From your sources and purchases','طلبيتك تقريباً':'Your order, roughly','زيد أسعار':'Add prices','احفظ السعر':'Save price',
+ '📷 صوّر لوح أسعار أو فاتورة':'📷 Photograph a price board or receipt','🌐 زيد الموقع':'🌐 Add the site','بدها نت 📶':'Needs internet 📶',
+ 'ذوقي':'My taste','ذوقي 😋':'My taste 😋','اضغط لتقيّم':'Tap to rate','شو طبخنا':'What we cooked','شو طبخنا 📅':'What we cooked 📅','آخر 30 يوم':'Last 30 days','طبخة':'cooked','راحة':'day off',
+ 'زيد بيت الأهل':'Add the parents’ home','بتسوّق · بيتي':'Shops · my home','لفّي العجلة':'Spin the wheel','من كل أكلاتنا':'From all our dishes','العجلة بتختار من أكلاتكم':'The wheel picks from your dishes',
+ 'عجلة العيلة':'Family wheel','كل واحد بيحط أكلة، وبعدين بتلفّ':'Everyone adds a dish, then spin','خليها مفاجأة إلي كمان':'Keep it a surprise for me too',
+ 'الطلبية بستناك':'The order is waiting','نفسي بأكلة':'I’m craving…','إجازة من المطبخ':'Kitchen day off','عليّ الأكل اليوم':'Food’s on me today','أول ما تختار بيوصلك إشعار 🔔':'You’ll be notified once picked 🔔',
+ 'جبت الباقي كله':'Got all the rest', '+ أضف من أكلات المنطقة':'+ Add from local dishes', 'ابدؤوا من "أضف من أكلات المنطقة" أو من زر +.':'Start with “Add from local dishes” or the + button.', 'لسا ما في أسعار. احكي «جبت بندورة بـ5» أو زيد مصدر تحت 👇':'No prices yet. Say “got tomatoes for 5” or add a source below 👇',
+ 'السجل':'Log','الإحصائيات':'Stats','إيداع':'Deposit','➕ إيداع':'➕ Deposit','➖ صرف':'➖ Spend','➖ مصروف':'➖ Expense','➖ مصروف جديد':'➖ New expense','✔️ سجّل':'✔️ Save',
+ 'صرفتوا':'spent','ضايل':'left','يعني':'that’s','باليوم معكم':'per day','التاريخ':'Date','المحل':'Shop','النوع':'Type','+ صنف':'+ item','التفصيل (اختياري): كل صنف بكميته وسعره':'Details (optional): each item with qty and price',
+ '🎯 هالشهر لحد هلأ':'🎯 This month so far','🧺 وين راحت المصاري':'🧺 Where the money went','👥 مين صرف':'👥 Who spent','💸 أكبر عملية':'💸 Biggest entry','🔮 على هالمعدل':'🔮 At this rate','🧾 العمليات':'🧾 Entries',
+ '📤 كشف الشهر (Excel)':'📤 Month statement (Excel)','🎯 حط ميزانية لكل نوع وبنبّهك لما يقرّب يخلص':'🎯 Set a budget per type, we’ll warn you near the limit',
+ '🛒 بقالة':'🛒 Groceries','🥬 خضرة وفواكه':'🥬 Vegetables & fruit','🥩 لحمة ودجاج':'🥩 Meat & chicken','🍞 خبز ومخبوزات':'🍞 Bread & bakery','🥛 ألبان وبيض':'🥛 Dairy & eggs','🍼 أولاد':'🍼 Kids',
+ '🧽 تنظيف':'🧽 Cleaning','💡 فواتير':'💡 Bills','🍕 أكل برّا':'🍕 Eating out','📦 غيره':'📦 Other','خضرة':'Vegetables','دجاج':'Chicken','بندورة':'Tomatoes','خيار':'Cucumbers','لبن':'Yogurt',
+ 'كانون الثاني':'January','شباط':'February','آذار':'March','نيسان':'April','أيار':'May','حزيران':'June','تموز':'July','آب':'August','أيلول':'September','تشرين الأول':'October','تشرين الثاني':'November','كانون الأول':'December',
+ 'السبت':'Sat','الأحد':'Sun','الاثنين':'Mon','الثلاثاء':'Tue','الأربعاء':'Wed','الخميس':'Thu','الجمعة':'Fri',
+ 'مقلوبة':'Maqluba','مقلوبة زهرة':'Cauliflower maqluba','منسف':'Mansaf','مسخّن':'Musakhan','ملوخية':'Molokhia','بامية':'Okra stew','مجدّرة':'Mujaddara','كبسة':'Kabsa','كبة':'Kibbeh','شاورما':'Shawarma',
+ 'شيش طاووق':'Shish tawook','شيش برك':'Shish barak','ورق عنب':'Grape leaves','كوسا محشي':'Stuffed zucchini','محشي ملفوف':'Stuffed cabbage','فلافل':'Falafel','حمص':'Hummus','فتة حمص':'Hummus fatteh',
+ 'شوربة عدس':'Lentil soup','شوربة خضار':'Vegetable soup','قدرة خليلي':'Hebron qidreh','مفتول':'Maftoul','مندي':'Mandi','زرب':'Zarb','كوارع':'Trotters','صفيحة':'Sfiha','شكشوكة':'Shakshuka','عجّة':'Ijjeh',
+ 'كنافة نابلسية':'Knafeh','قطايف':'Qatayef','معمول':'Maamoul','بقلاوة':'Baklava','بسبوسة':'Basbousa','هريسة':'Harissa (cake)','مهلبية':'Muhallabia','عوّامة':'Awameh','غريبة':'Ghraybeh','سحلب':'Sahlab',
+ 'كريم كراميل':'Crème caramel','أرز بالحليب':'Rice pudding','كعك بالتمر':'Date kaak','تمر وقهوة':'Dates & coffee','حلاوة طحينية':'Halva','قرع حلو':'Sweet pumpkin','هيطلية':'Haytaliyeh','مشبّك':'Mushabbak','سليحة':'Sliha',
+ 'بطاطا مقلية':'Fries','دجاج بالفرن':'Oven chicken','رز بالدجاج':'Chicken & rice','رز ولحمة':'Rice & meat','فريكة بالدجاج':'Freekeh with chicken','سمك مقلي بالدقة':'Fried fish with dagga','صيادية سمك':'Sayadieh',
+ 'زبدية جمبري':'Shrimp zibdiyeh','باذنجان محشي':'Stuffed eggplant','صينية باذنجان':'Eggplant tray','صينية بطاطا باللحمة':'Potato & meat tray','فتة غزاوية':'Gaza fatteh','كبدة غزاوية':'Gaza liver','قلاية بندورة':'Qalayet bandora',
+ 'فول غزاوي':'Gaza ful','مسبّحة':'Msabbaha','مناقيش زعتر':'Zaatar manakish','مناقيش جبنة':'Cheese manakish','خبز بالزعتر والزيت':'Zaatar & oil bread','سندويش لبنة':'Labneh sandwich','فطاير سبانخ':'Spinach fatayer',
+ 'بيض بالسماق':'Eggs with sumac','سلق بالطحينة':'Chard with tahini','حراق إصبعه':'Harraq osbao','سماقية':'Sumaqiyeh','بازيلاء بالرز':'Peas with rice','مخلل ومشاوي':'Grills & pickles','فاصوليا بالزيت':'Green beans in oil',
+};
+window.Z77_TRX = [
+ [/^(\d+) دقيقة$/, '$1 min'], [/^(\d+) أكلة$/, '$1 dishes'], [/^(\d+) يوم للشهر$/, '$1 days left this month'], [/^ضايل (\d+)$/, '$1 left'], [/^من ([\d,]+)$/, 'of $1'],
+ [/^مسا الخير يا (.+?) 👋$/, 'Good evening, $1 👋'], [/^صباح الخير يا (.+?) 👋$/, 'Good morning, $1 👋'], [/^(.+) لسّا ما اختارت$/, '$1 hasn’t picked yet'], [/^(.+) لسّا ما اختار$/, '$1 hasn’t picked yet'],
+ [/^بتوصل لـ(.+)$/, 'Goes to $1'], [/^(\d+) أغراض: (.+)$/, '$1 items: $2'], [/^📒 جبت (\d+) أغراض · بكم؟$/, '📒 Got $1 items · how much?'], [/^🛒 سجّل الأغراض اللي اشتريناها \((\d+) أغراض\)$/, '🛒 Log what we bought ($1 items)'],
+];

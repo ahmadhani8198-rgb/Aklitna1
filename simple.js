@@ -31,10 +31,20 @@ function defPerm(role, k) {
   if (['pick', 'foods'].includes(k)) return role === 'daughter';
   return false;
 }
-function permsOf(m) { const p = (m && m.perms) || {}, o = {}; PERMS.forEach(([k]) => { o[k] = k in p ? !!p[k] : defPerm(m && m.role, k); }); return o; }
+/* v77: with the new fields (admin / money / tags) the defaults follow them — the same rule as the database (my_perm) */
+function defPermM(m, k) {
+  if (!m || !('admin' in m)) return defPerm(m && m.role, k);
+  if (m.admin) return true;
+  if (k === 'wallet_view') return m.money === 'all';
+  if (k === 'wallet_add') return m.money === 'all' || m.money === 'own';
+  if (k === 'buy' || k === 'order') return true;
+  if (k === 'pick' || k === 'foods') return (m.tags || []).includes('cook');
+  return false;
+}
+function permsOf(m) { const p = (m && m.perms) || {}, o = {}; PERMS.forEach(([k]) => { o[k] = k in p ? !!p[k] : defPermM(m, k); }); return o; }
 const meRow = () => (S().mem || []).find(m => m.me);
-const parent = () => ['wife', 'husband'].includes(S().role);
-window.Perms = {can: k => permsOf(Object.assign({role: S().role}, meRow() || {}, {role: S().role}))[k], PERMS, permsOf, defPerm};
+const parent = () => { const m = meRow(); return m && 'admin' in m ? !!m.admin : ['wife', 'husband'].includes(S().role); };   /* v77: the admin */
+window.Perms = {can: k => permsOf(Object.assign({role: S().role}, meRow() || {}, {role: S().role}))[k], PERMS, permsOf, defPerm, admin: () => parent(), money: () => { const m = meRow(); return m && m.money ? (m.admin ? 'all' : m.money) : (parent() ? 'all' : 'none'); }};
 const ROLE_N = {wife: 'بطبخ', husband: 'بتسوّق', son: 'باكل بس', daughter: 'بنت'};
 const roleName = r => S().both && r === S().role && r === 'wife' ? 'بطبخ وبتسوّق' : ROLE_N[r] || '';
 const avatar = r => ({wife: '👩‍🍳', husband: '🛒', son: '😋', daughter: '👧'})[r] || '🙂';
@@ -508,16 +518,29 @@ function editMember(x) {
   let role = x.perms && x.perms.both ? 'both' : x.role;
   const rg = el('div', 'schips');
   roles.forEach(([k, n]) => { const b = btn('schip' + (k === role ? ' on' : ''), n, () => { role = k; [...rg.children].forEach(c => c.classList.toggle('on', c === b)); }); rg.append(b); });
-  sh.card.append(el('label', null, 'دوره'), rg, el('label', null, 'شو بيقدر يعمل'));
+  sh.card.append(el('label', null, 'دوره'), rg);
+  /* v77: علامات (بيطبخ / بيتسوّق) + مدير + المصاري */
+  const tags = new Set(x.tags || []), tg2 = el('div', 'schips');
+  [['cook', '🥘 بيطبخ'], ['shop', '🛒 بيتسوّق']].forEach(([k, n]) => { const b = btn('schip' + (tags.has(k) ? ' on' : ''), n, () => { tags.has(k) ? tags.delete(k) : tags.add(k); b.classList.toggle('on', tags.has(k)); }); tg2.append(b); });
+  let money = x.admin ? 'all' : (x.money || 'own'); const mg = el('div', 'schips');
+  [['all', 'كل الدفتر'], ['own', 'مصاريفه بس'], ['none', 'ولا إشي']].forEach(([k, n]) => { const b = btn('schip' + (k === money ? ' on' : ''), n, () => { money = k; [...mg.children].forEach(c => c.classList.toggle('on', c === b)); }); mg.append(b); });
+  const adm = el('label', 'stoggle'), acb = el('input'); acb.type = 'checkbox'; acb.checked = !!x.admin; adm.append(el('span', null, '👑 مدير البيت (بيغيّر الأدوار والصلاحيات)'), acb, el('i'));
+  if ('admin' in x) sh.card.append(el('label', null, 'شغله'), tg2, el('label', null, 'المصاري'), mg, adm);
+  sh.card.append(el('label', null, 'شو بيقدر يعمل'));
   const box = el('div', 'sperms');
-  PERMS.forEach(([k, n]) => { const tg = el('label', 'stoggle'), cb = el('input'); cb.type = 'checkbox'; cb.checked = p[k]; cb.dataset.k = k; tg.append(el('span', null, n), cb, el('i')); box.append(tg); });
+  PERMS.filter(([k]) => !('admin' in x) || !/^wallet_/.test(k)).forEach(([k, n]) => { const tg = el('label', 'stoggle'), cb = el('input'); cb.type = 'checkbox'; cb.checked = p[k]; cb.dataset.k = k; tg.append(el('span', null, n), cb, el('i')); box.append(tg); });
   sh.card.append(box);
   const save = btn('sbtn pri', 'احفظ', async () => {
     const np = {}; box.querySelectorAll('input').forEach(cb => { np[cb.dataset.k] = cb.checked; });
     if (role === 'both') np.both = true;
     const rr = role === 'both' ? 'wife' : role;
     try {
-      await Cloud.rpc('set_member', {p_house: S().link.house_id, p_user: x.uid, p_perms: np, p_role: rr !== x.role ? rr : null, p_remove: false});
+      if ('admin' in x) {
+        /* the money choice decides the wallet: drop old per-person wallet switches so they don't fight it */
+        delete np.wallet_view; delete np.wallet_add;
+        await Cloud.rpc('set_member', {p_house: S().link.house_id, p_user: x.uid, p_perms: np, p_role: rr !== x.role ? rr : null, p_remove: false, p_tags: [...tags], p_admin: acb.checked, p_money: acb.checked ? 'all' : money});
+        x.tags = [...tags]; x.admin = acb.checked; x.money = acb.checked ? 'all' : money;
+      } else await Cloud.rpc('set_member', {p_house: S().link.house_id, p_user: x.uid, p_perms: np, p_role: rr !== x.role ? rr : null, p_remove: false});
       x.perms = np; x.role = rr; A.save(); sh.close(); toast('تم الحفظ ✅'); drawHouse();
     } catch (e) { toast(/function|does not exist|schema/i.test(String(e && e.message)) ? 'لازم يتشغّل ملف SQL v47 بـ Supabase أول' : 'ما قدرت أحفظ، جرّب كمان شوي'); }
   });
@@ -616,6 +639,7 @@ try { const q = new URLSearchParams(location.search), j = q.get('j');
     location.replace('intent://join?' + location.search.slice(1) + '#Intent;scheme=aklatna;package=com.aklatna.app;S.browser_fallback_url=' + encodeURIComponent(back) + ';end');
   }
   if (j) { INV = {code: j.replace(/\D/g, ''), hn: q.get('hn') || '', by: q.get('by') || ''}; history.replaceState(null, '', location.pathname + (location.hash || '#home')); } } catch (e) {}
+let INV_KEEP = INV;   /* v77: نسخة للواجهة الجديدة لو الترحيب القديم سبقها */
 function onboard(start) {
   if (ob && $('sOnb') && !$('sOnb').hidden) return;   /* already open */
   ob = {step: start === 'house' ? 'house' : start === 'role' ? 'role' : 'hello', role: S().role || '', both: !!S().both, name: (S().link && S().link.name) || S().myName || '',
@@ -626,6 +650,20 @@ function onboard(start) {
   w.hidden = false; document.body.style.overflow = 'hidden';
   const rs = $('roleSheet'); if (rs) rs.hidden = true;
   drawOb();
+}
+/* v77 «سجّل دخول بـ Google»: before anything else. An account that already has houses comes straight back to them */
+let obG = false;
+async function obGoogle(next) {
+  if (obG || !(window.Cloud && Cloud.canGoogle && Cloud.canGoogle())) { next(); return; }
+  try {
+    const r = await Cloud.googleLogin(); obG = true;
+    if (r.sess && r.sess.gname && ob && !ob.name) ob.name = String(r.sess.gname).split(' ')[0];
+    if (r.houses && r.houses.length) { const me = Object.assign({}, r.houses[0], {back: true}); setRole(me.role, false, me.name || (ob && ob.name) || ''); obFinish(me); return; }
+    next();
+  } catch (e) {
+    const c = e && e.code;
+    toast(c === 'cancel' ? 'لازم تختار حساب Google عشان نكمّل' : c === 'none' ? 'ما في حساب Google على الجوال: ضيفه من الإعدادات' : navigator.onLine === false ? 'ما في نت. هالخطوة بدها نت.' : 'ما زبط تسجيل الدخول، جرّب كمان مرة');
+  }
 }
 function obDone() {
   const w = $('sOnb'); if (w) w.hidden = true; document.body.style.overflow = '';
@@ -647,10 +685,10 @@ function drawOb() {
       const f = el('div', 'zface'); f.innerHTML = oliveFace('happy', 130);
       pane.append(f, el('div', 'zlogo', 'زيتونة'), el('p', 'zhi', 'أهلا! أنا زيتونة 🫒'), el('p', 'zhi2', 'يلا نتعرّف على بعض لمدة دقيقة'),
         el('p', 'znote', '🔒 من حكينا رح أتعرّف على صوتك وأزبّط الإعدادات على جوالك. صوتك بيضل على جوالك بس.'), el('div', 'ogrow'),
-        btn('zbtn', '🎤 يلا نحكي', obTalk), btn('zlnk', 'بدي أكتب بدل الحكي', () => { ob.step = 'role'; drawOb(); }));
+        btn('zbtn', '🎤 يلا نحكي', () => obGoogle(obTalk)), btn('zlnk', 'بدي أكتب بدل الحكي', () => obGoogle(() => { ob.step = 'role'; drawOb(); })));
       pane.querySelector('.zbtn').id = 'oStart';
     } else {
-      pane.append(el('div', 'ogrow'), btn('sbtn pri big', 'يلا نبلّش 🍲', () => { ob.step = 'role'; drawOb(); }), el('p', 'osmall', 'أقل من دقيقة · ببلاش'));
+      pane.append(el('div', 'ogrow'), btn('sbtn pri big', 'يلا نبلّش 🍲', () => obGoogle(() => { ob.step = 'role'; drawOb(); })), el('p', 'osmall', 'أقل من دقيقة · ببلاش'));
       pane.lastElementChild.previousElementSibling.id = 'oStart';
     }
   } else if (ob.step === 'role') {
@@ -961,7 +999,15 @@ window.aklatnaBack = () => {
   if (A.view() !== 'home') { A.showView('home'); window.scrollTo(0, 0); return 'ok'; }
   return 'exit';
 };
-window.Simple = {olv, OLV, head, home, shop: () => { origShop(); shop(); }, onboard, focus, openWheel, openNoCook, sendInvite, inviteLink, permState, drawHouse, PERMS};
+/* v77 الواجهة الجديدة لتسجيل الدخول (z77) بتستعمل هدول */
+function obFinishLite(me) {
+  const s = S(), back = !!(me && me.back); if (me) delete me.back;
+  s.link = me; if (X().firstProfile) X().firstProfile(me); A.save();
+  if (s.both && window.Cloud) setTimeout(async () => { try { await Cloud.rpc('set_member', {p_house: me.house_id, p_user: await Cloud.uid(), p_perms: {both: true}, p_role: null, p_remove: false}); } catch (e) {} }, 600);
+  try { X().goLive(); X().loadInfo(); } catch (e) {} if (T()) Together.sync(true);
+  return back;
+}
+window.Simple = {askPerm: k => ask(k), openSub: k => { hsub = k; A.showView('house'); if (T() && Together.renderHouse) Together.renderHouse(); }, editMember: x => editMember(x), parent: () => parent(), olv, OLV, head, home, shop: () => { origShop(); shop(); }, onboard, focus, openWheel, openNoCook, sendInvite, inviteLink, permState, drawHouse, PERMS, obApi: {finish: obFinishLite, setRole, takeInv: () => { const v = INV || INV_KEEP; INV = null; INV_KEEP = null; return v; }, peekInv: () => INV || INV_KEEP}};
 if (window.Home) { Home.render = home; const f0 = Home.focus; Home.focus = t => { sel = t; if (f0) f0(t); }; }
 /* someone opened an invite link */
 if (INV) setTimeout(() => onboard(S().role ? 'house' : 'hello'), 50);

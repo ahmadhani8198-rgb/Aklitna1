@@ -1,0 +1,28 @@
+/* v77: شاشة زيتونة (المايك) بتصميم النموذج — نفس كل وظائفها، شكل جديد */
+body.z77skin{--z-ol:#2F5418;--z-ol2:#3F6A22;--z-cr:#F4C95D;--z-sheet:#FFFFFF;--z-card:#F6F3EC;--z-ink:#22261C;--z-mu:#7C7766;--z-ln:#EEE8DC;--z-chip:#F1ECE1}
+body.z77skin.z77dark{--z-sheet:#12170F;--z-card:#1A2116;--z-ink:#ECE9DF;--z-mu:#9A9886;--z-ln:#232B1E;--z-chip:#202819}
+body.z77skin #voiceUI{background:var(--z-sheet)!important;color:var(--z-ink)!important;font-family:Mes,Cai,system-ui,sans-serif!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;height:auto!important;max-height:92vh!important;border-radius:28px 28px 0 0!important;box-shadow:0 0 0 100vmax rgba(10,14,8,.45),0 -18px 60px rgba(0,0,0,.35)!important;z-index:9500!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
+body.z77skin #voiceUI .vtop{background:none!important;border:0!important;padding:14px 18px 6px!important;display:flex!important;align-items:center!important;justify-content:space-between!important}
+body.z77skin #voiceUI .vtop:after{display:none!important}
+body.z77skin #voiceUI .vtop h2{font-family:inherit!important;color:var(--z-ink)!important;font-size:20px!important;font-weight:700!important}
+body.z77skin #voiceUI .vtop h2 small{color:var(--z-mu)!important;font-size:12px!important;font-weight:600!important;margin-inline-start:6px}
+body.z77skin #voiceUI .vib{width:38px!important;height:38px!important;border-radius:50%!important;background:var(--z-chip)!important;border:0!important;box-shadow:none!important;color:var(--z-ink)!important;font-size:16px!important}
+body.z77skin #voiceUI .vlog{background:none!important;padding:6px 16px!important;gap:8px!important;max-height:44vh}
+body.z77skin #voiceUI .vb{font-family:inherit!important;font-size:14.5px!important;line-height:1.6!important;border:0!important;box-shadow:none!important;padding:9px 13px!important;max-width:84%!important}
+body.z77skin #voiceUI .vb.me{background:var(--z-ol2)!important;color:#fff!important;border-radius:18px 18px 4px 18px!important}
+body.z77skin #voiceUI .vb.ai{background:var(--z-card)!important;color:var(--z-ink)!important;border-radius:18px 18px 18px 4px!important}
+body.z77skin #voiceUI .vcard{background:var(--z-card)!important;border:1px solid var(--z-ln)!important;border-radius:18px!important;box-shadow:none!important;color:var(--z-ink)!important}
+body.z77skin #voiceUI .vhello{color:var(--z-mu)!important;font-family:inherit!important}
+body.z77skin #voiceUI .vsug button,body.z77skin #voiceUI .vsug .chip{background:var(--z-sheet)!important;border:1px solid var(--z-ln)!important;border-radius:99px!important;color:var(--z-ink)!important;font:700 12.5px Mes,Cai,sans-serif!important;box-shadow:none!important}
+body.z77skin #voiceUI .vbot{background:none!important;border:0!important;padding:6px 18px 16px!important}
+body.z77skin #voiceUI .vstat{color:var(--z-mu)!important;font:700 13px Mes,Cai,sans-serif!important;text-align:center}
+body.z77skin #voiceUI .vorbw{width:120px!important;height:120px!important;margin:14px auto 8px!important;position:relative}
+body.z77skin #voiceUI .vorbw i{background:rgba(244,201,93,.18)!important;border:0!important}
+body.z77skin #voiceUI .vorb{width:120px!important;height:120px!important;border-radius:50%!important;background:var(--z-cr)!important;border:0!important;box-shadow:0 10px 30px rgba(217,164,58,.35)!important;animation:none}
+body.z77skin #voiceUI .vorb svg,body.z77skin #voiceUI .vorb .olv{opacity:1;filter:none}
+body.z77skin #voiceUI .vkb,body.z77skin #voiceUI .vdone{background:var(--z-chip)!important;color:var(--z-ink)!important;border:0!important;border-radius:99px!important;font:700 13.5px Mes,Cai,sans-serif!important;box-shadow:none!important;padding:10px 16px!important}
+body.z77skin #voiceUI .vtype{background:var(--z-chip)!important;border:0!important;border-radius:99px!important;padding:5px!important;display:flex;gap:8px;box-shadow:none!important}
+body.z77skin #voiceUI .vtype[hidden]{display:none!important}
+body.z77skin #voiceUI .vtype input{background:none!important;border:0!important;outline:0;color:var(--z-ink)!important;font:600 15px Mes,Cai,sans-serif!important;flex:1;min-width:0;padding:0 12px!important}
+body.z77skin #voiceUI .vtype button{background:var(--z-cr)!important;color:#22261C!important;border:0!important;border-radius:99px!important;font:700 14px Mes,Cai,sans-serif!important;padding:10px 16px!important;box-shadow:none!important}
+html[dir=ltr] body.z77skin #voiceUI{direction:ltr!important}html[dir=ltr] body.z77skin #voiceUI .vb.me{align-self:flex-end}html[dir=ltr] body.z77skin #voiceUI .vb.ai{align-self:flex-start}

@@ -471,6 +471,7 @@ function ctx() {
 }
 const MODEL = () => { try { return localStorage.getItem('aklatna-ai-model') || ''; } catch (e) { return ''; } };
 async function ask1(body, ms) {
+  try { if (window.Z77 && Z77.U && Z77.U.lang === 'en' && body && typeof body === 'object') body.lang = 'en'; } catch (e) {}
   return Promise.race([Cloud.req('POST', '/functions/v1/notify', body), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 }
 async function brain(raw, alts, voice) {

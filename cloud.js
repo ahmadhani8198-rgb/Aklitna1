@@ -16,8 +16,49 @@ async function set(k, v) { const db = await idb(); return new Promise((res, rej)
 
 /* ---------- auth: anonymous session, refreshed when needed ---------- */
 const pack = j => ({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user && j.user.id});
+/* v77 «سجّل دخول بـ Google»: Android's account picker gives a Google ID token, Supabase trades it for a session.
+   Same Google account on a new phone = the same person, with the same houses (no codes needed).
+   Without the Google setup (no googleClientId) it stays the old anonymous way, so nothing breaks. */
+const canGoogle = () => { const N = nativeAuth(); return !!(N && CFG().googleClientId); };
+async function idTokenLogin(tok) {
+  const r = await fetch(CFG().url + '/auth/v1/token?grant_type=id_token', {method: 'POST', headers: {apikey: CFG().key, 'Content-Type': 'application/json'}, body: JSON.stringify({provider: 'google', id_token: tok})});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.msg || j.error_description || 'google login failed'); e.status = r.status; e.code = 'google'; throw e; }
+  const s = pack(j); s.google = true; return s;
+}
+async function google(silent) {
+  const N = nativeAuth(); if (!N || !CFG().googleClientId) return null;
+  let g;
+  try { g = await N.googleSignIn({clientId: CFG().googleClientId, silent: !!silent}); }
+  catch (e) { const c = String((e && (e.code || e.message)) || ''); const er = new Error(/cancel/.test(c) ? 'google_cancel' : /none/.test(c) ? 'google_none' : 'google_err: ' + c); er.code = /cancel/.test(c) ? 'cancel' : /none/.test(c) ? 'none' : 'err'; throw er; }
+  const s = await idTokenLogin(g.idToken); s.email = g.email || ''; s.gname = g.name || '';
+  await set('sess', s);
+  try { await handOver(s); } catch (e) {}
+  return s;
+}
+/* after signing in: bring back every house this Google account is already in */
+async function restore(s) {
+  const r = await fetch(CFG().url + '/rest/v1/members?select=house_id,role,name,created_at&user_id=eq.' + s.uid + '&order=created_at', {headers: {apikey: CFG().key, Authorization: 'Bearer ' + s.at}});
+  const rows = r.ok ? await r.json().catch(() => []) : [];
+  const out = [];
+  for (const m of rows) {
+    let inf = null; try { inf = await rpc('house_info', {p_house: m.house_id}); } catch (e) {}
+    out.push(await remember({house_id: m.house_id, code: (inf && inf.code) || '', role: m.role, name: m.name || '', hname: (inf && inf.name) || ''}, !out.length));
+  }
+  return out;
+}
+async function googleLogin() {
+  const old = await get('sess'); await set('sess', null);
+  try { const s = await google(false); if (!s) throw Object.assign(new Error('google_setup'), {code: 'setup'}); return {sess: s, houses: await restore(s)}; }
+  catch (e) { if (old) await set('sess', old); throw e; }
+}
 async function signIn() {
   let s = await get('sess'); if (s) return s;
+  if (canGoogle()) {                               /* v77: accounts are Google accounts — quietly if it signed in before; */
+    try { s = await google(true); } catch (e) { s = null; }   /* otherwise the welcome screen asks (never a surprise popup) */
+    if (s) return s;
+    const e = new Error('need_google'); e.code = 'need_google'; e.status = 401; throw e;
+  }
   const r = await fetch(CFG().url + '/auth/v1/signup', {method: 'POST', headers: {apikey: CFG().key, 'Content-Type': 'application/json'}, body: '{}'});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.msg || j.error_description || 'signup failed'); e.status = r.status; throw e; }
@@ -46,6 +87,7 @@ async function token() {
       const code = String((e && (e.code || e.message)) || '');
       if (code === 'dead') { const s = await relogin(); await handOver(s); return s; }
       if (code === 'net') { const er = new Error('session refresh (network)'); er.status = 0; throw er; }
+      if (code === 'need_google' || (e && e.code === 'need_google')) throw e;   /* v77: not signed in yet — the bridge is fine */
       NA = null;                                  /* an older app without the bridge: do it the web way */
     }
   }
@@ -63,8 +105,13 @@ let relogging = null;
 function relogin() {
   if (relogging) return relogging;
   relogging = (async () => {
+    const was = await get('sess');
     await set('sess', null);
+    if (was && was.google && canGoogle()) {        /* v77: a Google account is the same person again: no rejoin needed */
+      try { const g = await google(true); if (g) return g; } catch (e) {}
+    }
     const s = await signIn(), me = await get('me'), list = (await get('houses')) || (me ? [me] : []);
+    if (s.google) return s;
     for (const h of list) {
       if (!h.code) continue;
       const r = await fetch(CFG().url + '/rest/v1/rpc/join_house', {method: 'POST', headers: {apikey: CFG().key, Authorization: 'Bearer ' + s.at, 'Content-Type': 'application/json'},
@@ -306,5 +353,5 @@ async function testPush(house_id) {
 }
 
 const uid = async () => (await token()).uid;
-G.Cloud = {uid, req, ready, get, set, queue, flush, pending, createHouse, joinHouse, leaveHouse, info, pull, enablePush, me: () => get('me'), live, liveStop, liveState: () => liveState, check, testPush, enablePushNative, nativePushSaved, houses, setActive, setName, link, unlink, rpc};
+G.Cloud = {authHeaders: async () => { const x = await token(); return {apikey: CFG().key, Authorization: 'Bearer ' + x.at}; }, url: () => CFG().url, googleLogin, canGoogle, account: async () => { const x = await get('sess'); return x && x.google ? {email: x.email || '', name: x.gname || ''} : null; }, uid, req, ready, get, set, queue, flush, pending, createHouse, joinHouse, leaveHouse, info, pull, enablePush, me: () => get('me'), live, liveStop, liveState: () => liveState, check, testPush, enablePushNative, nativePushSaved, houses, setActive, setName, link, unlink, rpc};
 })(self);

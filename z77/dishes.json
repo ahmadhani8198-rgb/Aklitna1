@@ -1,0 +1,2158 @@
+[
+ {
+  "n": 1,
+  "id": "akkawi-cheese",
+  "ar": "جبنة عكاوي",
+  "en": "Akkawi Cheese",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/akkawi-cheese.webp"
+ },
+ {
+  "n": 2,
+  "id": "arabic-coffee",
+  "ar": "قهوة عربية",
+  "en": "Arabic Coffee",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/arabic-coffee.webp"
+ },
+ {
+  "n": 3,
+  "id": "arabic-salad",
+  "ar": "سلطة عربية",
+  "en": "Arabic Salad",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/arabic-salad.webp"
+ },
+ {
+  "n": 4,
+  "id": "arayes",
+  "ar": "عرايس",
+  "en": "Arayes",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/arayes.webp"
+ },
+ {
+  "n": 5,
+  "id": "arugula-salad",
+  "ar": "سلطة جرجير",
+  "en": "Arugula Salad",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/arugula-salad.webp"
+ },
+ {
+  "n": 6,
+  "id": "asafiri-qatayef",
+  "ar": "قطايف عصافيري",
+  "en": "Asafiri Qatayef",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/asafiri-qatayef.webp"
+ },
+ {
+  "n": 7,
+  "id": "awameh",
+  "ar": "عوّامة",
+  "en": "Awameh",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/awameh.webp"
+ },
+ {
+  "n": 8,
+  "id": "baba-ganoush",
+  "ar": "بابا غنوج",
+  "en": "Baba Ganoush",
+  "cat": "side:dip",
+  "sides": [],
+  "img": "w/baba-ganoush.webp"
+ },
+ {
+  "n": 9,
+  "id": "baked-chicken-vegetables",
+  "ar": "دجاج بالخضار بالفرن",
+  "en": "Baked Chicken Vegetables",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/baked-chicken-vegetables.webp"
+ },
+ {
+  "n": 10,
+  "id": "baked-kibbeh",
+  "ar": "كبة صينية",
+  "en": "Baked Kibbeh",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/baked-kibbeh.webp"
+ },
+ {
+  "n": 11,
+  "id": "baklava",
+  "ar": "بقلاوة",
+  "en": "Baklava",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/baklava.webp"
+ },
+ {
+  "n": 12,
+  "id": "barazek",
+  "ar": "برازق",
+  "en": "Barazek",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/barazek.webp"
+ },
+ {
+  "n": 13,
+  "id": "basbousa",
+  "ar": "بسبوسة",
+  "en": "Basbousa",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/basbousa.webp"
+ },
+ {
+  "n": 14,
+  "id": "bbq-chicken",
+  "ar": "دجاج باربكيو",
+  "en": "Bbq Chicken",
+  "cat": "lunch+dinner",
+  "sides": [
+   "hummus",
+   "tabbouleh",
+   "pickled-vegetables"
+  ],
+  "img": "w/bbq-chicken.webp"
+ },
+ {
+  "n": 15,
+  "id": "beef-lamb-shawarma",
+  "ar": "شاورما لحمة",
+  "en": "Beef Lamb Shawarma",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/beef-lamb-shawarma.webp"
+ },
+ {
+  "n": 16,
+  "id": "black-olives",
+  "ar": "زيتون أسود",
+  "en": "Black Olives",
+  "cat": "side:pickle",
+  "sides": [],
+  "img": "w/black-olives.webp"
+ },
+ {
+  "n": 17,
+  "id": "boiled-eggs",
+  "ar": "بيض مسلوق",
+  "en": "Boiled Eggs",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/boiled-eggs.webp"
+ },
+ {
+  "n": 18,
+  "id": "brownies",
+  "ar": "براونيز",
+  "en": "Brownies",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/brownies.webp"
+ },
+ {
+  "n": 19,
+  "id": "caesar-salad",
+  "ar": "سلطة سيزر",
+  "en": "Caesar Salad",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/caesar-salad.webp"
+ },
+ {
+  "n": 20,
+  "id": "cauliflower-in-yogurt",
+  "ar": "زهرة باللبن",
+  "en": "Cauliflower In Yogurt",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/cauliflower-in-yogurt.webp"
+ },
+ {
+  "n": 21,
+  "id": "cheese-and-muhammara-fatayer",
+  "ar": "فطاير جبنة ومحمّرة",
+  "en": "Cheese And Muhammara Fatayer",
+  "cat": "dinner",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "green-olives"
+  ],
+  "img": "w/cheese-and-muhammara-fatayer.webp"
+ },
+ {
+  "n": 22,
+  "id": "cheese-manakish",
+  "ar": "منقوشة جبنة",
+  "en": "Cheese Manakish",
+  "cat": "dinner",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "green-olives"
+  ],
+  "img": "w/cheese-manakish.webp"
+ },
+ {
+  "n": 23,
+  "id": "cheese-sambousek",
+  "ar": "سمبوسك جبنة",
+  "en": "Cheese Sambousek",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/cheese-sambousek.webp"
+ },
+ {
+  "n": 24,
+  "id": "cheese-stuffed-green-pepper",
+  "ar": "فلفل محشي جبنة",
+  "en": "Cheese Stuffed Green Pepper",
+  "cat": "lunch",
+  "sides": [
+   "arabic-salad",
+   "yogurt",
+   "pickled-vegetables"
+  ],
+  "img": "w/cheese-stuffed-green-pepper.webp"
+ },
+ {
+  "n": 25,
+  "id": "cheesecake",
+  "ar": "تشيز كيك",
+  "en": "Cheesecake",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/cheesecake.webp"
+ },
+ {
+  "n": 26,
+  "id": "chicken-biryani",
+  "ar": "برياني دجاج",
+  "en": "Chicken Biryani",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/chicken-biryani.webp"
+ },
+ {
+  "n": 27,
+  "id": "chicken-broast",
+  "ar": "بروستد",
+  "en": "Chicken Broast",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/chicken-broast.webp"
+ },
+ {
+  "n": 28,
+  "id": "chicken-burger",
+  "ar": "برغر دجاج",
+  "en": "Chicken Burger",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/chicken-burger.webp"
+ },
+ {
+  "n": 29,
+  "id": "chicken-drumstick",
+  "ar": "فخاد دجاج",
+  "en": "Chicken Drumstick",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/chicken-drumstick.webp"
+ },
+ {
+  "n": 30,
+  "id": "chicken-kabsa",
+  "ar": "كبسة دجاج",
+  "en": "Chicken Kabsa",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/chicken-kabsa.webp"
+ },
+ {
+  "n": 31,
+  "id": "chicken-nuggets",
+  "ar": "ناغتس دجاج",
+  "en": "Chicken Nuggets",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/chicken-nuggets.webp"
+ },
+ {
+  "n": 32,
+  "id": "chicken-pizza",
+  "ar": "بيتزا دجاج",
+  "en": "Chicken Pizza",
+  "cat": "dinner",
+  "sides": [
+   "caesar-salad",
+   "coleslaw",
+   "pickled-cucumber"
+  ],
+  "img": "w/chicken-pizza.webp"
+ },
+ {
+  "n": 33,
+  "id": "chicken-rice",
+  "ar": "رز ودجاج",
+  "en": "Chicken Rice",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/chicken-rice.webp"
+ },
+ {
+  "n": 34,
+  "id": "chicken-shawarma",
+  "ar": "شاورما دجاج",
+  "en": "Chicken Shawarma",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/chicken-shawarma.webp"
+ },
+ {
+  "n": 35,
+  "id": "chicken-skewers",
+  "ar": "شيش طاووق",
+  "en": "Chicken Skewers",
+  "cat": "lunch+dinner",
+  "sides": [
+   "hummus",
+   "tabbouleh",
+   "pickled-vegetables"
+  ],
+  "img": "w/chicken-skewers.webp"
+ },
+ {
+  "n": 36,
+  "id": "chicken-soup",
+  "ar": "شوربة دجاج",
+  "en": "Chicken Soup",
+  "cat": "dinner",
+  "sides": [
+   "pita-chips",
+   "pickled-turnips",
+   "green-salad"
+  ],
+  "img": "w/chicken-soup.webp"
+ },
+ {
+  "n": 37,
+  "id": "chicken-strips",
+  "ar": "ستربس دجاج",
+  "en": "Chicken Strips",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/chicken-strips.webp"
+ },
+ {
+  "n": 38,
+  "id": "chickpea-and-meat-maqluba",
+  "ar": "مقلوبة حمص ولحمة",
+  "en": "Chickpea And Meat Maqluba",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/chickpea-and-meat-maqluba.webp"
+ },
+ {
+  "n": 39,
+  "id": "chickpea-salad",
+  "ar": "سلطة حمص",
+  "en": "Chickpea Salad",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/chickpea-salad.webp"
+ },
+ {
+  "n": 40,
+  "id": "chocolate-cake",
+  "ar": "كيكة شوكولاتة",
+  "en": "Chocolate Cake",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/chocolate-cake.webp"
+ },
+ {
+  "n": 41,
+  "id": "cinnamon-roll",
+  "ar": "سينابون",
+  "en": "Cinnamon Roll",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/cinnamon-roll.webp"
+ },
+ {
+  "n": 42,
+  "id": "closed-sfiha",
+  "ar": "صفيحة مسكّرة",
+  "en": "Closed Sfiha",
+  "cat": "dinner",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "green-olives"
+  ],
+  "img": "w/closed-sfiha.webp"
+ },
+ {
+  "n": 43,
+  "id": "coleslaw",
+  "ar": "سلطة ملفوف",
+  "en": "Coleslaw",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/coleslaw.webp"
+ },
+ {
+  "n": 44,
+  "id": "cookies",
+  "ar": "كوكيز",
+  "en": "Cookies",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/cookies.webp"
+ },
+ {
+  "n": 45,
+  "id": "cream-filled-basbousa",
+  "ar": "بسبوسة بالقشطة",
+  "en": "Cream Filled Basbousa",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/cream-filled-basbousa.webp"
+ },
+ {
+  "n": 46,
+  "id": "crepes",
+  "ar": "كريب",
+  "en": "Crepes",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/crepes.webp"
+ },
+ {
+  "n": 47,
+  "id": "croissant",
+  "ar": "كرواسون",
+  "en": "Croissant",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/croissant.webp"
+ },
+ {
+  "n": 48,
+  "id": "cucumber-yogurt-dip",
+  "ar": "لبن وخيار",
+  "en": "Cucumber Yogurt Dip",
+  "cat": "side:dip",
+  "sides": [],
+  "img": "w/cucumber-yogurt-dip.webp"
+ },
+ {
+  "n": 49,
+  "id": "date-maamoul",
+  "ar": "معمول تمر",
+  "en": "Date Maamoul",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/date-maamoul.webp"
+ },
+ {
+  "n": 50,
+  "id": "donuts",
+  "ar": "دونات",
+  "en": "Donuts",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/donuts.webp"
+ },
+ {
+  "n": 51,
+  "id": "eggplant-maqluba",
+  "ar": "مقلوبة باذنجان",
+  "en": "Eggplant Maqluba",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/eggplant-maqluba.webp"
+ },
+ {
+  "n": 52,
+  "id": "eid-date-kaak",
+  "ar": "كعك العيد بالتمر",
+  "en": "Eid Date Kaak",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/eid-date-kaak.webp"
+ },
+ {
+  "n": 53,
+  "id": "falafel-pita-sandwich",
+  "ar": "سندويشة فلافل",
+  "en": "Falafel Pita Sandwich",
+  "cat": "dinner",
+  "sides": [
+   "hummus",
+   "tahini",
+   "pickled-turnips"
+  ],
+  "img": "w/falafel-pita-sandwich.webp"
+ },
+ {
+  "n": 54,
+  "id": "falafel-wrap",
+  "ar": "لفّة فلافل",
+  "en": "Falafel Wrap",
+  "cat": "dinner",
+  "sides": [
+   "hummus",
+   "tahini",
+   "pickled-turnips"
+  ],
+  "img": "w/falafel-wrap.webp"
+ },
+ {
+  "n": 55,
+  "id": "falafel",
+  "ar": "فلافل",
+  "en": "Falafel",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/falafel.webp"
+ },
+ {
+  "n": 56,
+  "id": "fatteh-sakhineh",
+  "ar": "فتة سخنة",
+  "en": "Fatteh Sakhineh",
+  "cat": "lunch",
+  "sides": [
+   "pickled-vegetables",
+   "green-olives",
+   "green-salad"
+  ],
+  "img": "w/fatteh-sakhineh.webp"
+ },
+ {
+  "n": 57,
+  "id": "fatteh-with-meat",
+  "ar": "فتة باللحمة",
+  "en": "Fatteh With Meat",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/fatteh-with-meat.webp"
+ },
+ {
+  "n": 58,
+  "id": "fattoush",
+  "ar": "فتوش",
+  "en": "Fattoush",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/fattoush.webp"
+ },
+ {
+  "n": 59,
+  "id": "fettuccine-alfredo",
+  "ar": "فيتوتشيني ألفريدو",
+  "en": "Fettuccine Alfredo",
+  "cat": "lunch+dinner",
+  "sides": [
+   "green-salad",
+   "yogurt",
+   "pickled-cucumber"
+  ],
+  "img": "w/fettuccine-alfredo.webp"
+ },
+ {
+  "n": 60,
+  "id": "freekeh-soup",
+  "ar": "شوربة فريكة",
+  "en": "Freekeh Soup",
+  "cat": "dinner",
+  "sides": [
+   "pita-chips",
+   "pickled-turnips",
+   "green-salad"
+  ],
+  "img": "w/freekeh-soup.webp"
+ },
+ {
+  "n": 61,
+  "id": "french-fries",
+  "ar": "بطاطا مقلية",
+  "en": "French Fries",
+  "cat": "side:bread",
+  "sides": [],
+  "img": "w/french-fries.webp"
+ },
+ {
+  "n": 62,
+  "id": "fried-calamari",
+  "ar": "كاليماري مقلي",
+  "en": "Fried Calamari",
+  "cat": "lunch+dinner",
+  "sides": [
+   "tahini",
+   "arabic-salad",
+   "french-fries"
+  ],
+  "img": "w/fried-calamari.webp"
+ },
+ {
+  "n": 63,
+  "id": "fried-cauliflower",
+  "ar": "زهرة مقلية",
+  "en": "Fried Cauliflower",
+  "cat": "lunch+dinner",
+  "sides": [
+   "arabic-salad",
+   "yogurt",
+   "pickled-vegetables"
+  ],
+  "img": "w/fried-cauliflower.webp"
+ },
+ {
+  "n": 64,
+  "id": "fried-chicken-liver",
+  "ar": "قوانص وكبدة دجاج",
+  "en": "Fried Chicken Liver",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/fried-chicken-liver.webp"
+ },
+ {
+  "n": 65,
+  "id": "fried-chicken-wings",
+  "ar": "جوانح دجاج مقلية",
+  "en": "Fried Chicken Wings",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/fried-chicken-wings.webp"
+ },
+ {
+  "n": 66,
+  "id": "fried-eggplant",
+  "ar": "باذنجان مقلي",
+  "en": "Fried Eggplant",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/fried-eggplant.webp"
+ },
+ {
+  "n": 67,
+  "id": "fried-eggs",
+  "ar": "بيض مقلي",
+  "en": "Fried Eggs",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/fried-eggs.webp"
+ },
+ {
+  "n": 68,
+  "id": "fried-fish",
+  "ar": "سمك مقلي",
+  "en": "Fried Fish",
+  "cat": "lunch",
+  "sides": [
+   "tahini",
+   "arabic-salad",
+   "french-fries"
+  ],
+  "img": "w/fried-fish.webp"
+ },
+ {
+  "n": 69,
+  "id": "fried-kibbeh",
+  "ar": "كبة مقلية",
+  "en": "Fried Kibbeh",
+  "cat": "lunch+dinner",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/fried-kibbeh.webp"
+ },
+ {
+  "n": 70,
+  "id": "fried-shrimp",
+  "ar": "قريدس مقلي",
+  "en": "Fried Shrimp",
+  "cat": "lunch+dinner",
+  "sides": [
+   "tahini",
+   "arabic-salad",
+   "french-fries"
+  ],
+  "img": "w/fried-shrimp.webp"
+ },
+ {
+  "n": 71,
+  "id": "fried-sujuk",
+  "ar": "سجق مقلي",
+  "en": "Fried Sujuk",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/fried-sujuk.webp"
+ },
+ {
+  "n": 72,
+  "id": "ful-medames-breakfast",
+  "ar": "فطور فول",
+  "en": "Ful Medames Breakfast",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/ful-medames-breakfast.webp"
+ },
+ {
+  "n": 73,
+  "id": "galayet-bandora",
+  "ar": "قلاية بندورة",
+  "en": "Galayet Bandora",
+  "cat": "dinner",
+  "sides": [
+   "arabic-salad",
+   "yogurt",
+   "pickled-vegetables"
+  ],
+  "img": "w/galayet-bandora.webp"
+ },
+ {
+  "n": 74,
+  "id": "ghraybeh",
+  "ar": "غريبة",
+  "en": "Ghraybeh",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/ghraybeh.webp"
+ },
+ {
+  "n": 75,
+  "id": "green-beans-in-olive-oil",
+  "ar": "فاصوليا خضرا بالزيت",
+  "en": "Green Beans In Olive Oil",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/green-beans-in-olive-oil.webp"
+ },
+ {
+  "n": 76,
+  "id": "green-olives",
+  "ar": "زيتون أخضر",
+  "en": "Green Olives",
+  "cat": "side:pickle",
+  "sides": [],
+  "img": "w/green-olives.webp"
+ },
+ {
+  "n": 77,
+  "id": "green-salad",
+  "ar": "سلطة خضرا",
+  "en": "Green Salad",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/green-salad.webp"
+ },
+ {
+  "n": 78,
+  "id": "grilled-chicken-wings",
+  "ar": "جوانح مشوية",
+  "en": "Grilled Chicken Wings",
+  "cat": "dinner",
+  "sides": [
+   "hummus",
+   "tabbouleh",
+   "pickled-vegetables"
+  ],
+  "img": "w/grilled-chicken-wings.webp"
+ },
+ {
+  "n": 79,
+  "id": "grilled-kofta",
+  "ar": "كفتة مشوية",
+  "en": "Grilled Kofta",
+  "cat": "lunch+dinner",
+  "sides": [
+   "hummus",
+   "tabbouleh",
+   "pickled-vegetables"
+  ],
+  "img": "w/grilled-kofta.webp"
+ },
+ {
+  "n": 80,
+  "id": "grilled-shrimp",
+  "ar": "قريدس مشوي",
+  "en": "Grilled Shrimp",
+  "cat": "lunch+dinner",
+  "sides": [
+   "tahini",
+   "arabic-salad",
+   "french-fries"
+  ],
+  "img": "w/grilled-shrimp.webp"
+ },
+ {
+  "n": 81,
+  "id": "grilled-whole-fish",
+  "ar": "سمكة مشوية",
+  "en": "Grilled Whole Fish",
+  "cat": "lunch",
+  "sides": [
+   "tahini",
+   "arabic-salad",
+   "french-fries"
+  ],
+  "img": "w/grilled-whole-fish.webp"
+ },
+ {
+  "n": 82,
+  "id": "halawet-el-jibn",
+  "ar": "حلاوة الجبن",
+  "en": "Halawet El Jibn",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/halawet-el-jibn.webp"
+ },
+ {
+  "n": 83,
+  "id": "halloumi-sandwich",
+  "ar": "سندويشة حلوم",
+  "en": "Halloumi Sandwich",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/halloumi-sandwich.webp"
+ },
+ {
+  "n": 84,
+  "id": "hamburger",
+  "ar": "همبرغر",
+  "en": "Hamburger",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/hamburger.webp"
+ },
+ {
+  "n": 85,
+  "id": "hebron-qidreh",
+  "ar": "قدرة خليلية",
+  "en": "Hebron Qidreh",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/hebron-qidreh.webp"
+ },
+ {
+  "n": 86,
+  "id": "hummus-fatteh",
+  "ar": "فتة حمص",
+  "en": "Hummus Fatteh",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/hummus-fatteh.webp"
+ },
+ {
+  "n": 87,
+  "id": "hummus-with-meat",
+  "ar": "حمص باللحمة",
+  "en": "Hummus With Meat",
+  "cat": "dinner",
+  "sides": [
+   "pickled-vegetables",
+   "green-olives",
+   "green-salad"
+  ],
+  "img": "w/hummus-with-meat.webp"
+ },
+ {
+  "n": 88,
+  "id": "hummus",
+  "ar": "حمص",
+  "en": "Hummus",
+  "cat": "side:dip",
+  "sides": [],
+  "img": "w/hummus.webp"
+ },
+ {
+  "n": 89,
+  "id": "ice-cream",
+  "ar": "بوظة",
+  "en": "Ice Cream",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/ice-cream.webp"
+ },
+ {
+  "n": 90,
+  "id": "instant-ramen",
+  "ar": "إندومي",
+  "en": "Instant Ramen",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/instant-ramen.webp"
+ },
+ {
+  "n": 91,
+  "id": "khabeesa",
+  "ar": "خبيصة",
+  "en": "Khabeesa",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/khabeesa.webp"
+ },
+ {
+  "n": 92,
+  "id": "khubz",
+  "ar": "خبز عربي",
+  "en": "Khubz",
+  "cat": "side:bread",
+  "sides": [],
+  "img": "w/khubz.webp"
+ },
+ {
+  "n": 93,
+  "id": "kid-chicken-meal",
+  "ar": "وجبة أطفال دجاج",
+  "en": "Kid Chicken Meal",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/kid-chicken-meal.webp"
+ },
+ {
+  "n": 94,
+  "id": "knafeh-nabulsieh",
+  "ar": "كنافة نابلسية",
+  "en": "Knafeh Nabulsieh",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/knafeh-nabulsieh.webp"
+ },
+ {
+  "n": 95,
+  "id": "kofta-and-potato-tray",
+  "ar": "صينية كفتة بالبطاطا",
+  "en": "Kofta And Potato Tray",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/kofta-and-potato-tray.webp"
+ },
+ {
+  "n": 96,
+  "id": "kofta-with-tahini",
+  "ar": "كفتة بالطحينة",
+  "en": "Kofta With Tahini",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/kofta-with-tahini.webp"
+ },
+ {
+  "n": 97,
+  "id": "labneh-balls-in-olive-oil",
+  "ar": "كرات لبنة بالزيت",
+  "en": "Labneh Balls In Olive Oil",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/labneh-balls-in-olive-oil.webp"
+ },
+ {
+  "n": 98,
+  "id": "labneh",
+  "ar": "لبنة",
+  "en": "Labneh",
+  "cat": "side:dip",
+  "sides": [],
+  "img": "w/labneh.webp"
+ },
+ {
+  "n": 99,
+  "id": "lamb-freekeh-pilaf",
+  "ar": "فريكة باللحمة",
+  "en": "Lamb Freekeh Pilaf",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/lamb-freekeh-pilaf.webp"
+ },
+ {
+  "n": 100,
+  "id": "lamb-kabsa",
+  "ar": "كبسة لحمة",
+  "en": "Lamb Kabsa",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/lamb-kabsa.webp"
+ },
+ {
+  "n": 101,
+  "id": "lamb-kebab",
+  "ar": "كباب لحمة",
+  "en": "Lamb Kebab",
+  "cat": "lunch+dinner",
+  "sides": [
+   "hummus",
+   "tabbouleh",
+   "pickled-vegetables"
+  ],
+  "img": "w/lamb-kebab.webp"
+ },
+ {
+  "n": 102,
+  "id": "lamb-maqluba",
+  "ar": "مقلوبة لحمة",
+  "en": "Lamb Maqluba",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/lamb-maqluba.webp"
+ },
+ {
+  "n": 103,
+  "id": "lamb-mansaf",
+  "ar": "منسف",
+  "en": "Lamb Mansaf",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "pickled-vegetables",
+   "arabic-salad"
+  ],
+  "img": "w/lamb-mansaf.webp"
+ },
+ {
+  "n": 104,
+  "id": "lasagna",
+  "ar": "لازانيا",
+  "en": "Lasagna",
+  "cat": "lunch",
+  "sides": [
+   "green-salad",
+   "yogurt",
+   "pickled-cucumber"
+  ],
+  "img": "w/lasagna.webp"
+ },
+ {
+  "n": 105,
+  "id": "lentil-soup",
+  "ar": "شوربة عدس",
+  "en": "Lentil Soup",
+  "cat": "dinner",
+  "sides": [
+   "pita-chips",
+   "pickled-turnips",
+   "green-salad"
+  ],
+  "img": "w/lentil-soup.webp"
+ },
+ {
+  "n": 106,
+  "id": "luqaimat",
+  "ar": "لقيمات",
+  "en": "Luqaimat",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/luqaimat.webp"
+ },
+ {
+  "n": 107,
+  "id": "maba-thoum",
+  "ar": "مسبّحة",
+  "en": "Maba Thoum",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/maba-thoum.webp"
+ },
+ {
+  "n": 108,
+  "id": "macaroni-bechamel",
+  "ar": "معكرونة بالبشاميل",
+  "en": "Macaroni Bechamel",
+  "cat": "lunch",
+  "sides": [
+   "green-salad",
+   "yogurt",
+   "pickled-cucumber"
+  ],
+  "img": "w/macaroni-bechamel.webp"
+ },
+ {
+  "n": 109,
+  "id": "makdous",
+  "ar": "مكدوس",
+  "en": "Makdous",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/makdous.webp"
+ },
+ {
+  "n": 110,
+  "id": "malawach",
+  "ar": "ملوّح",
+  "en": "Malawach",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/malawach.webp"
+ },
+ {
+  "n": 111,
+  "id": "mallow-stew-molokhia",
+  "ar": "ملوخية",
+  "en": "Mallow Stew Molokhia",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "green-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/mallow-stew-molokhia.webp"
+ },
+ {
+  "n": 112,
+  "id": "maqluba-rice",
+  "ar": "مقلوبة",
+  "en": "Maqluba Rice",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/maqluba-rice.webp"
+ },
+ {
+  "n": 113,
+  "id": "meat-and-vegetable-stew",
+  "ar": "يخنة لحمة بالخضار",
+  "en": "Meat And Vegetable Stew",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/meat-and-vegetable-stew.webp"
+ },
+ {
+  "n": 114,
+  "id": "meat-and-vegetables-tray",
+  "ar": "صينية لحمة بالخضار",
+  "en": "Meat And Vegetables Tray",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/meat-and-vegetables-tray.webp"
+ },
+ {
+  "n": 115,
+  "id": "meat-arayes",
+  "ar": "عرايس لحمة",
+  "en": "Meat Arayes",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/meat-arayes.webp"
+ },
+ {
+  "n": 116,
+  "id": "meat-fatayer",
+  "ar": "فطاير لحمة",
+  "en": "Meat Fatayer",
+  "cat": "dinner",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "green-olives"
+  ],
+  "img": "w/meat-fatayer.webp"
+ },
+ {
+  "n": 117,
+  "id": "meat-pie-sfiha",
+  "ar": "صفيحة لحمة",
+  "en": "Meat Pie Sfiha",
+  "cat": "dinner",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "green-olives"
+  ],
+  "img": "w/meat-pie-sfiha.webp"
+ },
+ {
+  "n": 118,
+  "id": "meat-sambousek",
+  "ar": "سمبوسك لحمة",
+  "en": "Meat Sambousek",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/meat-sambousek.webp"
+ },
+ {
+  "n": 119,
+  "id": "meat-shawarma",
+  "ar": "شاورما",
+  "en": "Meat Shawarma",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/meat-shawarma.webp"
+ },
+ {
+  "n": 120,
+  "id": "mezze-platter",
+  "ar": "صحن مقبلات",
+  "en": "Mezze Platter",
+  "cat": "side:dip",
+  "sides": [],
+  "img": "w/mezze-platter.webp"
+ },
+ {
+  "n": 121,
+  "id": "mixed-grill",
+  "ar": "مشاوي مشكّلة",
+  "en": "Mixed Grill",
+  "cat": "lunch+dinner",
+  "sides": [
+   "hummus",
+   "tabbouleh",
+   "pickled-vegetables"
+  ],
+  "img": "w/mixed-grill.webp"
+ },
+ {
+  "n": 122,
+  "id": "muhammara",
+  "ar": "محمّرة",
+  "en": "Muhammara",
+  "cat": "side:dip",
+  "sides": [],
+  "img": "w/muhammara.webp"
+ },
+ {
+  "n": 123,
+  "id": "mujaddara",
+  "ar": "مجدّرة",
+  "en": "Mujaddara",
+  "cat": "lunch",
+  "sides": [
+   "cucumber-yogurt-dip",
+   "arabic-salad",
+   "pickled-turnips"
+  ],
+  "img": "w/mujaddara.webp"
+ },
+ {
+  "n": 124,
+  "id": "musakhan-rolls",
+  "ar": "رولات مسخّن",
+  "en": "Musakhan Rolls",
+  "cat": "dinner",
+  "sides": [
+   "cucumber-yogurt-dip",
+   "arabic-salad",
+   "green-olives"
+  ],
+  "img": "w/musakhan-rolls.webp"
+ },
+ {
+  "n": 125,
+  "id": "musakhan",
+  "ar": "مسخّن",
+  "en": "Musakhan",
+  "cat": "lunch",
+  "sides": [
+   "cucumber-yogurt-dip",
+   "arabic-salad",
+   "green-olives"
+  ],
+  "img": "w/musakhan.webp"
+ },
+ {
+  "n": 126,
+  "id": "mushroom-and-meat",
+  "ar": "فطر باللحمة",
+  "en": "Mushroom And Meat",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/mushroom-and-meat.webp"
+ },
+ {
+  "n": 127,
+  "id": "nabulsi-cheese",
+  "ar": "جبنة نابلسية",
+  "en": "Nabulsi Cheese",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/nabulsi-cheese.webp"
+ },
+ {
+  "n": 128,
+  "id": "okra-stew",
+  "ar": "بامية",
+  "en": "Okra Stew",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/okra-stew.webp"
+ },
+ {
+  "n": 129,
+  "id": "olive-salad",
+  "ar": "سلطة زيتون",
+  "en": "Olive Salad",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/olive-salad.webp"
+ },
+ {
+  "n": 130,
+  "id": "pancake",
+  "ar": "بان كيك",
+  "en": "Pancake",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/pancake.webp"
+ },
+ {
+  "n": 131,
+  "id": "pasta-with-red-sauce",
+  "ar": "معكرونة بصلصة حمراء",
+  "en": "Pasta With Red Sauce",
+  "cat": "lunch+dinner",
+  "sides": [
+   "green-salad",
+   "yogurt",
+   "pickled-cucumber"
+  ],
+  "img": "w/pasta-with-red-sauce.webp"
+ },
+ {
+  "n": 132,
+  "id": "pasta",
+  "ar": "معكرونة",
+  "en": "Pasta",
+  "cat": "lunch+dinner",
+  "sides": [
+   "green-salad",
+   "yogurt",
+   "pickled-cucumber"
+  ],
+  "img": "w/pasta.webp"
+ },
+ {
+  "n": 133,
+  "id": "pickled-cucumber",
+  "ar": "خيار مخلل",
+  "en": "Pickled Cucumber",
+  "cat": "side:pickle",
+  "sides": [],
+  "img": "w/pickled-cucumber.webp"
+ },
+ {
+  "n": 134,
+  "id": "pickled-turnips",
+  "ar": "لفت مخلل",
+  "en": "Pickled Turnips",
+  "cat": "side:pickle",
+  "sides": [],
+  "img": "w/pickled-turnips.webp"
+ },
+ {
+  "n": 135,
+  "id": "pickled-vegetables",
+  "ar": "مخللات مشكّلة",
+  "en": "Pickled Vegetables",
+  "cat": "side:pickle",
+  "sides": [],
+  "img": "w/pickled-vegetables.webp"
+ },
+ {
+  "n": 136,
+  "id": "pita-chips",
+  "ar": "شيبس خبز",
+  "en": "Pita Chips",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/pita-chips.webp"
+ },
+ {
+  "n": 137,
+  "id": "pizza",
+  "ar": "بيتزا",
+  "en": "Pizza",
+  "cat": "dinner",
+  "sides": [
+   "caesar-salad",
+   "coleslaw",
+   "pickled-cucumber"
+  ],
+  "img": "w/pizza.webp"
+ },
+ {
+  "n": 138,
+  "id": "popcorn",
+  "ar": "بوشار",
+  "en": "Popcorn",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/popcorn.webp"
+ },
+ {
+  "n": 139,
+  "id": "potato-and-egg-scramble",
+  "ar": "مفركة بطاطا بالبيض",
+  "en": "Potato And Egg Scramble",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/potato-and-egg-scramble.webp"
+ },
+ {
+  "n": 140,
+  "id": "potato-harra",
+  "ar": "بطاطا حرّة",
+  "en": "Potato Harra",
+  "cat": "side:bread",
+  "sides": [],
+  "img": "w/potato-harra.webp"
+ },
+ {
+  "n": 141,
+  "id": "potato-stew",
+  "ar": "يخنة بطاطا",
+  "en": "Potato Stew",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/potato-stew.webp"
+ },
+ {
+  "n": 142,
+  "id": "potato-with-meat-scramble",
+  "ar": "مفركة بطاطا باللحمة",
+  "en": "Potato With Meat Scramble",
+  "cat": "dinner",
+  "sides": [
+   "green-salad",
+   "yogurt",
+   "pickled-cucumber"
+  ],
+  "img": "w/potato-with-meat-scramble.webp"
+ },
+ {
+  "n": 143,
+  "id": "qatayef-asafiri",
+  "ar": "قطايف بالقشطة",
+  "en": "Qatayef Asafiri",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/qatayef-asafiri.webp"
+ },
+ {
+  "n": 144,
+  "id": "qatayef",
+  "ar": "قطايف",
+  "en": "Qatayef",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/qatayef.webp"
+ },
+ {
+  "n": 145,
+  "id": "red-beans",
+  "ar": "فاصوليا حمراء",
+  "en": "Red Beans",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/red-beans.webp"
+ },
+ {
+  "n": 146,
+  "id": "red-lentil-soup",
+  "ar": "شوربة عدس أحمر",
+  "en": "Red Lentil Soup",
+  "cat": "dinner",
+  "sides": [
+   "pita-chips",
+   "pickled-turnips",
+   "green-salad"
+  ],
+  "img": "w/red-lentil-soup.webp"
+ },
+ {
+  "n": 147,
+  "id": "rice-and-chicken-stew",
+  "ar": "يخنة دجاج مع رز",
+  "en": "Rice And Chicken Stew",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/rice-and-chicken-stew.webp"
+ },
+ {
+  "n": 148,
+  "id": "rice-pudding",
+  "ar": "رز بحليب",
+  "en": "Rice Pudding",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/rice-pudding.webp"
+ },
+ {
+  "n": 149,
+  "id": "rice-with-milk",
+  "ar": "بحتة",
+  "en": "Rice With Milk",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/rice-with-milk.webp"
+ },
+ {
+  "n": 150,
+  "id": "roasted-almonds",
+  "ar": "لوز محمص",
+  "en": "Roasted Almonds",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/roasted-almonds.webp"
+ },
+ {
+  "n": 151,
+  "id": "roasted-chicken",
+  "ar": "دجاج محمّر",
+  "en": "Roasted Chicken",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/roasted-chicken.webp"
+ },
+ {
+  "n": 152,
+  "id": "roasted-peanuts",
+  "ar": "فستق محمص",
+  "en": "Roasted Peanuts",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/roasted-peanuts.webp"
+ },
+ {
+  "n": 153,
+  "id": "roasted-pumpkin-seeds",
+  "ar": "بزر قرع",
+  "en": "Roasted Pumpkin Seeds",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/roasted-pumpkin-seeds.webp"
+ },
+ {
+  "n": 154,
+  "id": "roasted-sunflower-seeds",
+  "ar": "بزر عباد الشمس",
+  "en": "Roasted Sunflower Seeds",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/roasted-sunflower-seeds.webp"
+ },
+ {
+  "n": 155,
+  "id": "rummaniyeh",
+  "ar": "رمانية",
+  "en": "Rummaniyeh",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/rummaniyeh.webp"
+ },
+ {
+  "n": 156,
+  "id": "salad-with-cheese",
+  "ar": "سلطة بالجبنة",
+  "en": "Salad With Cheese",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/salad-with-cheese.webp"
+ },
+ {
+  "n": 157,
+  "id": "salted-cashews",
+  "ar": "كاجو مملح",
+  "en": "Salted Cashews",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/salted-cashews.webp"
+ },
+ {
+  "n": 158,
+  "id": "salted-pistachios",
+  "ar": "فستق حلبي مملح",
+  "en": "Salted Pistachios",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/salted-pistachios.webp"
+ },
+ {
+  "n": 159,
+  "id": "sambousek",
+  "ar": "سمبوسك",
+  "en": "Sambousek",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/sambousek.webp"
+ },
+ {
+  "n": 160,
+  "id": "scrambled-eggs-with-sujuk",
+  "ar": "بيض بالسجق",
+  "en": "Scrambled Eggs With Sujuk",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/scrambled-eggs-with-sujuk.webp"
+ },
+ {
+  "n": 161,
+  "id": "scrambled-eggs",
+  "ar": "بيض مخفوق",
+  "en": "Scrambled Eggs",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/scrambled-eggs.webp"
+ },
+ {
+  "n": 162,
+  "id": "sfouf",
+  "ar": "صفوف",
+  "en": "Sfouf",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/sfouf.webp"
+ },
+ {
+  "n": 163,
+  "id": "shai-bil-naana",
+  "ar": "شاي بالنعناع",
+  "en": "Shai Bil Naana",
+  "cat": "snack",
+  "sides": [],
+  "img": "w/shai-bil-naana.webp"
+ },
+ {
+  "n": 164,
+  "id": "shakshuka",
+  "ar": "شكشوكة",
+  "en": "Shakshuka",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/shakshuka.webp"
+ },
+ {
+  "n": 165,
+  "id": "shandur",
+  "ar": "شندور",
+  "en": "Shandur",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/shandur.webp"
+ },
+ {
+  "n": 166,
+  "id": "shawarma-wrap",
+  "ar": "لفّة شاورما",
+  "en": "Shawarma Wrap",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/shawarma-wrap.webp"
+ },
+ {
+  "n": 167,
+  "id": "shish-barak",
+  "ar": "شيش برك",
+  "en": "Shish Barak",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/shish-barak.webp"
+ },
+ {
+  "n": 168,
+  "id": "shish-taouk",
+  "ar": "شيش طاووق",
+  "en": "Shish Taouk",
+  "cat": "lunch+dinner",
+  "sides": [
+   "hummus",
+   "tabbouleh",
+   "pickled-vegetables"
+  ],
+  "img": "w/shish-taouk.webp"
+ },
+ {
+  "n": 169,
+  "id": "smoked-salmon-bagel",
+  "ar": "بيغل سلمون مدخن",
+  "en": "Smoked Salmon Bagel",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/smoked-salmon-bagel.webp"
+ },
+ {
+  "n": 170,
+  "id": "smoked-salmon-sandwich",
+  "ar": "سندويشة سلمون مدخن",
+  "en": "Smoked Salmon Sandwich",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/smoked-salmon-sandwich.webp"
+ },
+ {
+  "n": 171,
+  "id": "spaghetti-bolognese",
+  "ar": "سباغيتي بولونيز",
+  "en": "Spaghetti Bolognese",
+  "cat": "lunch+dinner",
+  "sides": [
+   "green-salad",
+   "yogurt",
+   "pickled-cucumber"
+  ],
+  "img": "w/spaghetti-bolognese.webp"
+ },
+ {
+  "n": 172,
+  "id": "spiced-potatoes",
+  "ar": "بطاطا متبلة",
+  "en": "Spiced Potatoes",
+  "cat": "side:bread",
+  "sides": [],
+  "img": "w/spiced-potatoes.webp"
+ },
+ {
+  "n": 173,
+  "id": "spicy-chicken-wings",
+  "ar": "أجنحة دجاج حارّة",
+  "en": "Spicy Chicken Wings",
+  "cat": "dinner",
+  "sides": [
+   "french-fries",
+   "pickled-cucumber",
+   "coleslaw"
+  ],
+  "img": "w/spicy-chicken-wings.webp"
+ },
+ {
+  "n": 174,
+  "id": "spicy-kofta-tray",
+  "ar": "صينية كفتة حارّة",
+  "en": "Spicy Kofta Tray",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-cucumber"
+  ],
+  "img": "w/spicy-kofta-tray.webp"
+ },
+ {
+  "n": 175,
+  "id": "spicy-olives",
+  "ar": "زيتون حار",
+  "en": "Spicy Olives",
+  "cat": "side:pickle",
+  "sides": [],
+  "img": "w/spicy-olives.webp"
+ },
+ {
+  "n": 176,
+  "id": "stuffed-cabbage-leaves",
+  "ar": "ملفوف محشي",
+  "en": "Stuffed Cabbage Leaves",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/stuffed-cabbage-leaves.webp"
+ },
+ {
+  "n": 177,
+  "id": "stuffed-grape-leaves",
+  "ar": "ورق عنب محشي",
+  "en": "Stuffed Grape Leaves",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/stuffed-grape-leaves.webp"
+ },
+ {
+  "n": 178,
+  "id": "stuffed-zucchini",
+  "ar": "كوسا محشي",
+  "en": "Stuffed Zucchini",
+  "cat": "lunch",
+  "sides": [
+   "yogurt",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/stuffed-zucchini.webp"
+ },
+ {
+  "n": 179,
+  "id": "sumac-onions",
+  "ar": "بصل بالسماق",
+  "en": "Sumac Onions",
+  "cat": "side:pickle",
+  "sides": [],
+  "img": "w/sumac-onions.webp"
+ },
+ {
+  "n": 180,
+  "id": "tabbouleh",
+  "ar": "تبولة",
+  "en": "Tabbouleh",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/tabbouleh.webp"
+ },
+ {
+  "n": 181,
+  "id": "tahini",
+  "ar": "طحينة",
+  "en": "Tahini",
+  "cat": "side:dip",
+  "sides": [],
+  "img": "w/tahini.webp"
+ },
+ {
+  "n": 182,
+  "id": "tomato-and-cucumber-salad",
+  "ar": "سلطة بندورة وخيار",
+  "en": "Tomato And Cucumber Salad",
+  "cat": "side:salad",
+  "sides": [],
+  "img": "w/tomato-and-cucumber-salad.webp"
+ },
+ {
+  "n": 183,
+  "id": "tomato-stew",
+  "ar": "يخنة بندورة",
+  "en": "Tomato Stew",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/tomato-stew.webp"
+ },
+ {
+  "n": 184,
+  "id": "turkish-delight",
+  "ar": "راحة الحلقوم",
+  "en": "Turkish Delight",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/turkish-delight.webp"
+ },
+ {
+  "n": 185,
+  "id": "umm-ali",
+  "ar": "أم علي",
+  "en": "Umm Ali",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/umm-ali.webp"
+ },
+ {
+  "n": 186,
+  "id": "vegetable-soup",
+  "ar": "شوربة خضار",
+  "en": "Vegetable Soup",
+  "cat": "dinner",
+  "sides": [
+   "pita-chips",
+   "pickled-turnips",
+   "green-salad"
+  ],
+  "img": "w/vegetable-soup.webp"
+ },
+ {
+  "n": 187,
+  "id": "vermicelli-rice",
+  "ar": "أرز بالشعيرية",
+  "en": "Vermicelli Rice",
+  "cat": "side:bread",
+  "sides": [],
+  "img": "w/vermicelli-rice.webp"
+ },
+ {
+  "n": 188,
+  "id": "warbat",
+  "ar": "وربات بالقشطة",
+  "en": "Warbat",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/warbat.webp"
+ },
+ {
+  "n": 189,
+  "id": "white-beans-stew",
+  "ar": "يخنة فاصوليا بيضاء",
+  "en": "White Beans Stew",
+  "cat": "lunch",
+  "sides": [
+   "vermicelli-rice",
+   "arabic-salad",
+   "pickled-vegetables"
+  ],
+  "img": "w/white-beans-stew.webp"
+ },
+ {
+  "n": 190,
+  "id": "white-cheese",
+  "ar": "جبنة بيضاء",
+  "en": "White Cheese",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/white-cheese.webp"
+ },
+ {
+  "n": 191,
+  "id": "yogurt",
+  "ar": "لبن",
+  "en": "Yogurt",
+  "cat": "side:dip",
+  "sides": [],
+  "img": "w/yogurt.webp"
+ },
+ {
+  "n": 192,
+  "id": "zaatar-and-olive-oil",
+  "ar": "زعتر وزيت",
+  "en": "Zaatar And Olive Oil",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/zaatar-and-olive-oil.webp"
+ },
+ {
+  "n": 193,
+  "id": "zaatar-fatayer",
+  "ar": "فطاير زعتر",
+  "en": "Zaatar Fatayer",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/zaatar-fatayer.webp"
+ },
+ {
+  "n": 194,
+  "id": "zaatar-manakish",
+  "ar": "مناقيش زعتر",
+  "en": "Zaatar Manakish",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/zaatar-manakish.webp"
+ },
+ {
+  "n": 195,
+  "id": "zattar-roll",
+  "ar": "رول زعتر",
+  "en": "Zattar Roll",
+  "cat": "breakfast",
+  "sides": [],
+  "img": "w/zattar-roll.webp"
+ },
+ {
+  "n": 196,
+  "id": "znoud-el-sit",
+  "ar": "زنود الست",
+  "en": "Znoud El Sit",
+  "cat": "sweet",
+  "sides": [],
+  "img": "w/znoud-el-sit.webp"
+ }
+]

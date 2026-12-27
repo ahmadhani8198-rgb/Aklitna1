@@ -959,7 +959,8 @@ function restore(sn) {
 function showTab(tab) { U.tab = tab === 'stats' ? 'stats' : 'log'; try { localStorage.setItem('aklatna-wtab', U.tab); } catch (e) {} U.m = curM(); if (A.view && A.view() === 'wallet') render(); }
 function exportNow() { exportMonth(period(U.m || curM())); }
 
-window.Wallet = {askPrice, canRecord, render, onPull, shopHook, period, openForm, W, voiceAdd, voiceUndo, summary, voiceOpen, voiceBudget, voiceFix, voiceDelete, voiceShop, snap, restore, showTab, exportNow, openSettings, findMany, deleteIds, txLine};
+window.Wallet = {api: {period, curM: () => curM(), startM, live, catOf, CAT, IN, MONTHS, W, addM: (m, k) => addM(m, k), canRecord, save: (t, w2) => { saveTx(t, w2); after(); }, uid, me, todayK, setBudget: (k, v) => { const w = W(); w.set.cb = Object.assign({}, w.set.cb); if (v > 0) w.set.cb[k] = v; else delete w.set.cb[k]; w.setAt = Date.now(); A.save(); pushSet(); after(); }},
+  askPrice, canRecord, render, onPull, shopHook, period, openForm, W, voiceAdd, voiceUndo, summary, voiceOpen, voiceBudget, voiceFix, voiceDelete, voiceShop, snap, restore, showTab, exportNow, openSettings, findMany, deleteIds, txLine};
 if (location.hash === '#wallet' || window.__firstView === 'wallet') setTimeout(() => A.showView('wallet'), 0);
 /* the evening reminder opens the app on "#price" */
 const priceHash = () => { if (location.hash === '#price' || window.__firstView === 'price') { window.__firstView = ''; setTimeout(() => { A.showView('shop'); askPrice(); }, 400); } };
